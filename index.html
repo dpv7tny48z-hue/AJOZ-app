@@ -367,6 +367,7 @@ section .top>div>p{font-family:"Inter Tight",sans-serif!important;font-weight:30
 .limIn{width:4.2em;text-align:center;border:0!important;border-bottom:1px solid #0003!important;background:transparent;font:inherit;font-weight:700;padding:2px 0!important;min-height:0!important}.limIn:focus{outline:0;border-bottom-color:var(--azul)!important}
 #sAlarma{font-family:"Inter Tight",sans-serif!important;font-weight:300!important;letter-spacing:.14em!important;text-transform:uppercase;font-size:10.5px!important;line-height:1.7}
 #v-calculos .aj,#v-calculos details.eqS{border:1px solid #0002;border-radius:16px;padding:16px 18px;margin:14px 0;background:#fff6}#v-calculos .aj h2{font-size:20px;margin:0 0 10px}#v-calculos details.eqS>summary{border:0!important}
+.box{border:1px solid #0002;border-radius:16px;padding:16px 18px;margin:14px 0;background:#fff6}.box h2{font-size:20px;margin:0 0 10px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -503,13 +504,14 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
       <p class="msg" id="mMsg" role="status"></p>
       <button class="pri">Registrar merma y pedir autorización</button>
     </form>
-    <h2 style="margin-top:28px">Pendientes de autorización <span class="n" id="mPendN"></span></h2>
+    <div class="box"><h2>Pendientes de autorización <span class="n" id="mPendN"></span></h2>
     <p class="s">No se tira nada a la basura sin autorización de la Chef o de un administrador. Mientras, se guarda apartado e identificado.</p>
-    <div id="mPend"></div>
-    <h2 style="margin-top:28px">Por motivo · este mes (autorizadas)</h2>
-    <div class="scroll"><table class="stack"><thead><tr><th>Motivo</th><th>Registros</th><th>Coste</th></tr></thead><tbody id="tMotivo"></tbody></table></div>
-    <h2 style="margin-top:28px">Últimas mermas</h2>
+    <div id="mPend"></div></div>
+    <div class="box"><h2>Por motivo · este mes (autorizadas)</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Motivo</th><th>Registros</th><th>Coste</th></tr></thead><tbody id="tMotivo"></tbody></table></div></div>
+    <div class="box"><h2>Últimas mermas</h2>
     <div class="scroll"><table class="stack"><thead><tr><th>Cuándo</th><th>Quién</th><th>Qué</th><th>Cantidad</th><th>Motivo</th><th>Coste</th><th>Estado</th></tr></thead><tbody id="tMermas"></tbody></table></div>
+    </div>
   </section>
 
   <section id="v-escandallos" class="hide">
