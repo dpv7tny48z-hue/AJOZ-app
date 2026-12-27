@@ -1387,11 +1387,12 @@ $("#fMerma").addEventListener("submit",async e=>{e.preventDefault();if(!puede($(
   e.target.reset();mFotoBlob=null;$("#mPrev").classList.add("hide");$("#mCamTxt").textContent="Toca aquí y haz una foto del producto o la preparación.";cantLabel();
   setMsg($("#mMsg"),`Merma registrada (${eu(coste)}). Guárdala apartada y pulsa «🔔 Pedir autorización» en Pendientes.`)}
  catch(x){setMsg($("#mMsg"),"No se ha podido registrar.",true)}});
-async function decidirMerma(id,ok){const m=mermasTodas.find(x=>x.id===id);if(!m||!esAdm()||m.estado!=="pendiente")return;
+async function decidirMerma(id,dest){const ok=dest==="basura"||dest==="personal"||dest==="si";if(dest==="si")dest="basura";const m=mermasTodas.find(x=>x.id===id);if(!m||!esAdm()||m.estado!=="pendiente")return;
  try{if(ok){for(const l of m.lineas||[]){const snap=await db.doc("stock/"+l.stockId).get();if(!snap.exists)continue;await db.doc("stock/"+l.stockId).update({cantidad:(Number(snap.data().cantidad)||0)+l.delta,actualizado:Date.now(),actualizadoPor:por()})}
-   await db.doc("movimientos/"+nid()).set({tipo:"merma",ref:m.ref+" · "+m.motivo,lineas:m.lineas||[],fecha:Date.now(),por:por()})}
-  await db.doc("mermas/"+id).update({estado:ok?"autorizada":"guardada",decidido:Date.now(),decididoPor:por()});
-  if(m.por&&m.por.id)await db.doc("avisos/"+nid()).set({para:m.por.id,texto:(ok?"🗑 TIRAR: ":"📦 GUARDAR: ")+m.ref+(ok?" — autorizado por ":" — no se tira, se guarda. Decide ")+(yo.nombre||"la Chef"),mermaId:id,leido:false,fecha:Date.now(),por:por()});
+   {let coste=0;for(const l of m.lineas||[]){const p=prod(l.stockId);const c=p?cu(p):null;if(c!==null)coste+=Math.abs(l.delta)*c}coste=Math.round(coste*100)/100;
+   await db.doc("movimientos/"+nid()).set(dest==="personal"?{tipo:"receta",destino:"personal",coste,ref:m.ref+" · Consumo personal (merma: "+m.motivo+")",lineas:m.lineas||[],fecha:Date.now(),por:por()}:{tipo:"merma",ref:m.ref+" · "+m.motivo+" · Basura",lineas:m.lineas||[],fecha:Date.now(),por:por()})}}
+  await db.doc("mermas/"+id).update({estado:ok?"autorizada":"guardada",destino:ok?dest:null,decidido:Date.now(),decididoPor:por()});
+  if(m.por&&m.por.id)await db.doc("avisos/"+nid()).set({para:m.por.id,texto:(dest==="personal"?"🍽 CONSUMO PERSONAL: ":ok?"🗑 BASURA: ":"📦 GUARDAR: ")+m.ref+(ok?" — autorizado por ":" — no se tira, se guarda. Decide ")+(yo.nombre||"la Chef"),mermaId:id,leido:false,fecha:Date.now(),por:por()});
   await avisosLeidos(id,"adm")}
  catch(x){alert("No se ha podido guardar la decisión.")}}
 async function avisarChef(id){const m=mermasTodas.find(x=>x.id===id);if(!m||!db||!yo)return;
@@ -1405,12 +1406,12 @@ function pintaAviso(){const m=misAvisos();avisoAct=m[0]||null;$("#aviso").classL
 $("#avisoOk").onclick=async()=>{if(avisoAct)await db.doc("avisos/"+avisoAct.id).update({leido:true}).catch(()=>{})};
 $("#avisoVer").onclick=()=>{location.hash=avisoAct&&avisoAct.solId?"stock":"mermas"};
 document.addEventListener("click",e=>{const v=e.target.closest("[data-av]");if(v){v.disabled=true;avisarChef(v.dataset.av)}});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-md]");if(!b)return;const [a,id]=b.dataset.md.split(":");decidirMerma(id,a==="si")});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-md]");if(!b)return;const [a,id]=b.dataset.md.split(":");decidirMerma(id,a)});
 function pintaPend(){const ps=mermasTodas.filter(m=>m.estado==="pendiente");$("#mPendN").textContent=ps.length||"";$("#mPendN").classList.toggle("hide",!ps.length);const nv=document.querySelector('nav a[href="#mermas"]');if(nv){let s=nv.querySelector(".n");if(!s){s=document.createElement("span");s.className="n";nv.appendChild(s)}s.textContent=ps.length;s.classList.toggle("hide",!ps.length);s.title=ps.length+" mermas pendientes de autorizar"}
  const nav=document.querySelector('nav a[href="#mermas"]');if(nav)nav.dataset.pend=ps.length;
  $("#mPend").innerHTML=ps.map(m=>`<div class="alb" style="grid-template-columns:120px 1fr auto">${m.foto?`<a href="${window.AJOZ_BLOB}${(m.foto)}" target="_blank" rel="noopener"><img src="${window.AJOZ_BLOB}${(m.foto)}" alt="Foto de ${esc(m.ref)}" style="width:120px;height:120px"></a>`:'<span class="tag">Sin foto</span>'}
   <div><b>${esc(m.ref)}</b> · ${m.tipo==="receta"?esc(m.cantidad)+" prep.":fmt(m.cantidad,m.unidad)}<br><span class="s">${esc(m.motivo)}${m.nota?" · "+esc(m.nota):""}<br>${esc(m.por&&m.por.nombre||"")} · ${new Date(m.fecha).toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})} · ${eu(m.coste)}</span></div>
-  <div style="display:grid;gap:8px">${esAdm()?`<button type="button" class="pri" data-md="si:${esc(m.id)}" style="background:var(--warn);border-color:var(--warn)">🗑 Tirar</button><button type="button" class="ghost" data-md="no:${esc(m.id)}">📦 Guardar</button>`:m.avisada?'<span class="tag">🔔 Autorización pedida · esperando</span>':`<button type="button" class="pri" data-av="${esc(m.id)}">🔔 Pedir autorización</button>`}</div></div>`).join("")||'<p class="empty">No hay mermas pendientes.</p>'}
+  <div style="display:grid;gap:8px">${esAdm()?`<button type="button" class="ghost" data-md="personal:${esc(m.id)}">🍽 Consumo personal</button><button type="button" class="pri" data-md="basura:${esc(m.id)}" style="background:var(--warn);border-color:var(--warn)">🗑 Basura</button>`:m.avisada?'<span class="tag">🔔 Autorización pedida · esperando</span>':`<button type="button" class="pri" data-av="${esc(m.id)}">🔔 Pedir autorización</button>`}</div></div>`).join("")||'<p class="empty">No hay mermas pendientes.</p>'}
 function pintaMermas(){pintaPend();const t=mermas.reduce((s,m)=>s+(+m.coste||0),0),pct=comprasMes?t/comprasMes*100:null;$("#mTotal").textContent=eu(t);$("#mNum").textContent=mermas.length;$("#mPct").textContent=pct!==null?pct.toFixed(1).replace(".",",")+" %":"—";
  const oE=limites.mermaEur>0&&t>limites.mermaEur,oP=limites.mermaPct>0&&pct!==null&&pct>limites.mermaPct;
  $("#mHero").classList.toggle("alarma",oE||oP);$("#mAlarma").classList.toggle("hide",!(oE||oP));
