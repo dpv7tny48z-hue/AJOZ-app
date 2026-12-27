@@ -364,6 +364,7 @@ main h1{margin:8px 0 12px!important}
 .albWhy{display:grid;gap:6px;margin-top:6px;min-width:180px}.albWhy select,.albWhy input{font-size:14px}.albWhy button{min-height:36px!important;padding:4px 12px!important;font-size:13px!important}
 section .top>div>p{font-family:"Inter Tight",sans-serif!important;font-weight:300!important;color:var(--azul)!important;letter-spacing:.14em!important;text-transform:uppercase;font-size:10.5px!important;line-height:1.7}
 .two.tres{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}.two.tres .cam{padding:16px 10px!important;gap:6px!important;min-height:0!important}.two.tres .cam b{font-size:14px}.two.tres .cam span{font-size:12px;line-height:1.35}@media(max-width:600px){.two.tres .cam span{display:none}.two.tres .cam b{font-size:12px}.two.tres .cam{padding:12px 6px!important}}button.cam{font:inherit;text-align:center}
+.limIn{width:4.2em;text-align:center;border:0!important;border-bottom:1px solid #0003!important;background:transparent;font:inherit;font-weight:700;padding:2px 0!important;min-height:0!important}.limIn:focus{outline:0;border-bottom-color:var(--azul)!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -922,10 +923,14 @@ $("#rBorrar").onclick=async e=>{if(!puedeMod($("#rMsg")))return;const b=e.curren
 const LIMU=["kg","g","l","ml","ud","lata","docena","caja","paquete"];
 function limFac(p){const u=p.limU||(p.unidad==="g"?"kg":p.unidad==="ml"?"l":"ud");if(u==="caja"||u==="paquete")return{u,f:Number(p.limCont)||0};if(u==="lata")return{u,f:1};return{u,f:aBase(1,u).q}}
 function limCell(p){const {u,f}=limFac(p);const v=k=>f>0&&p[k]?Math.round(p[k]/f*100)/100:0;
- const st=k=>`<span class="lim"><b>${k==="minimo"?"MIN":"MAX"}</b><button type="button" class="ghost" data-lim="-:${k}:${esc(p.id)}" aria-label="Bajar ${k} de ${esc(p.nombre)}">−</button><span class="limV">${v(k).toLocaleString("es-ES")}</span><button type="button" class="ghost" data-lim="+:${k}:${esc(p.id)}" aria-label="Subir ${k} de ${esc(p.nombre)}">+</button></span>`;
+ const st=k=>`<span class="lim"><b>${k==="minimo"?"MIN":"MAX"}</b><button type="button" class="ghost" data-lim="-:${k}:${esc(p.id)}" aria-label="Bajar ${k} de ${esc(p.nombre)}">−</button><input class="limV limIn" type="text" inputmode="decimal" data-limin="${k}:${esc(p.id)}" value="${v(k).toLocaleString("es-ES")}" aria-label="${k==="minimo"?"Mínimo":"Máximo"} de ${esc(p.nombre)}"><button type="button" class="ghost" data-lim="+:${k}:${esc(p.id)}" aria-label="Subir ${k} de ${esc(p.nombre)}">+</button></span>`;
  return `${st("minimo")}${st("maximo")}<select class="limU" data-limu="${esc(p.id)}" aria-label="Unidad de mínimo y máximo de ${esc(p.nombre)}">${LIMU.map(x=>`<option${x===u?" selected":""}>${x}</option>`).join("")}</select>${(u==="caja"||u==="paquete")&&f?`<span class="s"> de ${fmt(f,p.unidad)}</span>`:""}`}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-lim]");if(!b||!db||!esAdm())return;const [s,k,id]=b.dataset.lim.split(":");const p=prod(id);if(!p)return;const {f}=limFac(p);if(!(f>0))return;
  const nv=Math.max(0,(Number(p[k])||0)+(s==="+"?f:-f));try{await db.doc("stock/"+id).update({[k]:nv,actualizado:Date.now(),actualizadoPor:por()})}catch(x){}});
+document.addEventListener("change",async e=>{const i=e.target.closest&&e.target.closest("[data-limin]");if(!i||!db||!esAdm())return;const [k,id]=i.dataset.limin.split(":");const p=prod(id);if(!p)return;const {f}=limFac(p);
+ const n=Number(String(i.value).replace(/\./g,"").replace(",","."));if(!(n>=0)){pintaStock();return}try{await db.doc("stock/"+id).update({[k]:Math.round(n*(f>0?f:1)*1000)/1000,actualizado:Date.now(),actualizadoPor:por()})}catch(x){}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest&&e.target.closest("[data-limin]"))e.target.blur()});
+document.addEventListener("focusin",e=>{if(e.target.closest&&e.target.closest("[data-limin]"))e.target.select()});
 document.addEventListener("change",async e=>{const sel=e.target.closest("[data-limu]");if(!sel||!db||!esAdm())return;const p=prod(sel.dataset.limu);if(!p)return;const u=sel.value;const d={limU:u};
  if(u==="caja"||u==="paquete"){const r=prompt(`¿Cuánto trae cada ${u} de ${p.nombre}? (en ${p.unidad==="g"?"gramos":p.unidad==="ml"?"mililitros":"unidades"})`,p.limCont||"");const c=Number(String(r||"").replace(",","."));if(!(c>0)){pintaStock();return}d.limCont=c}
  try{await db.doc("stock/"+p.id).update(d)}catch(x){}});
