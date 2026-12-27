@@ -497,7 +497,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
         <label id="mProdL">Producto<select id="mProd"></select></label>
         <label id="mRecL" class="hide">Receta<select id="mRec"></select></label>
         <label><span id="mCantL">Cantidad</span><input id="mCant" type="number" step="any" inputmode="decimal" required></label>
-        <label>Motivo<select id="mMotivo"><option>Caducado</option><option>Elaboración que no sale bien</option><option>Quemado o pasado de punto</option><option>Roto o caído</option><option>Devolución de cliente</option><option>Mal estado en recepción</option><option>Otro</option></select></label>
+        <label>Motivo<select id="mMotivo"><option>Prueba</option><option>Caducado</option><option>Elaboración que no sale bien</option><option>Quemado o pasado de punto</option><option>Roto o caído</option><option>Devolución de cliente</option><option>Mal estado en recepción</option><option>Otro</option></select></label>
         <label>Nota<input id="mNota" placeholder="Opcional"></label>
       </div>
       <label class="cam" id="mCam"><b>📷 Foto de la merma (obligatoria)</b><span id="mCamTxt">Toca aquí y haz una foto del producto o la preparación.</span><input type="file" id="mFoto" accept="image/*" capture="environment"></label>
@@ -1471,7 +1471,7 @@ pintaTodo();pintaAlbs();
  setMsg($("#estado"),"");if(!assets)$("#camBox").querySelector("span").textContent="Se abre la cámara. (La foto no se guardará: falta permiso para subir archivos.)";
  try{db.doc("config/empresa").onSnapshot(d=>{empresa=d.exists?d.data():{};pintaEmpresa()});db.doc("config/ajustes").onSnapshot(d=>{const x=d.exists?d.data():{};ajustes={...AJ0,...Object.fromEntries(Object.entries(x).filter(([k,v])=>Array.isArray(v)?v.length:v))};aplicaAjustes()},()=>{})}catch(e){}
  try{db.doc("config/notasSecciones").onSnapshot(d=>{secNotas=d.exists?d.data():{};pintaSecNotas()},()=>{})}catch(e){}
- db.collection("recetas").onSnapshot(s=>{recetas=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.creada||0)-(b.creada||0));pintaLista();if(location.hash==="#escandallos")try{pintaEsc()}catch(e){}pintaDetalle()},()=>setMsg($("#estado"),"No se pueden leer las recetas.",true));
+ db.collection("recetas").onSnapshot(s=>{recetas=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.creada||0)-(b.creada||0));pintaLista();if(location.hash==="#escandallos")try{pintaEsc()}catch(e){}pintaDetalle();try{opcionesMerma()}catch(e){}},()=>setMsg($("#estado"),"No se pueden leer las recetas.",true));
  db.collection("stock").onSnapshot(s=>{stock=s.docs.map(d=>({id:d.id,...d.data()}));pintaStock();if(location.hash==="#escandallos")try{pintaEsc()}catch(e){}pintaDetalle();opcionesMerma();if(!albBusy)pintaAlb()},()=>{});
  db.collection("movimientos").orderBy("fecha","desc").limit(60).onSnapshot(s=>{movs=s.docs.map(d=>d.data());pintaMovs()},()=>{});
  db.collection("albaranes").orderBy("creado","desc").limit(30).onSnapshot(s=>{albs=s.docs.map(d=>({...d.data(),id:d.id}));pintaAlbs();try{pintaStock()}catch(e){}},()=>{});
