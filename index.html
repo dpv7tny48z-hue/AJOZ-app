@@ -659,12 +659,14 @@ async function pintaCalculos(){if(!db||!yo||!esAdm())return;if(!$("#cMes").value
  $("#cAvisos").innerHTML=`<p>🟢 Bajo mínimo: <b>${bajo.length}</b>${bajo.length?" — "+bajo.slice(0,8).map(p=>esc(p.nombre)).join(", "):""}</p><p>🔴 Sobrestock: <b>${sobre.length}</b>${sobre.length?" — "+sobre.slice(0,8).map(p=>esc(p.nombre)).join(", "):""}</p><p>Sin precio (no cuentan en el valor): <b>${sinP.length}</b></p>`;
  cDatos={mes:$("#cMes").value,valor:r2(valor),compras:r2(compras),dest,merma:r2(merma),interno:r2(interno),usado:r2(usado),pct:r2(pct),top:tl,alb,mer}}
 $("#cMes").addEventListener("change",pintaCalculos);
-$("#cCsv").onclick=()=>{if(!cDatos)return;const q=s=>'"'+String(s).replace(/"/g,'""')+'"',n=v=>String(Math.round((+v||0)*100)/100).replace(".",",");
+$("#cCsv").onclick=async()=>{if(!cDatos)return;const q=s=>'"'+String(s).replace(/"/g,'""')+'"',n=v=>String(Math.round((+v||0)*100)/100).replace(".",",");
  const L=[["Cálculos "+cDatos.mes],[],["Concepto","Euros"],["Valor del stock hoy",n(cDatos.valor)],["Compras del mes",n(cDatos.compras)],["Producción",n(cDatos.dest.produccion)],["Pruebas",n(cDatos.dest.prueba)],["Personal",n(cDatos.dest.personal)],["Dirección",n(cDatos.dest.direccion)],["Mermas",n(cDatos.merma)],["% mermas sobre compras",n(cDatos.pct)],["Total gastado",n(cDatos.usado)],[],["Producto en stock","Cantidad","Unidad","Valor"]];
  for(const p of stock)L.push([p.nombre,n(p.cantidad),p.unidad||"",cu(p)!==null?n(Math.max(0,+p.cantidad||0)*cu(p)):""]);
  L.push([],["Merma","Motivo","Euros"]);for(const m of cDatos.mer)L.push([m.ref,m.motivo||"",n(m.coste)]);
  L.push([],["Albarán","Proveedor","Euros"]);for(const a of cDatos.alb)L.push([a.numero||"",a.proveedor||"",n(a.importe)]);
- const blob=new Blob(["\ufeff"+L.map(r=>r.map(q).join(";")).join("\r\n")],{type:"text/csv"});const u=URL.createObjectURL(blob),x=document.createElement("a");x.href=u;x.download="calculos-"+cDatos.mes+".csv";document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};
+ const blob=new Blob(["\ufeff"+L.map(r=>r.map(q).join(";")).join("\r\n")],{type:"text/csv"});const nom="calculos-"+cDatos.mes+".csv";let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null}catch(e){}
+ if(dl){try{await dl.save({filename:nom,data:blob})}catch(e){}return}
+ const u=URL.createObjectURL(blob),x=document.createElement("a");x.href=u;x.download=nom;document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};
 addEventListener("hashchange",ruta);
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 
