@@ -35,9 +35,10 @@ async function entrar() {
       ev.preventDefault(); e.style.color = "#c00"; e.textContent = "";
       const m = f.querySelector("input[type=email]").value.trim(), p = f.querySelector("input[type=password]").value;
       if (alta) {
-        const { data: r, error } = await sb.auth.signUp({ email: m, password: p, options: { data: { restaurante: nom.value.trim() } } });
-        if (error) { e.textContent = /registered|exists/i.test(error.message) ? "Ese correo ya tiene cuenta: pulsa «entrar»." : "No se pudo crear la cuenta: " + error.message; return; }
-        if (!r.session) { e.style.color = "#1621a8"; e.textContent = "Te hemos enviado un correo. Ábrelo, confirma la cuenta y vuelve aquí para entrar."; return; }
+        const { data: a, error: ea } = await sb.functions.invoke("registro", { body: { email: m, password: p, restaurante: nom.value.trim() } });
+        if (ea || !a || !a.ok) { let c = ""; try { c = (await ea.context.json()).error } catch (_) {} e.textContent = c === "existe" ? "Ese correo ya tiene cuenta: pulsa «Ya tengo cuenta: entrar»." : c === "correo" ? "Revisa el correo." : c === "clave" ? "La contraseña necesita al menos 6 caracteres." : "No se pudo crear la cuenta. Inténtalo otra vez."; return; }
+        const { data: r, error } = await sb.auth.signInWithPassword({ email: m, password: p });
+        if (error) { e.textContent = "Cuenta creada. Pulsa «Ya tengo cuenta: entrar»."; return; }
         UID = r.session.user.id; localStorage.setItem("mc_restaurante", nom.value.trim());
       } else {
         const { data: r, error } = await sb.auth.signInWithPassword({ email: m, password: p });
