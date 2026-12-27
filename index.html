@@ -828,7 +828,7 @@ function pintaDetalle(){const r=recetas.find(x=>x.id===sel);const d=$("#detalle"
    <button type="button" class="pri" id="ajTengo">Recalcular</button></div>
   ${(()=>{const m=maxPosible(r);return m!==null&&m<mult?`<button type="button" class="ghost" id="conLoQueHay" style="margin-top:10px">Con el stock actual da para ${mf(m)} preparaciones: usar eso</button>`:""})()}
  </div>
- <div class="box"><h3>Ingredientes para ${mf(mult)} ${mult===1?"preparación":"preparaciones"}</h3>
+ <div class="box"><h3 style="text-transform:uppercase;letter-spacing:.04em">Ingredientes para ${mf(mult)} ${mult===1?"preparación":"preparaciones"}</h3>
   <div class="scroll"><table class="ingT"><thead><tr><th>Ingrediente</th><th>Cantidad</th><th>En stock</th></tr></thead><tbody>
   ${ings.map(i=>{const p=prod(i.stockId),u=p?p.unidad:(i.unidad||"g"),need=i.cantidad*mult,hay=p?Number(p.cantidad)||0:null;
    return `<tr><td>${esc(p?p.nombre:i.nombre||"Producto borrado")}</td><td class="q">${need>0?fmt(need,u):'<span class="s bad">falta cantidad</span>'}</td><td class="s${hay!==null&&hay<need?" bad":""}">${hay===null?"sin enlazar":"hay "+fmt(hay,u)+(hay<need?" · falta":"")}</td></tr>`}).join("")||`<tr><td colspan="3" class="empty">Sin ingredientes. Pulsa «Editar».</td></tr>`}
