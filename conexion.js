@@ -219,9 +219,9 @@ const sample = async (mensajes, opc = {}) => {
   if (error) {
     let c = ""; try { c = (await error.context.json()).codigo || "" } catch (_) {}
     const M = {
-      sin_clave: "La inteligencia artificial aún no está activada en esta app. Avisa a AJOZ para que la activen. Mientras, puedes escribir los datos a mano.",
-      clave_mala: "La clave de la inteligencia artificial no es correcta o está desactivada. Avisa a AJOZ para que la revisen. Mientras, puedes escribir los datos a mano.",
-      sin_saldo: "La inteligencia artificial se ha quedado sin saldo. Avisa a AJOZ para que lo recarguen. Mientras, puedes escribir los datos a mano.",
+      sin_clave: "La lectura automática no está disponible en este momento. Puedes escribir los datos a mano; en cuanto vuelva, funcionará sola.",
+      clave_mala: "La lectura automática no está disponible en este momento. Puedes escribir los datos a mano; en cuanto vuelva, funcionará sola.",
+      sin_saldo: "La lectura automática no está disponible en este momento. Puedes escribir los datos a mano; en cuanto vuelva, funcionará sola.",
       ocupado: "La inteligencia artificial está muy ocupada ahora mismo. Espera un minuto y vuelve a intentarlo.",
       grande: "La foto o el archivo es demasiado grande. Haz la foto un poco más lejos o sube un PDF de menos páginas."
     };
