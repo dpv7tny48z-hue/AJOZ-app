@@ -6,40 +6,86 @@ window.AJOZ_BLOB = C.SUPABASE_URL + "/storage/v1/object/public/fotos/";
 
 /* ---- acceso: cada restaurante crea su cuenta (correo + contraseña) y sus datos quedan separados ---- */
 let UID = null;
+/* CIF, NIF o NIE españoles (si el país es España). */
+function docValido(v) {
+  v = String(v || "").toUpperCase().replace(/[\s.-]/g, "");
+  const L = "TRWAGMYFPDXBNJZSQVHLCKE";
+  if (/^[0-9]{8}[A-Z]$/.test(v)) return L[+v.slice(0, 8) % 23] === v[8];
+  if (/^[XYZ][0-9]{7}[A-Z]$/.test(v)) return L[+("XYZ".indexOf(v[0]) + v.slice(1, 8)) % 23] === v[8];
+  if (/^[ABCDEFGHJNPQRSUVW][0-9]{7}[0-9A-J]$/.test(v)) {
+    let a = 0, b = 0; for (let k = 1; k < 8; k++) { const n = +v[k]; if (k % 2) { const d = n * 2; b += d > 9 ? d - 9 : d } else a += n }
+    const c = (10 - (a + b) % 10) % 10, f = v[8];
+    return f === String(c) || f === "JABCDEFGHI"[c];
+  }
+  return false;
+}
 async function entrar() {
   const { data } = await sb.auth.getSession();
   if (data.session) { UID = data.session.user.id; return; }
   await new Promise(res => {
     const d = document.createElement("div");
     d.style.cssText = "position:fixed;inset:0;z-index:9999;background:#e9e8e3;display:grid;place-items:center;font-family:system-ui;padding:20px;overflow:auto";
-    d.innerHTML = `<form id="ajozEntrar" style="max-width:360px;width:100%;text-align:center;display:grid;gap:12px">
-      <img src="pulpo.png" alt="" style="width:160px;margin:auto"><h2 style="margin:0;color:#1621a8">AJOZ</h2>
-      <p class="t" style="margin:0">Entra en tu restaurante</p>
-      <input class="nom" placeholder="Nombre del restaurante" style="padding:12px;font-size:16px;display:none">
-      <input type="email" required placeholder="Correo" autocomplete="email" style="padding:12px;font-size:16px">
-      <input type="password" required minlength="6" placeholder="Contraseña (mín. 6)" autocomplete="current-password" style="padding:12px;font-size:16px">
-      <button class="ok" style="padding:14px;font-size:16px;border-radius:30px;border:1px solid #0d0d0d;background:#e4ffa8">Entrar</button>
-      <button type="button" class="cambia" style="background:none;border:0;text-decoration:underline;font-size:15px;cursor:pointer">¿Restaurante nuevo? Crea tu cuenta</button>
+    const I = "padding:12px;font-size:16px;width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #0d0d0d;background:transparent";
+    d.innerHTML = `<form id="ajozEntrar" style="max-width:420px;width:100%;text-align:center;display:grid;gap:12px;margin:auto">
+      <img src="pulpo.png" alt="" style="width:150px;margin:auto"><h2 style="margin:0;color:#1621a8;letter-spacing:.04em">AJOZ</h2>
+      <p class="t" style="margin:0">Entra en tu empresa</p>
+      <div class="alta" style="display:none;gap:12px;text-align:left">
+        <b style="color:#1621a8;margin-top:6px">1 · Datos de la empresa</b>
+        <input name="comercial" placeholder="Nombre comercial (el del restaurante) *" style="${I}">
+        <input name="razon" placeholder="Razón social *" style="${I}">
+        <input name="cif" placeholder="CIF / NIF *" autocapitalize="characters" style="${I}">
+        <input name="direccion" placeholder="Dirección *" autocomplete="street-address" style="${I}">
+        <div style="display:grid;grid-template-columns:1fr 2fr;gap:12px"><input name="cp" placeholder="C. P. *" inputmode="numeric" style="${I}"><input name="ciudad" placeholder="Población *" style="${I}"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><input name="provincia" placeholder="Provincia" style="${I}"><input name="pais" value="España" placeholder="País" style="${I}"></div>
+        <input name="telefono" type="tel" placeholder="Teléfono *" autocomplete="tel" style="${I}">
+        <select name="tipo" style="${I}"><option value="">Tipo de negocio</option><option>Restaurante</option><option>Cafetería / brunch</option><option>Bar / tapas</option><option>Hotel</option><option>Catering</option><option>Obrador / pastelería</option><option>Panadería</option><option>Otro</option></select>
+        <b style="color:#1621a8;margin-top:6px">2 · Acceso de la empresa</b>
+      </div>
+      <input type="email" required placeholder="Correo" autocomplete="email" style="${I}">
+      <input type="password" required minlength="6" placeholder="Contraseña (mín. 6)" autocomplete="current-password" style="${I}">
+      <input type="password" class="p2" placeholder="Repite la contraseña" autocomplete="new-password" style="${I};display:none">
+      <label class="acepto" style="display:none;font-size:14px;text-align:left;gap:8px;align-items:flex-start"><input type="checkbox" style="width:auto;margin-top:3px"> <span>Acepto que AJOZ guarde los datos de mi empresa para dar el servicio.</span></label>
+      <button class="ok" style="padding:14px;font-size:16px;border-radius:30px;border:1px solid #0d0d0d;background:#e4ffa8;cursor:pointer">Entrar</button>
+      <button type="button" class="cambia" style="background:none;border:0;text-decoration:underline;font-size:15px;cursor:pointer">¿Empresa nueva? Date de alta</button>
       <p class="e" style="color:#c00;margin:0"></p></form>`;
     document.body.appendChild(d);
-    const f = d.querySelector("form"), nom = f.querySelector(".nom"), e = f.querySelector(".e");
+    const f = d.querySelector("form"), e = f.querySelector(".e"), A = f.querySelector(".alta"), q = n => f.querySelector(`[name=${n}]`);
     let alta = false;
     f.querySelector(".cambia").onclick = () => {
-      alta = !alta; nom.style.display = alta ? "" : "none"; nom.required = alta;
-      f.querySelector(".t").textContent = alta ? "Crea la cuenta de tu restaurante" : "Entra en tu restaurante";
-      f.querySelector(".ok").textContent = alta ? "Crear cuenta" : "Entrar";
-      f.querySelector(".cambia").textContent = alta ? "Ya tengo cuenta: entrar" : "¿Restaurante nuevo? Crea tu cuenta";
-      e.textContent = "";
+      alta = !alta; A.style.display = alta ? "grid" : "none";
+      f.querySelector(".p2").style.display = alta ? "" : "none"; f.querySelector(".acepto").style.display = alta ? "flex" : "none";
+      f.querySelector(".t").textContent = alta ? "Da de alta tu empresa. Después crearás a tu equipo." : "Entra en tu empresa";
+      f.querySelector(".ok").textContent = alta ? "Crear mi empresa" : "Entrar";
+      f.querySelector(".cambia").textContent = alta ? "Ya tengo cuenta: entrar" : "¿Empresa nueva? Date de alta";
+      f.querySelector("input[type=password]").autocomplete = alta ? "new-password" : "current-password";
+      e.textContent = ""; if (alta) q("comercial").focus();
     };
     f.onsubmit = async ev => {
       ev.preventDefault(); e.style.color = "#c00"; e.textContent = "";
       const m = f.querySelector("input[type=email]").value.trim(), p = f.querySelector("input[type=password]").value;
       if (alta) {
-        const { data: a, error: ea } = await sb.functions.invoke("registro", { body: { email: m, password: p, restaurante: nom.value.trim() } });
-        if (ea || !a || !a.ok) { let c = ""; try { c = (await ea.context.json()).error } catch (_) {} e.textContent = c === "existe" ? "Ese correo ya tiene cuenta: pulsa «Ya tengo cuenta: entrar»." : c === "correo" ? "Revisa el correo." : c === "clave" ? "La contraseña necesita al menos 6 caracteres." : "No se pudo crear la cuenta. Inténtalo otra vez."; return; }
-        const { data: r, error } = await sb.auth.signInWithPassword({ email: m, password: p });
-        if (error) { e.textContent = "Cuenta creada. Pulsa «Ya tengo cuenta: entrar»."; return; }
-        UID = r.session.user.id; localStorage.setItem("mc_restaurante", nom.value.trim());
+        const v = n => q(n).value.trim();
+        const falta = [["comercial", "el nombre comercial"], ["razon", "la razón social"], ["cif", "el CIF / NIF"], ["direccion", "la dirección"], ["cp", "el código postal"], ["ciudad", "la población"], ["telefono", "el teléfono"]].find(([n]) => !v(n));
+        if (falta) { e.textContent = "Falta " + falta[1] + "."; q(falta[0]).focus(); return; }
+        const esp = /^espa/i.test(v("pais") || "España");
+        if (esp && !docValido(v("cif"))) { e.textContent = "El CIF / NIF no es correcto. Revísalo."; q("cif").focus(); return; }
+        if (esp && !/^[0-9]{5}$/.test(v("cp"))) { e.textContent = "El código postal debe tener 5 números."; q("cp").focus(); return; }
+        if (p !== f.querySelector(".p2").value) { e.textContent = "Las dos contraseñas no coinciden."; return; }
+        if (!f.querySelector(".acepto input").checked) { e.textContent = "Marca la casilla para continuar."; return; }
+        const ok = f.querySelector(".ok"); ok.disabled = true; ok.textContent = "Creando tu empresa…";
+        try {
+          const { data: a, error: ea } = await sb.functions.invoke("registro", { body: { email: m, password: p, restaurante: v("comercial") } });
+          if (ea || !a || !a.ok) { let c = ""; try { c = (await ea.context.json()).error } catch (_) {} e.textContent = c === "existe" ? "Ese correo ya tiene cuenta: pulsa «Ya tengo cuenta: entrar»." : c === "correo" ? "Revisa el correo." : c === "clave" ? "La contraseña necesita al menos 6 caracteres." : "No se pudo crear la cuenta. Inténtalo otra vez."; return; }
+          const { data: r, error } = await sb.auth.signInWithPassword({ email: m, password: p });
+          if (error) { e.textContent = "Empresa creada. Pulsa «Ya tengo cuenta: entrar»."; return; }
+          UID = r.session.user.id;
+          const empresa = { comercial: v("comercial"), razon: v("razon"), cif: v("cif").toUpperCase().replace(/[\s.-]/g, ""), direccion: v("direccion"), cp: v("cp"), ciudad: v("ciudad"), provincia: v("provincia"), pais: v("pais") || "España", telefono: v("telefono"), tipo: v("tipo"), email: m, alta: Date.now() };
+          await sb.from("docs").upsert({ local: UID, col: "config", id: "empresa", data: empresa });
+          const { data: ya } = await sb.from("docs").select("id").eq("col", "config").eq("id", "ajustes").maybeSingle();
+          if (!ya) await sb.from("docs").upsert({ local: UID, col: "config", id: "ajustes", data: { locales: [empresa.comercial] } });
+          localStorage.setItem("mc_restaurante", empresa.comercial);
+        } finally { ok.disabled = false; ok.textContent = alta ? "Crear mi empresa" : "Entrar"; }
+        if (!UID) return;
       } else {
         const { data: r, error } = await sb.auth.signInWithPassword({ email: m, password: p });
         if (error) { e.textContent = /confirm/i.test(error.message) ? "Primero confirma la cuenta desde el correo que te enviamos." : "Correo o contraseña incorrectos."; return; }

@@ -339,6 +339,7 @@ main h1{margin:8px 0 12px!important}
 .pcSug{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}.pcSug button{font-size:.8rem;padding:5px 10px;min-height:0;border-radius:14px}
 .pcForm{display:flex;gap:8px;padding:10px;border-top:1px solid #0002}.pcForm textarea{flex:1;resize:none;min-height:40px;max-height:120px;font:inherit}
 @media (max-width:600px){#pulpoChat{right:12px;left:12px;width:auto;bottom:84px;height:calc(100vh - 110px)}}
+.empG{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.empG label{display:grid;gap:4px;font-size:.85rem;text-align:left}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -350,7 +351,7 @@ main h1{margin:8px 0 12px!important}
 <script src="config.js"></script>
 <script>let __r;window.__ajozC=new Promise(r=>__r=r);window.__ajozListo=c=>__r(c);window.claude={use:n=>window.__ajozC.then(c=>c.use(n))};
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script>
-<script type="module" src="conexion.js?v=7"></script>
+<script type="module" src="conexion.js?v=8"></script>
 </head>
 <body>
 <button id="pulpoBtn" class="hide" type="button" aria-label="Abrir el ayudante">🐙</button>
@@ -490,6 +491,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
   </section>
   <section id="v-ajustes" class="hide">
     <div class="top"><div><h1>Ajustes</h1><p>Centro de control de la chef. Lo que cambies aquí se ve al momento en todos los móviles.</p></div></div>
+    <div class="aj"><h2>Datos de la empresa</h2><p class="s">Los que se pusieron al dar de alta la empresa.</p><div class="empG"><label>Nombre comercial<input data-emp="comercial"></label><label>Razón social<input data-emp="razon"></label><label>CIF / NIF<input data-emp="cif"></label><label>Dirección<input data-emp="direccion"></label><label>C. P.<input data-emp="cp"></label><label>Población<input data-emp="ciudad"></label><label>Provincia<input data-emp="provincia"></label><label>País<input data-emp="pais"></label><label>Teléfono<input data-emp="telefono"></label><label>Correo<input data-emp="email"></label><label>Tipo de negocio<input data-emp="tipo"></label></div><button type="button" class="pri" id="empGuardar" style="margin-top:10px">Guardar datos de la empresa</button><p class="msg" id="empMsg"></p></div>
     <div class="aj"><h2>Nombre de la app</h2><p class="s">Por defecto AJOZ. El nombre de tu restaurante va en «Locales».</p><input id="ajNombre" maxlength="24"></div>
     <div class="aj"><h2>Hoja de escandallos (Google Drive)</h2><p class="s">Pega el enlace de tu hoja de Google. Las recetas nuevas por foto se guardan ahí, en una pestaña «RECETAS NUEVAS». Déjalo vacío si no usas Drive.</p><input id="ajHoja" placeholder="https://docs.google.com/spreadsheets/d/…"><button type="button" class="ghost" id="ajImportar" style="margin-top:10px">⇩ Importar recetas de esta hoja</button><p class="msg" id="ajImpMsg"></p></div>
     <div class="aj"><h2>Partidas</h2><p class="s">Una por línea. Salen en Peticiones.</p><textarea id="ajPartidas" style="min-height:100px"></textarea></div>
@@ -509,6 +511,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
     <h2 style="margin-top:28px">+ Crear usuario</h2><p class="s">Usuarios: registran recetas hechas, albaranes, mermas y stock (+ / −). No pueden modificar recetas ni productos.</p>
     <form id="fPersona" class="two" style="align-items:end"><label>Nombre<input id="ppNombre" required></label>
       <label>Rol<select id="ppRol"><option value="usuario">Usuario · Cocina</option><option value="usuario-sala">Usuario · Sala</option><option value="admin">Administrador</option><option value="chef">Chef Ejecutiva</option></select></label>
+      <label>Correo (para enviarle su clave)<input id="ppMail" type="email" autocomplete="off"></label>
       <label>Clave (4 a 6 números)<input id="ppPin" inputmode="numeric" pattern="[0-9]{4,6}" required type="password"></label><button class="pri">Añadir</button></form>
     <p class="msg" id="eqMsg" role="status"></p>
     <h2 style="margin-top:28px">Registro de actividad</h2>
@@ -717,6 +720,12 @@ $("#pulpoBtn").onclick=()=>$("#pulpoChat").classList.contains("hide")?pulpoAbrir
 $("#pulpoX").onclick=()=>$("#pulpoChat").classList.add("hide");
 $("#pulpoForm").onsubmit=e=>{e.preventDefault();const v=$("#pulpoIn").value;$("#pulpoIn").value="";pulpoPreguntar(v)};
 $("#pulpoIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#pulpoForm").requestSubmit()}});
+
+/* ---- Datos de la empresa (alta) ---- */
+let empresa={};
+function pintaEmpresa(){document.querySelectorAll("[data-emp]").forEach(i=>{if(document.activeElement!==i)i.value=empresa[i.dataset.emp]||""})}
+$("#empGuardar").onclick=async()=>{if(!db||!esChef())return;const d={...empresa};document.querySelectorAll("[data-emp]").forEach(i=>d[i.dataset.emp]=i.value.trim());
+ try{await db.doc("config/empresa").set(d);setMsg($("#empMsg"),"Guardado.")}catch(e){setMsg($("#empMsg"),"No se ha podido guardar.",true)}};
 addEventListener("hashchange",ruta);
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 
@@ -1099,7 +1108,7 @@ const act=personal.filter(p=>p.activo!==false).sort((a,b)=>a.nombre.localeCompar
  if(!db){$("#lPaso1").innerHTML="";$("#lAdmin").classList.add("hide");return}
  if(!personal.length){$("#lPaso1").innerHTML="";$("#lAdmin").classList.remove("hide");setMsg($("#lMsg"),"");return}
  $("#lAdmin").classList.add("hide");setMsg($("#lMsg"),"EQUIPO");
- $("#lPaso1").classList.remove("hide");const lista=modoAlta?act.filter(p=>p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"):act;if(modoAlta)setMsg($("#lMsg"),"Para agregar un usuario, entra con un perfil de Chef o administración.");$("#lPaso1").innerHTML='<div class="people">'+lista.map(p=>`<button type="button" data-per="${esc(p.id)}">${esc(p.nombre)}<br><small style="font-weight:400">${esc(ROL[p.rol]||"")}${p.area?" · "+esc(p.area==="sala"?"Sala":"Cocina"):""}</small></button>`).join("")+"</div>"+'<button type="button" class="pri" id="altaBtn" style="min-height:64px;font-size:19px">+ Crear usuario</button>'}
+ $("#lPaso1").classList.remove("hide");const lista=modoAlta?act.filter(p=>p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"):act;if(modoAlta)setMsg($("#lMsg"),"Para agregar un usuario, entra con un perfil de Chef o administración.");$("#lPaso1").innerHTML='<div class="people">'+lista.map(p=>`<button type="button" data-per="${esc(p.id)}">${esc(p.nombre)}<br><small style="font-weight:400">${esc(ROL[p.rol]||"")}${p.area?" · "+esc(p.area==="sala"?"Sala":"Cocina"):""}</small></button>`).join("")+"</div>"+'<p class="s" style="margin-top:14px">¿No tienes usuario? Pídeselo a tu administrador.</p>'}
 document.addEventListener("click",e=>{if(e.target.closest("#altaBtn")){$("#lAlta").reset();uAdmChk();$("#lPaso1").classList.add("hide");$("#lAlta").classList.remove("hide");setMsg($("#lMsg"),"");$("#uNom").focus()}});
 $("#uCancel").onclick=()=>{$("#lAlta").classList.add("hide");pintaLogin()};
 function uAdmChk(){const a=puedeSerAdm($("#uNom").value.trim()+" "+$("#uApe").value.trim());$("#uAreaL").classList.toggle("hide",a);$("#uTipoL").classList.toggle("hide",a);$("#uAdm").classList.toggle("hide",!a)}
@@ -1140,7 +1149,12 @@ $("#lAdmin").addEventListener("submit",async e=>{e.preventDefault();const n=$("#
  const id=nid(),salt=nid();const d={nombre:n,rol:"operadora",activo:true,salt,pinHash:await hash(salt,pin),creado:Date.now()};try{await db.doc("personal/"+id).set(d);entrar({id,...d})}catch(x){setMsg($("#lMsg"),"No se ha podido crear.",true)}});
 $("#fPersona").addEventListener("submit",async e=>{e.preventDefault();if(!yo||!esAdm())return;const n=$("#ppNombre").value.trim(),pin=$("#ppPin").value;if(false)return setMsg($("#eqMsg"),"No se puede crear ese administrador.",true);if(!/^[0-9]{4,6}$/.test(pin))return setMsg($("#eqMsg"),"La clave debe tener de 4 a 6 números.",true);
  if(personal.some(p=>norm(p.nombre)===norm(n)))return setMsg($("#eqMsg"),"Ya hay una persona con ese nombre.",true);
- const salt=nid();await db.doc("personal/"+nid()).set({nombre:n,rol:$("#ppRol").value.startsWith("usuario")?"usuario":$("#ppRol").value,area:$("#ppRol").value==="usuario-sala"?"sala":$("#ppRol").value==="usuario"?"cocina":"",activo:true,salt,pinHash:await hash(salt,pin),creado:Date.now(),creadoPor:por()});e.target.reset();setMsg($("#eqMsg"),n+" añadido. Ya puede entrar con su clave.")});
+ const salt=nid();await db.doc("personal/"+nid()).set({nombre:n,rol:$("#ppRol").value.startsWith("usuario")?"usuario":$("#ppRol").value,area:$("#ppRol").value==="usuario-sala"?"sala":$("#ppRol").value==="usuario"?"cocina":"",activo:true,salt,pinHash:await hash(salt,pin),creado:Date.now(),creadoPor:por(),email:$("#ppMail").value.trim()});const mail=$("#ppMail").value.trim();e.target.reset();setMsg($("#eqMsg"),n+" añadido. Ya puede entrar con su clave.");if(mail)ofreceCorreo(n,mail,pin)});
+function ofreceCorreo(n,mail,pin){const emp=(typeof empresa!=="undefined"&&empresa.comercial)||(ajustes.locales||[])[0]||"tu restaurante",url=location.protocol==="https:"&&!/claude\.ai|claudeusercontent/.test(location.host)?location.origin+location.pathname:"";
+ const asunto=`Tu acceso a AJOZ · ${emp}`,cuerpo=`Hola ${n.split(" ")[0]}:\n\nYa tienes usuario en la app de cocina AJOZ de ${emp}.\n\n${url?"Entra aquí: "+url+"\n":""}Tu nombre: ${n}\nTu clave: ${pin}\n\nNo compartas tu clave con nadie.\n\n${yo?yo.nombre:""}`;
+ const box=$("#eqMsg");const a=document.createElement("a");a.href=`mailto:${encodeURIComponent(mail)}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;a.target="_blank";a.rel="noopener";a.className="ghost";a.style.cssText="display:inline-block;margin:8px 6px 0 0;padding:8px 14px;border:1px solid currentColor;border-radius:20px;text-decoration:none";a.textContent="✉️ Enviar su clave por correo";
+ const c=document.createElement("button");c.type="button";c.className="ghost";c.textContent="Copiar mensaje";c.onclick=async()=>{try{await navigator.clipboard.writeText(cuerpo);c.textContent="Copiado ✓"}catch(e){c.textContent="No se pudo copiar"}};
+ box.append(document.createElement("br"),a,c)}
 let registro=[];
 function pintaReg(){const f=$("#regFiltro").value,t=$("#regTipo").value;const ps=[...new Map(registro.map(r=>[r.por&&r.por.id,r.por&&r.por.nombre])).entries()].filter(x=>x[0]);
  const cur=f;$("#regFiltro").innerHTML='<option value="">Todas las personas</option>'+ps.map(([i,n])=>`<option value="${esc(i)}"${i===cur?" selected":""}>${esc(n)}</option>`).join("");
@@ -1265,7 +1279,7 @@ pintaTodo();pintaAlbs();
  clearTimeout(t);
  if(!db){setMsg($("#estado"),"Sin conexión: abre el recetario con tu cuenta de Claude para guardar y descontar.",true);setMsg($("#lMsg"),"Sin conexión: abre el recetario con tu cuenta de Claude.",true);return}
  setMsg($("#estado"),"");if(!assets)$("#camBox").querySelector("span").textContent="Se abre la cámara. (La foto no se guardará: falta permiso para subir archivos.)";
- try{db.doc("config/ajustes").onSnapshot(d=>{const x=d.exists?d.data():{};ajustes={...AJ0,...Object.fromEntries(Object.entries(x).filter(([k,v])=>Array.isArray(v)?v.length:v))};aplicaAjustes()},()=>{})}catch(e){}
+ try{db.doc("config/empresa").onSnapshot(d=>{empresa=d.exists?d.data():{};pintaEmpresa()});db.doc("config/ajustes").onSnapshot(d=>{const x=d.exists?d.data():{};ajustes={...AJ0,...Object.fromEntries(Object.entries(x).filter(([k,v])=>Array.isArray(v)?v.length:v))};aplicaAjustes()},()=>{})}catch(e){}
  try{db.doc("config/notasSecciones").onSnapshot(d=>{secNotas=d.exists?d.data():{};pintaSecNotas()},()=>{})}catch(e){}
  db.collection("recetas").onSnapshot(s=>{recetas=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.creada||0)-(b.creada||0));pintaLista();pintaDetalle()},()=>setMsg($("#estado"),"No se pueden leer las recetas.",true));
  db.collection("stock").onSnapshot(s=>{stock=s.docs.map(d=>({id:d.id,...d.data()}));pintaStock();pintaDetalle();opcionesMerma();if(!albBusy)pintaAlb()},()=>{});
