@@ -366,6 +366,7 @@ section .top>div>p{font-family:"Inter Tight",sans-serif!important;font-weight:30
 .two.tres{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}.two.tres .cam{padding:16px 10px!important;gap:6px!important;min-height:0!important}.two.tres .cam b{font-size:14px}.two.tres .cam span{font-size:12px;line-height:1.35}@media(max-width:600px){.two.tres .cam span{display:none}.two.tres .cam b{font-size:12px}.two.tres .cam{padding:12px 6px!important}}button.cam{font:inherit;text-align:center}
 .limIn{width:4.2em;text-align:center;border:0!important;border-bottom:1px solid #0003!important;background:transparent;font:inherit;font-weight:700;padding:2px 0!important;min-height:0!important}.limIn:focus{outline:0;border-bottom-color:var(--azul)!important}
 #sAlarma{font-family:"Inter Tight",sans-serif!important;font-weight:300!important;letter-spacing:.14em!important;text-transform:uppercase;font-size:10.5px!important;line-height:1.7}
+#v-calculos .aj,#v-calculos details.eqS{border:1px solid #0002;border-radius:16px;padding:16px 18px;margin:14px 0;background:#fff6}#v-calculos .aj h2{font-size:20px;margin:0 0 10px}#v-calculos details.eqS>summary{border:0!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -519,6 +520,15 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
   </section>
   <section id="v-calculos" class="hide">
     <div class="top"><div><h1>Cálculos</h1><p>Stock, compras, mermas y producción del mes, todo junto.</p></div><div class="row"><input type="month" id="cMes" aria-label="Mes"><button class="ghost" id="cCsv" type="button">⇩ Descargar Excel</button></div></div>
+    <details class="eqS" open><summary>Ventas del día</summary><div class="eqB">
+     <p class="s">Apunta lo vendido al cerrar, o sube el cierre del TPV y lo leo yo. Al guardar se descuenta del stock lo que lleva cada plato.</p>
+     <div class="row"><label style="flex:1">Día<input type="date" id="vDia"></label><label style="flex:1">Total de caja (€)<input id="vCaja" inputmode="decimal" placeholder="0,00"></label></div>
+     <label class="cam" style="padding:14px;margin:10px 0"><b>📄 Subir cierre del TPV</b><span>Foto, PDF o captura del cierre de caja</span><input type="file" id="vTpv" accept="image/*,application/pdf"></label>
+     <div id="vPlatos"></div>
+     <p class="msg" id="vMsg" role="status"></p>
+     <div class="row"><button class="pri" id="vGuardar" type="button">Guardar ventas y descontar stock</button></div>
+    </div></details>
+    <details class="eqS" open><summary>Compras vs ventas por día</summary><div class="eqB"><div id="vDias"></div></div></details>
     <div class="cGrid" id="cTot"></div>
     <div class="aj"><h2>Dónde se va el dinero</h2><div id="cReparto"></div></div>
     <div class="aj"><h2>Más mermas del mes</h2><div id="cTopM"></div></div>
@@ -658,7 +668,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let SECS=["Cafetería","Postres","Embutidos","Quesos","Robata"];let secSel="";
+let SECS=["Platos terminados","Cafetería","Postres","Embutidos","Quesos","Robata"];let secSel="";
 function secDe(r){if(r.seccion)return r.seccion;const c=norm(r.categoria);for(const s of SECS)if(c.includes(norm(s).slice(0,5)))return s;if(/cafe|brunch|desayun/.test(c))return"Cafetería";if(/postre|dulce|tarta/.test(c))return"Postres";return"Sin sección"}
 const NIV={1:"Base",2:"Sencilla",3:"Media",4:"Compleja"};
 let verEq=false,modoAlta=false,db=null,assets=null,sample=null,yo=null,personal=[],pinBuf="",pinPara=null,tInact=null;
@@ -699,7 +709,46 @@ function ruta(){const h=location.hash.slice(1)||"recetas";const ok=["recetas","s
 /* ---- Cálculos: stock + compras + mermas + producción ---- */
 let cDatos=null;
 function cRango(){const v=$("#cMes").value||new Date().toISOString().slice(0,7);const [y,m]=v.split("-").map(Number);return [new Date(y,m-1,1).getTime(),new Date(y,m,1).getTime()]}
-async function pintaCalculos(){if(!db||!yo||!esAdm())return;if(!$("#cMes").value)$("#cMes").value=new Date().toISOString().slice(0,7);
+
+/* ventas del día */
+let vLeido={};
+const platosT=()=>recetas.filter(r=>r.seccion==="Platos terminados").sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
+function pintaVentas(){if(!$("#vDia"))return;if(!$("#vDia").value)$("#vDia").value=hoy();const ps=platosT();
+ $("#vPlatos").innerHTML=ps.length?`<table class="ingT"><thead><tr><th>Plato</th><th>PVP</th><th>Vendidos</th></tr></thead><tbody>${ps.map(r=>`<tr><td>${esc(r.nombre)}</td><td class="s">${r.pvp?eu(+r.pvp):"—"}</td><td><input class="limIn" data-vud="${esc(r.id)}" inputmode="numeric" value="${vLeido[r.id]||""}" placeholder="0"></td></tr>`).join("")}</tbody></table>`:`<p class="s">Aún no hay platos terminados. En <b>Recetas</b>, abre cada plato que vendes y ponlo en la sección <b>«Platos terminados»</b>.</p>`}
+$("#vTpv").onchange=async e=>{const f0=e.target.files[0];e.target.value="";if(!f0)return;const M=$("#vMsg");
+ if(!sample){setMsg(M,"La lectura automática no está disponible en este momento. Escribe los platos vendidos a mano.",true);return}
+ setMsg(M,"Leyendo el cierre del TPV… (unos segundos)");
+ try{const img=await reducir(await aImagen(f0));const ps=platosT();
+  const r=await sample([{role:"user",content:`Lee este cierre de caja de un TPV de restaurante y devuelve SOLO un JSON: {"fecha":"AAAA-MM-DD","total":0,"platos":[{"nombre":"","unidades":0}]}. "total" es el total vendido del día con IVA. Usa, si coinciden, estos nombres de platos: ${ps.map(p=>p.nombre).join(", ")||"ninguno"}. No inventes nada.`}],{images:[img],modelTier:"default",cache:false});
+  const m=String(r&&r.text||"").match(/\{[\s\S]*\}/);if(!m)throw 0;const j=JSON.parse(m[0]);
+  if(/^\d{4}-\d{2}-\d{2}$/.test(j.fecha||""))$("#vDia").value=j.fecha;if(+j.total)$("#vCaja").value=String(+j.total).replace(".",",");
+  const n=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();vLeido={};let no=[];
+  for(const x of j.platos||[]){const p=ps.find(q=>n(q.nombre)===n(x.nombre))||ps.find(q=>n(q.nombre).includes(n(x.nombre))||n(x.nombre).includes(n(q.nombre)));if(p)vLeido[p.id]=(vLeido[p.id]||0)+(+x.unidades||0);else if(x.nombre)no.push(x.nombre)}
+  pintaVentas();setMsg(M,"Leído. Revisa los números y pulsa «Guardar»."+(no.length?" No encuentro en Platos terminados: "+no.slice(0,8).join(", ")+".":""))}
+ catch(x){setMsg(M,"No he podido leer el cierre. Prueba con una foto más nítida o escribe los platos a mano.",true)}};
+$("#vGuardar").onclick=async()=>{const M=$("#vMsg");if(!puedeMod(M))return;const dia=$("#vDia").value,caja=Number(String($("#vCaja").value).replace(/\./g,"").replace(",","."))||0;
+ const lin=[...document.querySelectorAll("[data-vud]")].map(i=>({r:recetas.find(x=>x.id===i.dataset.vud),ud:Number(i.value)||0})).filter(x=>x.r&&x.ud>0);
+ if(!dia||(!lin.length&&!caja)){setMsg(M,"Pon el día y los platos vendidos o el total de caja.",true);return}
+ const ant=(await db.collection("ventas").where("dia","==",dia).get().catch(()=>({docs:[]}))).docs;if(ant.length&&!$("#vGuardar").dataset.ok){$("#vGuardar").dataset.ok="1";setMsg(M,"Ese día ya tiene ventas guardadas. Si pulsas otra vez, se suman.",true);return}
+ $("#vGuardar").dataset.ok="";$("#vGuardar").disabled=true;setMsg(M,"Guardando y descontando del stock…");
+ try{const tot={};let coste=0,venta=0;
+  for(const {r,ud} of lin){const rac=parseFloat(String(r.rinde||"").replace(",","."))||1;venta+=ud*(+r.pvp||0);for(const i of r.ingredientes||[]){const p=prod(i.stockId);if(!p)continue;tot[p.id]=(tot[p.id]||0)+(+i.cantidad||0)*ud/rac}}
+  const lineas=[];for(const [id,q] of Object.entries(tot)){const p=prod(id);const s=await db.doc("stock/"+id).get();const act=s.exists?Number(s.data().cantidad)||0:Number(p.cantidad)||0;
+   await db.doc("stock/"+id).update({cantidad:Math.round((act-q)*1000)/1000,actualizado:Date.now(),actualizadoPor:por()});lineas.push({stockId:id,nombre:p.nombre,delta:-q,unidad:p.unidad});const c=cu(p);if(c!==null)coste+=q*c}
+  coste=Math.round(coste*100)/100;
+  if(lineas.length)await db.doc("movimientos/"+nid()).set({tipo:"venta",ref:"Ventas del "+dia,coste,lineas,fecha:Date.now(),por:por()});
+  await db.doc("ventas/"+nid()).set({dia,caja,venta:Math.round(venta*100)/100,coste,platos:lin.map(({r,ud})=>({recetaId:r.id,nombre:r.nombre,ud,pvp:+r.pvp||0})),fecha:Date.now(),por:por()});
+  vLeido={};$("#vCaja").value="";pintaVentas();setMsg(M,`Guardado. Descontados ${lineas.length} productos del stock.`);pintaDias()}
+ catch(x){setMsg(M,"No se ha podido guardar. Revisa que tienes internet y vuelve a intentarlo.",true)}$("#vGuardar").disabled=false};
+async function pintaDias(){if(!db||!esAdm())return;const [a,b]=cRango();const d0=new Date(a).toISOString().slice(0,10),d1=new Date(b-1).toISOString().slice(0,10);let alb=[],ven=[];
+ try{alb=(await db.collection("albaranes").where("creado",">=",a-40*864e5).get()).docs.map(d=>d.data())}catch(e){}
+ try{ven=(await db.collection("ventas").where("dia",">=",d0).get()).docs.map(d=>d.data())}catch(e){}
+ const D={};const k=x=>D[x]||(D[x]={c:0,v:0,cs:0});
+ for(const x of alb){const dia=x.fecha||new Date(+x.creado).toISOString().slice(0,10);if(dia<d0||dia>d1)continue;k(dia).c+=+x.importe||(x.lineas||[]).reduce((s,l)=>s+(+l.importe||0),0)}
+ for(const x of ven){if(x.dia>d1)continue;const o=k(x.dia);o.v+=(+x.caja||+x.venta||0)/1.10;o.cs+=+x.coste||0}
+ const ds=Object.keys(D).sort().reverse();let tc=0,tv=0;ds.forEach(x=>{tc+=D[x].c;tv+=D[x].v});const pc=(c,v)=>v>0?Math.round(c/v*1000)/10+" %":"—";
+ $("#vDias").innerHTML=ds.length?`<p class="s">Ventas sin IVA. % = compras ÷ ventas. Food cost = coste de lo vendido ÷ ventas.</p><table class="ingT"><thead><tr><th>Día</th><th>Compras</th><th>Ventas</th><th>% compras</th><th>Food cost</th></tr></thead><tbody>${ds.map(x=>{const o=D[x];return `<tr><td>${new Date(x+"T12:00").toLocaleDateString("es-ES",{weekday:"short",day:"numeric",month:"short"})}</td><td>${eu(o.c)}</td><td>${o.v?eu(o.v):"—"}</td><td><b>${pc(o.c,o.v)}</b></td><td>${pc(o.cs,o.v)}</td></tr>`}).join("")}<tr><td><b>Mes</b></td><td><b>${eu(tc)}</b></td><td><b>${eu(tv)}</b></td><td><b>${pc(tc,tv)}</b></td><td></td></tr></tbody></table>`:`<p class="s">Todavía no hay compras ni ventas este mes.</p>`}
+async function pintaCalculos(){if(!db||!yo||!esAdm())return;pintaVentas();pintaDias();if(!$("#cMes").value)$("#cMes").value=new Date().toISOString().slice(0,7);
  const [a,b]=cRango(),en=x=>{const f=+x||0;return f>=a&&f<b};
  let alb=[],mov=[],mer=[];
  try{alb=(await db.collection("albaranes").where("creado",">=",a).get()).docs.map(d=>d.data()).filter(x=>en(x.creado))}catch(e){}
@@ -950,7 +999,7 @@ function pintaStock(){const q=norm($("#buscarStock").value);
 const DEST={produccion:"Producción",prueba:"Prueba",personal:"Consumo personal",direccion:"Dirección"};
 function pintaMovs(){{const t=document.getElementById("tMovs");if(t){let r=document.getElementById("consInt");if(!r){r=document.createElement("p");r.id="consInt";r.className="msg";r.style.textAlign="center";const tb=t.closest("table");(tb.parentElement.classList.contains("scroll")?tb.parentElement:tb).before(r)}
  const i0=iniMes(),ms=movs.filter(m=>m.fecha>=i0&&m.destino&&m.destino!=="produccion"),s=k=>ms.filter(m=>m.destino===k).reduce((a,m)=>a+(+m.coste||0),0),tot=s("prueba")+s("personal")+s("direccion");
- r.innerHTML=ms.length?`<b>Consumo interno este mes: ${eu(tot)}</b><br><span class="s">Pruebas ${eu(s("prueba"))} · Personal ${eu(s("personal"))} · Dirección ${eu(s("direccion"))}</span>`:""}}const tx={receta:"Receta hecha",albaran:"Albarán",ajuste:"Ajuste a mano"};
+ r.innerHTML=ms.length?`<b>Consumo interno este mes: ${eu(tot)}</b><br><span class="s">Pruebas ${eu(s("prueba"))} · Personal ${eu(s("personal"))} · Dirección ${eu(s("direccion"))}</span>`:""}}const tx={receta:"Receta hecha",venta:"Ventas del día",albaran:"Albarán",ajuste:"Ajuste a mano"};
  $("#tMovs").innerHTML=movs.slice(0,40).map(m=>`<tr><td class="s">${new Date(m.fecha).toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</td><td>${esc(m.por&&m.por.nombre||"—")}</td><td><b>${esc(tx[m.tipo]||m.tipo)}</b>${m.destino&&m.destino!=="produccion"?` <span class="tag">${esc(DEST[m.destino]||m.destino)}${m.coste?" · "+eu(m.coste):""}</span>`:""}<br><span class="s">${esc(m.ref||"")}${m.mult?" × "+m.mult:""}</span></td><td class="s">${(m.lineas||[]).map(l=>esc(l.nombre)+" "+(l.delta>0?"+":"")+fmt(l.delta,l.unidad)).join(" · ")}</td></tr>`).join("")||`<tr><td colspan="4" class="empty">Sin movimientos todavía.</td></tr>`}
 $("#buscarStock").addEventListener("input",pintaStock);
 $("#tStock").addEventListener("click",e=>{if(e.target.closest("button,select,input,a"))return;const tr=e.target.closest("tr[data-ficha]");if(!tr)return;const id=tr.dataset.ficha;abiertos.has(id)?abiertos.delete(id):abiertos.add(id);tr.classList.toggle("abierta")});
@@ -1145,7 +1194,7 @@ function aplicaAjustes(){if(!FR0)FR0=FRASES_LOGIN.slice();
  FRASES_LOGIN=ajustes.frases&&ajustes.frases.length?ajustes.frases.map(f=>Array.isArray(f)?f:[f.t,f.a]):FR0;
  opts($("#pLocal"),ajustes.locales&&ajustes.locales.length?ajustes.locales:AJ0.locales,"mc_local");
  opts($("#pArea"),ajustes.zonas&&ajustes.zonas.length?ajustes.zonas:AJ0.zonas,"mc_area");
- SECS=ajustes.secciones&&ajustes.secciones.length?ajustes.secciones:AJ0.secciones;
+ SECS=ajustes.secciones&&ajustes.secciones.length?ajustes.secciones:AJ0.secciones;if(!SECS.includes("Platos terminados"))SECS=["Platos terminados",...SECS];
  {const n=(ajustes.nombre||AJ0.nombre).toUpperCase();document.querySelectorAll("#lTit,header b.marca").forEach(e=>{e.textContent=n;e.dataset.n=n});document.title=n+" · Control de cocina";{const s=$("#rEnlSub");if(s)s.textContent=ajustes.hoja?"✓ Enlazados · toca para cambiar el enlace":"Pega el enlace de tu hoja: Google, Excel, OneDrive, Dropbox…"};try{pintaPuestos()}catch(e){}HOJA=((ajustes.hoja||"").match(/[-\w]{25,}/)||[""])[0];}
  document.documentElement.style.setProperty("--azul",/^#[0-9a-f]{6}$/i.test(ajustes.color||"")?ajustes.color:AJ0.color);
  try{pintaLista()}catch(e){}try{pintaPet()}catch(e){}pintaAjustes()}
