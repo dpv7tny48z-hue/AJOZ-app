@@ -4,31 +4,51 @@ const C = window.AJOZ_CONFIG || {};
 const sb = createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
 window.AJOZ_BLOB = C.SUPABASE_URL + "/storage/v1/object/public/fotos/";
 
-/* ---- acceso: cada dispositivo entra una vez con el correo y contraseña del local ---- */
+/* ---- acceso: cada restaurante crea su cuenta (correo + contraseña) y sus datos quedan separados ---- */
+let UID = null;
 async function entrar() {
   const { data } = await sb.auth.getSession();
-  if (data.session) return;
+  if (data.session) { UID = data.session.user.id; return; }
   await new Promise(res => {
     const d = document.createElement("div");
-    d.style.cssText = "position:fixed;inset:0;z-index:9999;background:#e9e8e3;display:grid;place-items:center;font-family:system-ui;padding:20px";
-    d.innerHTML = `<form id="ajozEntrar" style="max-width:340px;width:100%;text-align:center;display:grid;gap:12px">
+    d.style.cssText = "position:fixed;inset:0;z-index:9999;background:#e9e8e3;display:grid;place-items:center;font-family:system-ui;padding:20px;overflow:auto";
+    d.innerHTML = `<form id="ajozEntrar" style="max-width:360px;width:100%;text-align:center;display:grid;gap:12px">
       <img src="pulpo.png" alt="" style="width:160px;margin:auto"><h2 style="margin:0;color:#1621a8">AJOZ</h2>
-      <p style="margin:0">Activa este dispositivo con el acceso del local</p>
-      <input type="email" required placeholder="Correo del local" style="padding:12px;font-size:16px">
-      <input type="password" required placeholder="Contraseña" style="padding:12px;font-size:16px">
-      <button style="padding:14px;font-size:16px;border-radius:30px;border:1px solid #0d0d0d;background:#e4ffa8">Entrar</button>
+      <p class="t" style="margin:0">Entra en tu restaurante</p>
+      <input class="nom" placeholder="Nombre del restaurante" style="padding:12px;font-size:16px;display:none">
+      <input type="email" required placeholder="Correo" autocomplete="email" style="padding:12px;font-size:16px">
+      <input type="password" required minlength="6" placeholder="Contraseña (mín. 6)" autocomplete="current-password" style="padding:12px;font-size:16px">
+      <button class="ok" style="padding:14px;font-size:16px;border-radius:30px;border:1px solid #0d0d0d;background:#e4ffa8">Entrar</button>
+      <button type="button" class="cambia" style="background:none;border:0;text-decoration:underline;font-size:15px;cursor:pointer">¿Restaurante nuevo? Crea tu cuenta</button>
       <p class="e" style="color:#c00;margin:0"></p></form>`;
     document.body.appendChild(d);
-    const f = d.querySelector("form");
-    f.onsubmit = async e => {
-      e.preventDefault();
-      const [m, p] = f.querySelectorAll("input");
-      const { error } = await sb.auth.signInWithPassword({ email: m.value.trim(), password: p.value });
-      if (error) { f.querySelector(".e").textContent = "Correo o contraseña incorrectos."; return; }
+    const f = d.querySelector("form"), nom = f.querySelector(".nom"), e = f.querySelector(".e");
+    let alta = false;
+    f.querySelector(".cambia").onclick = () => {
+      alta = !alta; nom.style.display = alta ? "" : "none"; nom.required = alta;
+      f.querySelector(".t").textContent = alta ? "Crea la cuenta de tu restaurante" : "Entra en tu restaurante";
+      f.querySelector(".ok").textContent = alta ? "Crear cuenta" : "Entrar";
+      f.querySelector(".cambia").textContent = alta ? "Ya tengo cuenta: entrar" : "¿Restaurante nuevo? Crea tu cuenta";
+      e.textContent = "";
+    };
+    f.onsubmit = async ev => {
+      ev.preventDefault(); e.style.color = "#c00"; e.textContent = "";
+      const m = f.querySelector("input[type=email]").value.trim(), p = f.querySelector("input[type=password]").value;
+      if (alta) {
+        const { data: r, error } = await sb.auth.signUp({ email: m, password: p, options: { data: { restaurante: nom.value.trim() } } });
+        if (error) { e.textContent = /registered|exists/i.test(error.message) ? "Ese correo ya tiene cuenta: pulsa «entrar»." : "No se pudo crear la cuenta: " + error.message; return; }
+        if (!r.session) { e.style.color = "#1621a8"; e.textContent = "Te hemos enviado un correo. Ábrelo, confirma la cuenta y vuelve aquí para entrar."; return; }
+        UID = r.session.user.id; localStorage.setItem("mc_restaurante", nom.value.trim());
+      } else {
+        const { data: r, error } = await sb.auth.signInWithPassword({ email: m, password: p });
+        if (error) { e.textContent = /confirm/i.test(error.message) ? "Primero confirma la cuenta desde el correo que te enviamos." : "Correo o contraseña incorrectos."; return; }
+        UID = r.session.user.id;
+      }
       d.remove(); res();
     };
   });
 }
+window.AJOZ_SALIR = async () => { await sb.auth.signOut(); location.reload(); };
 const listo = entrar();
 
 /* ---- base de datos: tabla docs (col, id, data) con avisos en tiempo real ---- */
@@ -77,7 +97,7 @@ function consulta(col, ord, lim, wh) {
 function documento(ruta) {
   const [col, id] = ruta.split("/");
   const leer = async () => { await listo; const { data, error } = await sb.from("docs").select("data").eq("col", col).eq("id", id).maybeSingle(); if (error) throw error; return data ? data.data : null; };
-  const guardar = async d => { await listo; const { error } = await sb.from("docs").upsert({ col, id, data: d, updated_at: new Date().toISOString() }); if (error) throw error; avisar(col); };
+  const guardar = async d => { await listo; const { error } = await sb.from("docs").upsert({ local: UID, col, id, data: d, updated_at: new Date().toISOString() }); if (error) throw error; avisar(col); };
   return {
     get: async () => snapDoc(id, await leer()),
     set: async d => guardar(JSON.parse(JSON.stringify(d))),
@@ -95,7 +115,7 @@ const db = { collection: c => consulta(c), doc: documento };
 const assets = {
   async upload(blob) {
     await listo;
-    const id = crypto.randomUUID() + "." + ((blob.type || "image/jpeg").split("/")[1] || "jpg").replace("jpeg", "jpg");
+    const id = UID + "/" + crypto.randomUUID() + "." + ((blob.type || "image/jpeg").split("/")[1] || "jpg").replace("jpeg", "jpg");
     const { error } = await sb.storage.from("fotos").upload(id, blob, { contentType: blob.type || "image/jpeg" });
     if (error) throw error;
     return { id };
