@@ -344,6 +344,7 @@ main h1{margin:8px 0 12px!important}
 @media (max-width:600px){.eCard>summary{grid-template-columns:1fr auto}.eCard>summary .eHide{display:none}}
 #lMsg.btnEq{display:inline-block;cursor:pointer;margin:40px auto 10px;padding:14px 44px;border:2px solid var(--azul);border-radius:40px;color:var(--azul);font-weight:700;letter-spacing:.12em}#lPaso1 .people{justify-content:center;margin:0 auto}#lMsg.btnEq:hover{background:var(--azul);color:#fff}
 .emp{margin:10px 0 18px;text-align:center}.emp img{width:100%;max-height:460px;object-fit:cover;border-radius:16px;display:block}.empNo{border:2px dashed #0003;border-radius:16px;padding:40px 10px;opacity:.6}.empBtn{display:inline-block;margin-top:10px;cursor:pointer;padding:10px 20px;border:1px solid currentColor;border-radius:30px}
+.eqS{border-top:1px solid #0002;max-width:900px;margin:0 auto}.eqS:last-of-type{border-bottom:1px solid #0002}.eqS>summary{list-style:none;cursor:pointer;padding:18px 4px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;display:flex;justify-content:space-between}.eqS>summary::-webkit-details-marker{display:none}.eqS>summary::after{content:"+";font-weight:300}.eqS[open]>summary::after{content:"−"}.eqB{padding:0 4px 22px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -518,28 +519,33 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
   </section>
   <section id="v-equipo" class="hide">
     <div class="top"><div><h1>Equipo y control</h1><p>Solo administración. Cada persona entra con su nombre y su clave, y queda registrado quién hace cada cosa.</p></div></div>
-    <h2 style="margin-top:8px">Límites y alarmas</h2>
+    <details class="eqS" open><summary>Personas</summary><div class="eqB"><div class="scroll"><table class="stack"><thead><tr><th>Nombre</th><th>Rol</th><th>Estado</th><th>Último acceso</th><th></th></tr></thead><tbody id="tEquipo"></tbody></table></div></div></details>
+    <details class="eqS"><summary>+ Crear usuario</summary><div class="eqB"><p class="s">Usuarios: registran recetas hechas, albaranes, mermas y stock (+ / −). No pueden modificar recetas ni productos.</p>
+    <form id="fPersona" class="two" style="align-items:end"><label>Nombre<input id="ppNombre" required></label>
+      <label>Rol<select id="ppRol"><option value="usuario">Usuario · Cocina</option><option value="usuario-sala">Usuario · Sala</option><option value="usuario-barra">Usuario · Barra</option><option value="usuario-extras">Usuario · Extras</option><option value="usuario-pasantes">Usuario · Pasantes</option><option value="admin">Administrador</option><option value="chef">Chef Ejecutiva</option></select></label>
+      <label>Cargo (opcional)<input id="ppCargo" type="text" autocomplete="off" placeholder="Elige o escribe uno nuevo" list="puestosL"><datalist id="puestosL"></datalist><small class="s">Si no está en la lista, escríbelo y se guardará para la próxima vez.</small></label><label>Correo (para enviarle su clave)<input id="ppMail" type="email" autocomplete="off"></label>
+      <label>Clave (4 a 6 números)<input id="ppPin" inputmode="numeric" pattern="[0-9]{4,6}" required type="password"></label><button class="pri">Añadir</button></form>
+    <p class="msg" id="eqMsg" role="status"></p>
+    </div></details>
+    <details class="eqS"><summary>Entradas y salidas</summary><div class="eqB"><p class="s">Solo se ficha desde el dispositivo del local, nunca desde los móviles personales.</p>
+    <div class="row" style="justify-content:center"><button type="button" class="sec" id="fDisp"></button></div>
+    <div class="row" style="justify-content:center"><input type="date" id="fDia" aria-label="Día"><button type="button" class="sec" id="fCsv">⇩ Descargar mes</button></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Nombre</th><th>Entrada</th><th>Salida</th><th>Horas</th></tr></thead><tbody id="tFich"></tbody></table></div>
+    </div></details>
+    <details class="eqS"><summary>Registro de actividad</summary><div class="eqB">
+    <p class="s">Todo lo que se crea, modifica o borra en la app, con quién lo hizo y cuándo.</p>
+    <div class="row" style="margin:8px 0"><select id="regFiltro" aria-label="Filtrar por persona" style="width:240px"><option value="">Todas las personas</option></select><select id="regTipo" aria-label="Filtrar por tipo" style="width:220px"><option value="">Todo</option><option value="recetas">Recetas</option><option value="stock">Stock</option><option value="albaranes">Albaranes</option><option value="mermas">Mermas</option><option value="movimientos">Movimientos</option><option value="personal">Equipo</option><option value="config">Límites</option></select></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Cuándo</th><th>Quién</th><th>Qué</th><th>Detalle</th></tr></thead><tbody id="tReg"></tbody></table></div>
+  </div></details>
+    <details class="eqS"><summary>Límites y alarmas</summary><div class="eqB">
     <form id="fLim" class="two" style="align-items:end">
       <label>Mermas máximas al mes (€)<input id="lMermaEur" type="number" step="any" inputmode="decimal" placeholder="Sin límite"></label>
       <label>Mermas máximas sobre compras (%)<input id="lMermaPct" type="number" step="any" inputmode="decimal" placeholder="Sin límite"></label>
       <label>Dinero máximo retenido en stock (€)<input id="lStockEur" type="number" step="any" inputmode="decimal" placeholder="Sin límite"></label>
       <button class="pri">Guardar límites</button></form>
     <p class="msg" id="limMsg" role="status"></p>
-    <div class="scroll"><table class="stack"><thead><tr><th>Nombre</th><th>Rol</th><th>Estado</th><th>Último acceso</th><th></th></tr></thead><tbody id="tEquipo"></tbody></table></div>
-    <h2 style="margin-top:28px">Entradas y salidas</h2><p class="s">Solo se ficha desde el dispositivo del local, nunca desde los móviles personales.</p>
-    <div class="row" style="justify-content:center"><button type="button" class="sec" id="fDisp"></button></div>
-    <div class="row" style="justify-content:center"><input type="date" id="fDia" aria-label="Día"><button type="button" class="sec" id="fCsv">⇩ Descargar mes</button></div>
-    <div class="scroll"><table class="stack"><thead><tr><th>Nombre</th><th>Entrada</th><th>Salida</th><th>Horas</th></tr></thead><tbody id="tFich"></tbody></table></div>
-    <h2 style="margin-top:28px">+ Crear usuario</h2><p class="s">Usuarios: registran recetas hechas, albaranes, mermas y stock (+ / −). No pueden modificar recetas ni productos.</p>
-    <form id="fPersona" class="two" style="align-items:end"><label>Nombre<input id="ppNombre" required></label>
-      <label>Rol<select id="ppRol"><option value="usuario">Usuario · Cocina</option><option value="usuario-sala">Usuario · Sala</option><option value="usuario-barra">Usuario · Barra</option><option value="usuario-extras">Usuario · Extras</option><option value="usuario-pasantes">Usuario · Pasantes</option><option value="admin">Administrador</option><option value="chef">Chef Ejecutiva</option></select></label>
-      <label>Cargo (opcional)<input id="ppCargo" type="text" autocomplete="off" placeholder="Elige o escribe uno nuevo" list="puestosL"><datalist id="puestosL"></datalist><small class="s">Si no está en la lista, escríbelo y se guardará para la próxima vez.</small></label><label>Correo (para enviarle su clave)<input id="ppMail" type="email" autocomplete="off"></label>
-      <label>Clave (4 a 6 números)<input id="ppPin" inputmode="numeric" pattern="[0-9]{4,6}" required type="password"></label><button class="pri">Añadir</button></form>
-    <p class="msg" id="eqMsg" role="status"></p>
-    <h2 style="margin-top:28px">Registro de actividad</h2>
-    <p class="s">Todo lo que se crea, modifica o borra en la app, con quién lo hizo y cuándo.</p>
-    <div class="row" style="margin:8px 0"><select id="regFiltro" aria-label="Filtrar por persona" style="width:240px"><option value="">Todas las personas</option></select><select id="regTipo" aria-label="Filtrar por tipo" style="width:220px"><option value="">Todo</option><option value="recetas">Recetas</option><option value="stock">Stock</option><option value="albaranes">Albaranes</option><option value="mermas">Mermas</option><option value="movimientos">Movimientos</option><option value="personal">Equipo</option><option value="config">Límites</option></select></div>
-    <div class="scroll"><table class="stack"><thead><tr><th>Cuándo</th><th>Quién</th><th>Qué</th><th>Detalle</th></tr></thead><tbody id="tReg"></tbody></table></div>
+    
+    </div></details>
   </section>
 
   <section id="v-albaranes" class="hide">
@@ -1241,7 +1247,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-sol]
   await db.doc("solicitudes/"+id).update({estado:a==="si"?"autorizada":"rechazada",decidido:Date.now(),decididoPor:por()});
   if(s.por&&s.por.id)await db.doc("avisos/"+nid()).set({para:s.por.id,texto:(a==="si"?"✓ Autorizado: quitar ":"✕ No autorizado: quitar ")+fmt(-s.delta,s.unidad)+" de "+s.nombre+" — "+yo.nombre,leido:false,fecha:Date.now(),por:por()});
   for(const av of avisos.filter(x=>x.solId===id&&!x.leido))await db.doc("avisos/"+av.id).update({leido:true}).catch(()=>{})}catch(x){alert("No se ha podido guardar.")}});
-function pintaEquipo(){$("#tEquipo").innerHTML=personal.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,"es")).map(p=>`<tr><td><b>${esc(p.nombre)}</b></td><td>${esc(p.cargo?p.cargo+" ("+(ROL[p.rol]||p.rol)+")":ROL[p.rol]||p.rol)}${p.area?" · "+(ROL[p.area]||p.area):""}${p.tipo?" · <b>"+ROL[p.tipo]+"</b>":""}${p.email?`<br><span class="s">${esc(p.email)}</span>`:""}</td><td>${p.activo===false?'<span class="low">De baja</span>':"Activo"}</td><td class="s">${p.ultimo?new Date(p.ultimo).toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"—"}</td><td><button type="button" class="ghost" data-eq="pin:${esc(p.id)}">Cambiar clave</button> <button type="button" class="ghost" data-eq="baja:${esc(p.id)}">${p.activo===false?"Reactivar":"Dar de baja"}</button>${["usuario","cocina","sala","consulta"].includes(p.rol)?` <button type="button" class="ghost" data-eq="borrar:${esc(p.id)}" style="color:#b3261e">Eliminar</button>`:""}</td></tr>`).join("")||'<tr><td colspan="5" class="empty">Sin personas.</td></tr>'}
+function pintaEquipo(){$("#tEquipo").innerHTML=personal.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,"es")).map(p=>`<tr><td><b>${esc(p.nombre)}</b></td><td>${esc(p.cargo&&p.cargo!==ROL[p.rol]?p.cargo+" · "+(ROL[p.rol]||p.rol):p.cargo||ROL[p.rol]||p.rol)}${p.area?" · "+(ROL[p.area]||p.area):""}${p.tipo?" · <b>"+ROL[p.tipo]+"</b>":""}${p.email?`<br><span class="s">${esc(p.email)}</span>`:""}</td><td>${p.activo===false?'<span class="low">De baja</span>':"Activo"}</td><td class="s">${p.ultimo?new Date(p.ultimo).toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"—"}</td><td><button type="button" class="ghost" data-eq="pin:${esc(p.id)}">Cambiar clave</button> <button type="button" class="ghost" data-eq="baja:${esc(p.id)}">${p.activo===false?"Reactivar":"Dar de baja"}</button>${["usuario","cocina","sala","consulta"].includes(p.rol)?` <button type="button" class="ghost" data-eq="borrar:${esc(p.id)}" style="color:#b3261e">Eliminar</button>`:""}</td></tr>`).join("")||'<tr><td colspan="5" class="empty">Sin personas.</td></tr>'}
 
 /* mermas y alarmas */
 let mermas=[],mermasTodas=[],comprasMes=0,alarmas={s:false,m:false};
