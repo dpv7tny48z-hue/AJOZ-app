@@ -381,7 +381,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
     <a href="#escandallos" id="navEsc" class="hide">Escandallos</a>
     <a href="#calculos" id="navCalc" class="hide">Cálculos</a>
     <a href="#ajustes" id="navAjustes" class="hide">Ajustes</a>
-    <button type="button" id="menuSalir">Cambiar de persona</button>
+    <button type="button" id="menuSalir">Cambio de usuario</button>
   </nav>
   <span id="quien" style="font-weight:600"></span><button type="button" class="ghost hide" id="fSalida">Fichar salida</button><button type="button" class="ghost" id="salir">Salir</button>
 </header>
@@ -518,6 +518,13 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
   </section>
   <section id="v-equipo" class="hide">
     <div class="top"><div><h1>Equipo y control</h1><p>Solo administración. Cada persona entra con su nombre y su clave, y queda registrado quién hace cada cosa.</p></div></div>
+    <h2 style="margin-top:8px">Límites y alarmas</h2>
+    <form id="fLim" class="two" style="align-items:end">
+      <label>Mermas máximas al mes (€)<input id="lMermaEur" type="number" step="any" inputmode="decimal" placeholder="Sin límite"></label>
+      <label>Mermas máximas sobre compras (%)<input id="lMermaPct" type="number" step="any" inputmode="decimal" placeholder="Sin límite"></label>
+      <label>Dinero máximo retenido en stock (€)<input id="lStockEur" type="number" step="any" inputmode="decimal" placeholder="Sin límite"></label>
+      <button class="pri">Guardar límites</button></form>
+    <p class="msg" id="limMsg" role="status"></p>
     <div class="scroll"><table class="stack"><thead><tr><th>Nombre</th><th>Rol</th><th>Estado</th><th>Último acceso</th><th></th></tr></thead><tbody id="tEquipo"></tbody></table></div>
     <h2 style="margin-top:28px">Entradas y salidas</h2><p class="s">Solo se ficha desde el dispositivo del local, nunca desde los móviles personales.</p>
     <div class="row" style="justify-content:center"><button type="button" class="sec" id="fDisp"></button></div>
@@ -533,13 +540,6 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
     <p class="s">Todo lo que se crea, modifica o borra en la app, con quién lo hizo y cuándo.</p>
     <div class="row" style="margin:8px 0"><select id="regFiltro" aria-label="Filtrar por persona" style="width:240px"><option value="">Todas las personas</option></select><select id="regTipo" aria-label="Filtrar por tipo" style="width:220px"><option value="">Todo</option><option value="recetas">Recetas</option><option value="stock">Stock</option><option value="albaranes">Albaranes</option><option value="mermas">Mermas</option><option value="movimientos">Movimientos</option><option value="personal">Equipo</option><option value="config">Límites</option></select></div>
     <div class="scroll"><table class="stack"><thead><tr><th>Cuándo</th><th>Quién</th><th>Qué</th><th>Detalle</th></tr></thead><tbody id="tReg"></tbody></table></div>
-    <h2 style="margin-top:28px">Límites y alarmas</h2>
-    <form id="fLim" class="two" style="align-items:end">
-      <label>Mermas máximas al mes (€)<input id="lMermaEur" type="number" step="any" inputmode="decimal" placeholder="Sin límite"></label>
-      <label>Mermas máximas sobre compras (%)<input id="lMermaPct" type="number" step="any" inputmode="decimal" placeholder="Sin límite"></label>
-      <label>Dinero máximo retenido en stock (€)<input id="lStockEur" type="number" step="any" inputmode="decimal" placeholder="Sin límite"></label>
-      <button class="pri">Guardar límites</button></form>
-    <p class="msg" id="limMsg" role="status"></p>
   </section>
 
   <section id="v-albaranes" class="hide">
@@ -1036,7 +1036,7 @@ function parseHoja(tab,rows){const out=[];
  return out}
 function capital(s){s=String(s).toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1)}
 let conStock=false;
-async function syncDrive(manual){conStock=!!(manual&&document.getElementById("rConStock")&&document.getElementById("rConStock").checked);if(!mcp||!db||syncing||!esAdm())return;syncing=true;const m=$("#syncMsg");setMsg(m,"Leyendo escandallos del Drive…");$("#syncDrive").disabled=true;
+async function syncDrive(manual){if(!mcp||!db||syncing||!esAdm())return;syncing=true;const m=$("#syncMsg");setMsg(m,"Leyendo escandallos del Drive…");$("#syncDrive").disabled=true;
  try{const meta=await mcp.callTool("Google Sheets","get_spreadsheet",{spreadsheetId:HOJA,fields:["sheets.properties.title"]});
   const pm=meta.payload||{};const tabs=((pm.content||pm).sheets||[]).map(s=>s.properties.title).filter(t=>!SALTA.includes(t));
   let nuevas=0,cambiadas=0,prods=0;
@@ -1067,6 +1067,7 @@ async function importarHoja(v,M){const g=(v.match(/docs\.google\.com\/spreadshee
  if(!id){setMsg(M,/^https:\/\//i.test(v)?"Aquí, dentro de Claude, solo se pueden enlazar hojas de Google Sheets. Desde la app web puedes enlazar también Excel online, OneDrive, Dropbox o un archivo Excel o CSV.":"Ese enlace no es válido. Copia el enlace completo, empezando por https://, y vuelve a pegarlo.",true);return}
  HOJA=id;try{await db.doc("config/ajustes").update({hoja:v})}catch(e){}
  if(!mcp){setMsg(M,"La conexión con el Drive no está disponible en este dispositivo.",true);return}
+ conStock=await new Promise(ok=>{M.classList.remove("bad");M.innerHTML='¿Quieres meter también los ingredientes de los escandallos en el control de stock? <span class="row" style="justify-content:center;margin-top:8px"><button type="button" class="pri" data-cs="1">Sí, meterlos</button><button type="button" class="ghost" data-cs="0">No, solo las recetas</button></span>';M.querySelectorAll("[data-cs]").forEach(b=>b.onclick=()=>ok(b.dataset.cs==="1"))});
  setMsg(M,"Trayendo recetas… puede tardar un poco.");await syncDrive(true);setMsg(M,$("#syncMsg").textContent||"Hecho.")}
 $("#ajImportar").onclick=()=>importarHoja($("#ajHoja").value.trim(),$("#ajImpMsg"));
 $("#rEnlazar").onclick=async()=>{const v=$("#rHoja").value.trim();await importarHoja(v,$("#rDriveMsg"));if(v){$("#rHoja").value="";$("#rDrive").open=false}};
