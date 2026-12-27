@@ -216,7 +216,16 @@ const sample = async (mensajes, opc = {}) => {
   await listo;
   const imagenes = await Promise.all((opc.images || []).map(async b => ({ tipo: b.type || "image/jpeg", datos: await aBase64(b) })));
   const { data, error } = await sb.functions.invoke("leer", { body: { mensajes, imagenes } });
-  if (error) throw error;
+  if (error) {
+    let c = ""; try { c = (await error.context.json()).codigo || "" } catch (_) {}
+    const M = {
+      sin_clave: "La inteligencia artificial aún no está activada en esta app. Avisa a AJOZ para que la activen. Mientras, puedes escribir los datos a mano.",
+      sin_saldo: "La inteligencia artificial se ha quedado sin saldo. Avisa a AJOZ para que lo recarguen. Mientras, puedes escribir los datos a mano.",
+      ocupado: "La inteligencia artificial está muy ocupada ahora mismo. Espera un minuto y vuelve a intentarlo.",
+      grande: "La foto o el archivo es demasiado grande. Haz la foto un poco más lejos o sube un PDF de menos páginas."
+    };
+    throw Object.assign(new Error(M[c] || "No he podido conectar con la inteligencia artificial. Revisa que tienes internet y vuelve a intentarlo en un momento."), { ayuda: true, code: c });
+  }
   return { text: data.text };
 };
 sample.limits = async () => ({ images: true });
@@ -227,7 +236,7 @@ async function leerHoja(id) {
   if (!hojas.has(id)) hojas.set(id, (async () => {
     await listo;
     const { data, error } = await sb.functions.invoke("drive", { body: { id } });
-    if (error) { let c = ""; try { c = (await error.context.json()).error } catch (_) {} hojas.delete(id); throw new Error(c === "privada" ? "La hoja no es pública: en Google, Compartir > «Cualquiera con el enlace»." : "No se pudo leer la hoja."); }
+    if (error) { let c = ""; try { c = (await error.context.json()).error } catch (_) {} hojas.delete(id); throw new Error(c === "privada" ? "La hoja de Google no está compartida. Para arreglarlo: 1) abre la hoja en Google Drive; 2) pulsa «Compartir», arriba a la derecha; 3) en «Acceso general» elige «Cualquier persona con el enlace» (Lector); 4) pulsa «Listo» y vuelve a pulsar «Enlazar Drive»." : "No se pudo leer la hoja."); }
     setTimeout(() => hojas.delete(id), 60000);
     return data.sheets || [];
   })());

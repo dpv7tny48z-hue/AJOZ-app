@@ -351,7 +351,7 @@ main h1{margin:8px 0 12px!important}
 <script src="config.js"></script>
 <script>let __r;window.__ajozC=new Promise(r=>__r=r);window.__ajozListo=c=>__r(c);window.claude={use:n=>window.__ajozC.then(c=>c.use(n))};
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script>
-<script type="module" src="conexion.js?v=10"></script>
+<script type="module" src="conexion.js?v=11"></script>
 </head>
 <body>
 <button id="pulpoBtn" class="hide" type="button" aria-label="Abrir el ayudante">🐙</button>
@@ -644,7 +644,7 @@ let limites={};
 const UNID=["ud","g","kg","ml","l","cl","docena","caja","paquete"];
 const esEnvase=u=>/^(caja|cajas|paquete|paquetes|pack|bolsa|bandeja|garrafa|botella)$/.test(norm(u));
 function aBase2(q,u,cq,cu){q=Number(String(q).replace(",","."))||0;if(esEnvase(u)){const c=aBase(cq||0,cu||"ud");return{q:q*c.q,u:c.u,ok:c.q>0}}const b=aBase(q,u);return{...b,ok:true}}
-function setMsg(el,t,bad){el.textContent=t||"";el.classList.toggle("bad",!!bad)}
+function setMsg(el,t,bad){if(bad&&/^No se ha(n)? podido (guardar|borrar|enviar|registrar|crear|cargar)/.test(t||"")&&!/internet/.test(t))t+=" Revisa que tienes internet y vuelve a intentarlo. Si sigue pasando, cierra la app del todo y ábrela otra vez.";el.textContent=t||"";el.classList.toggle("bad",!!bad)}
 
 /* rutas */
 function ruta(){const h=location.hash.slice(1)||"recetas";const ok=["recetas","stock","albaranes","mermas","peticiones"].concat(yo&&esAdm()?["equipo","calculos"]:[]).concat(yo&&esChef()?["ajustes"]:[]);const v=ok.includes(h)?h:"recetas";{const e=document.getElementById("apartado");if(e)e.textContent=v==="equipo"?"equipo y control":v==="calculos"?"cálculos":v;}if(v==="calculos")pintaCalculos();
@@ -713,7 +713,7 @@ ${hist?"\nConversación hasta ahora:\n"+hist+"\n":""}
 COCINERO: ${q}
 PULPO:`;
  try{const r=await sample([{role:"user",content:prompt}],{modelTier:"default"});const t=String((r&&r.text)||"").trim()||"No he podido responder. Prueba otra vez.";w.textContent=t;pulpoHist.push({r:"u",t:q},{r:"a",t})}
- catch(e){w.textContent=e&&e.code==="not_granted"?"Necesito tu permiso para pensar. Pregunta otra vez y acepta.":"No he podido responder ahora. Prueba otra vez en un momento."}
+ catch(e){w.textContent=e&&e.ayuda?e.message:e&&e.code==="not_granted"?"Necesito tu permiso para pensar. Pregunta otra vez y acepta.":"No he podido responder ahora. Prueba otra vez en un momento."}
  finally{pulpoBusy=false}}
 function pulpoAbrir(){$("#pulpoChat").classList.remove("hide");if(!$("#pulpoLog").children.length){pulpoMsg(`Hola${yo?" "+yo.nombre.split(" ")[0]:""} 👋 Soy Pulpo. Conozco tu stock, recetas, mermas y compras. ¿En qué te ayudo?`,"el");$("#pulpoSug").innerHTML="";PULPO_SUG.forEach(s=>{const b=document.createElement("button");b.type="button";b.className="ghost";b.textContent=s;b.onclick=()=>pulpoPreguntar(s);$("#pulpoSug").appendChild(b)})}setTimeout(()=>$("#pulpoIn").focus(),50)}
 $("#pulpoBtn").onclick=()=>$("#pulpoChat").classList.contains("hide")?pulpoAbrir():$("#pulpoChat").classList.add("hide");
@@ -902,7 +902,7 @@ Productos que ya tiene la cocina (usa estos nombres si coinciden): ${stock.map(p
   else drive=" El Drive no está conectado en este dispositivo.";
   secSel=sec;sel=id;try{pintaLista();pintaDetalle()}catch(e){}
   setMsg(M,`«${nombre}»: coste ${eu(total)}${rac?` · ${eu(total/rac)} por ración`:""}${sinPrecio?` · ${sinPrecio} ingredientes sin precio (súbelos con un albarán)`:""}.${drive}`)}
- catch(x){setMsg(M,x&&x.code==="not_granted"?"Hace falta tu permiso para leer la foto. Repite y acepta.":"No se ha podido leer la receta. Repite la foto con más luz.",true)}}
+ catch(x){setMsg(M,x&&x.ayuda?x.message:x&&x.code==="not_granted"?"Hace falta tu permiso para leer la foto. Repite y acepta.":"No se ha podido leer la receta. Repite la foto con más luz.",true)}}
 $("#albIn").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(f)leerAlb(f)});
 /* Convierte cualquier foto o archivo en una imagen legible: fotos (también HEIC del iPhone), PDF (varias páginas), Word, Excel, CSV y texto. */
 const CDN="https://cdn.jsdelivr.net/npm/";
@@ -952,7 +952,7 @@ Productos que ya tiene la cocina (usa estos nombres si coinciden): ${stock.map(p
   albLineas=(j.lineas||[]).map(x=>({texto:String(x.producto||""),cantidad:Number(x.cantidad)||"",unidad:["kg","g","l","ml","ud","docena","caja","paquete"].includes(x.unidad)?x.unidad:"ud",cont:Number(x.contenido)||"",contU:["ud","g","kg","ml","l"].includes(x.unidadContenido)?x.unidadContenido:"ud",stockId:casar(x.producto)||"__nuevo",precio:Number(x.precio)||""}));
   pintaAlb();const sin=albLineas.filter(l=>l.stockId==="__nuevo").length;
   setMsg($("#albMsg"),`Leído: ${albLineas.length} líneas.${sin?` ${sin} productos nuevos: se crearán en el stock al subir (revisa el nombre).`:""} Revisa y pulsa «Subir al stock».`)}
- catch(x){setMsg($("#albMsg"),x&&x.code==="not_granted"?"Hace falta tu permiso para leer el albarán. Vuelve a hacer la foto y acepta.":x&&x.code==="rate_limited"?"Demasiadas lecturas seguidas. Espera un minuto o escribe las líneas a mano.":"No se ha podido leer la foto. Escribe las líneas con «+ Línea» o repite la foto con más luz.",true)}}
+ catch(x){setMsg($("#albMsg"),x&&x.ayuda?x.message:x&&x.code==="not_granted"?"Hace falta tu permiso para leer el albarán. Vuelve a hacer la foto y acepta.":x&&x.code==="rate_limited"?"Demasiadas lecturas seguidas. Espera un minuto o escribe las líneas a mano.":"No se ha podido leer la foto. Escribe las líneas con «+ Línea» o repite la foto con más luz.",true)}}
 $("#albLinea").onclick=()=>{albLineas.push({texto:"",cantidad:"",unidad:"kg",stockId:"__nuevo",cont:"",contU:"ud"});pintaAlb()};
 $("#albOtra").onclick=()=>{albLineas=[];$("#albPaso2").classList.add("hide");$("#albPaso1").classList.remove("hide");setMsg($("#albMsg"),"")};
 $("#albSubir").onclick=async()=>{if(!puede($("#albMsg")))return;if(!db||albBusy)return;albBusy=true;pintaAlb();setMsg($("#albMsg"),"Subiendo al stock…");
