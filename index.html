@@ -340,6 +340,8 @@ main h1{margin:8px 0 12px!important}
 .pcForm{display:flex;gap:8px;padding:10px;border-top:1px solid #0002}.pcForm textarea{flex:1;resize:none;min-height:40px;max-height:120px;font:inherit}
 @media (max-width:600px){#pulpoChat{right:12px;left:12px;width:auto;bottom:84px;height:calc(100vh - 110px)}}
 .empG{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.empG label{display:grid;gap:4px;font-size:.85rem;text-align:left}
+.eCard{border:1px solid #0002;border-radius:14px;margin:0 0 10px;text-align:left;overflow:hidden}.eCard>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto auto auto;gap:14px;align-items:center;padding:12px 14px}.eCard>summary::-webkit-details-marker{display:none}.eCard small{opacity:.7}.eFc{font-weight:700;padding:3px 10px;border-radius:12px}.eFc.ok{background:#e4ffa8}.eFc.alto{background:#ffd5d0}.eIn{padding:0 14px 14px}.eIn table{width:100%;border-collapse:collapse;font-size:.9rem}.eIn td,.eIn th{padding:5px 6px;border-bottom:1px solid #0001;text-align:left}.eIn td.eN,.eIn th.eN{text-align:right;white-space:nowrap}.eNum{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}.eNum label{display:grid;gap:3px;font-size:.8rem}.eNum b{font-size:1.05rem}
+@media (max-width:600px){.eCard>summary{grid-template-columns:1fr auto}.eCard>summary .eHide{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -351,7 +353,7 @@ main h1{margin:8px 0 12px!important}
 <script src="config.js"></script>
 <script>let __r;window.__ajozC=new Promise(r=>__r=r);window.__ajozListo=c=>__r(c);window.claude={use:n=>window.__ajozC.then(c=>c.use(n))};
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script>
-<script type="module" src="conexion.js?v=11"></script>
+<script type="module" src="conexion.js?v=12"></script>
 </head>
 <body>
 <button id="pulpoBtn" class="hide" type="button" aria-label="Abrir el ayudante">🐙</button>
@@ -374,6 +376,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
     <a href="#mermas">Mermas</a>
     <a href="#peticiones">Peticiones</a>
     <a href="#equipo" id="navEquipo" class="hide">Equipo y control</a>
+    <a href="#escandallos" id="navEsc" class="hide">Escandallos</a>
     <a href="#calculos" id="navCalc" class="hide">Cálculos</a>
     <a href="#ajustes" id="navAjustes" class="hide">Ajustes</a>
     <button type="button" id="menuSalir">Cambiar de persona</button>
@@ -419,7 +422,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
         <div class="two soloAdm" style="margin-bottom:12px"><label class="cam"><b>📷 Foto receta nueva</b><span>Hazle una foto a la receta escrita: se crea, se escandalla y va al Drive.</span><input type="file" id="rFotoCam" accept="image/*" capture="environment"></label>
         <label class="cam"><b>📎 Subir receta</b><span>Cualquier foto o archivo: PDF, Word, Excel…</span><input type="file" id="rFotoFile"></label></div>
         <p class="msg hide" id="rFotoMsg" role="status"></p>
-        <div class="row soloAdm" style="margin-bottom:6px"><input id="rHoja" placeholder="Pega el enlace de tu hoja de recetas de Google Drive" aria-label="Enlace de la hoja de Drive" style="flex:1"><button class="ghost" id="rEnlazar" type="button">🔗 Enlazar Drive</button></div><p class="msg" id="rDriveMsg"></p><button class="hide" id="syncDrive" type="button"></button><p class="hide" id="syncMsg"></p>
+        <div class="row soloAdm" style="margin-bottom:6px"><input id="rHoja" placeholder="Pega el enlace de tus escandallos (Google, Excel, OneDrive, Dropbox…)" aria-label="Enlace de los escandallos" style="flex:1"><button class="ghost" id="rEnlazar" type="button">🔗 Enlazar escandallos</button></div><p class="msg" id="rDriveMsg"></p><button class="hide" id="syncDrive" type="button"></button><p class="hide" id="syncMsg"></p>
         <div class="chips" id="secTabs" style="margin:0 0 12px"></div>
         <div class="soloAdm" style="margin:0 0 14px"><div class="row" style="justify-content:center"><button type="button" class="ghost" id="secAdd">+ Añadir sección</button><button type="button" class="ghost" id="secEdit">✎ Modificar secciones</button></div>
         <div id="secEditBox" class="hide" style="margin-top:10px"><p class="s">Una sección por línea. Cambia el nombre, el orden o borra una línea.</p><textarea id="secEditTx" style="min-height:140px;text-align:center"></textarea><div class="row" style="justify-content:center"><button type="button" class="pri" id="secGuardar">Guardar secciones</button></div></div><p class="msg" id="secMsg" role="status"></p></div>
@@ -482,6 +485,12 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
     <div class="scroll"><table class="stack"><thead><tr><th>Cuándo</th><th>Quién</th><th>Qué</th><th>Cantidad</th><th>Motivo</th><th>Coste</th><th>Estado</th></tr></thead><tbody id="tMermas"></tbody></table></div>
   </section>
 
+  <section id="v-escandallos" class="hide">
+    <div class="top"><div><h1>Escandallos</h1><p>Coste, PVP, food cost y margen de cada receta. Solo lo ve la administración.</p></div><div class="row"><input id="eBuscar" type="search" placeholder="Buscar receta" aria-label="Buscar receta"><select id="eOrden" aria-label="Ordenar"><option value="nombre">Por nombre</option><option value="fc">Food cost más alto</option><option value="margen">Menos margen</option></select></div></div>
+    <div class="cGrid" id="eTot"></div>
+    <p class="s" id="eAviso"></p>
+    <div id="eLista"></div>
+  </section>
   <section id="v-calculos" class="hide">
     <div class="top"><div><h1>Cálculos</h1><p>Stock, compras, mermas y producción del mes, todo junto.</p></div><div class="row"><input type="month" id="cMes" aria-label="Mes"><button class="ghost" id="cCsv" type="button">⇩ Descargar Excel</button></div></div>
     <div class="cGrid" id="cTot"></div>
@@ -647,8 +656,8 @@ function aBase2(q,u,cq,cu){q=Number(String(q).replace(",","."))||0;if(esEnvase(u
 function setMsg(el,t,bad){if(bad&&/^No se ha(n)? podido (guardar|borrar|enviar|registrar|crear|cargar)/.test(t||"")&&!/internet/.test(t))t+=" Revisa que tienes internet y vuelve a intentarlo. Si sigue pasando, cierra la app del todo y ábrela otra vez.";el.textContent=t||"";el.classList.toggle("bad",!!bad)}
 
 /* rutas */
-function ruta(){const h=location.hash.slice(1)||"recetas";const ok=["recetas","stock","albaranes","mermas","peticiones"].concat(yo&&esAdm()?["equipo","calculos"]:[]).concat(yo&&esChef()?["ajustes"]:[]);const v=ok.includes(h)?h:"recetas";{const e=document.getElementById("apartado");if(e)e.textContent=v==="equipo"?"equipo y control":v==="calculos"?"cálculos":v;}if(v==="calculos")pintaCalculos();
- ["recetas","stock","albaranes","mermas","peticiones","equipo","calculos","ajustes"].forEach(x=>$("#v-"+x).classList.toggle("hide",x!==v));
+function ruta(){const h=location.hash.slice(1)||"recetas";const ok=["recetas","stock","albaranes","mermas","peticiones"].concat(yo&&esAdm()?["equipo","escandallos","calculos"]:[]).concat(yo&&esChef()?["ajustes"]:[]);const v=ok.includes(h)?h:"recetas";{const e=document.getElementById("apartado");if(e)e.textContent=v==="equipo"?"equipo y control":v==="calculos"?"cálculos":v;}if(v==="calculos")pintaCalculos();if(v==="escandallos")pintaEsc();
+ ["recetas","stock","albaranes","mermas","peticiones","equipo","escandallos","calculos","ajustes"].forEach(x=>$("#v-"+x).classList.toggle("hide",x!==v));
  document.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"))}
 
 /* ---- Cálculos: stock + compras + mermas + producción ---- */
@@ -726,6 +735,26 @@ let empresa={};
 function pintaEmpresa(){document.querySelectorAll("[data-emp]").forEach(i=>{if(document.activeElement!==i)i.value=empresa[i.dataset.emp]||""})}
 $("#empGuardar").onclick=async()=>{if(!db||!esChef())return;const d={...empresa};document.querySelectorAll("[data-emp]").forEach(i=>d[i.dataset.emp]=i.value.trim());
  try{await db.doc("config/empresa").set(d);setMsg($("#empMsg"),"Guardado.")}catch(e){setMsg($("#empMsg"),"No se ha podido guardar.",true)}};
+
+/* ---- Escandallos: solo administración ---- */
+const IVA=1.10,eAb=new Set();
+function escR(r){let coste=0,falta=0;const ls=(r.ingredientes||[]).map(i=>{const p=prod(i.stockId)||stock.find(s=>norm(s.nombre)===norm(i.nombre||""));const u=cu(p);const t=u!==null?u*(+i.cantidad||0):null;if(t===null)falta++;else coste+=t;return{n:i.nombre||(p&&p.nombre)||"",q:+i.cantidad||0,u:i.unidad||(p&&p.unidad)||"",pu:u,t}});
+ const rac=Math.max(1,parseFloat(String(r.rinde||"").replace(",","."))||1),cr=coste/rac,pvp=+r.pvp||0,obj=(+r.objetivo||30)/100,neto=pvp/IVA,fc=neto>0?cr/neto*100:null,margen=neto-cr,rec=cr>0?cr/obj*IVA:0;return{ls,coste,cr,rac,falta,pvp,obj,fc,margen,rec}}
+function pintaEsc(){if(!yo||!esAdm())return;const q=norm($("#eBuscar").value||"");
+ let L=recetas.filter(r=>!q||norm(r.nombre).includes(q)||norm(r.categoria||r.seccion||"").includes(q)).map(r=>({r,e:escR(r)}));
+ const o=$("#eOrden").value;L.sort((a,b)=>o==="fc"?((b.e.fc??-1)-(a.e.fc??-1)):o==="margen"?((a.e.pvp?a.e.margen:1e9)-(b.e.pvp?b.e.margen:1e9)):String(a.r.nombre).localeCompare(b.r.nombre,"es",{sensitivity:"base"}));
+ const conP=L.filter(x=>x.e.pvp>0&&x.e.fc!==null),med=conP.length?conP.reduce((t,x)=>t+x.e.fc,0)/conP.length:0,altos=conP.filter(x=>x.e.fc>x.e.obj*100+0.5).length,sinPvp=L.filter(x=>!x.e.pvp).length,inc=L.filter(x=>x.e.falta).length;
+ const K=(t,v,s)=>`<div class="cK"><small>${t}</small><b>${v}</b>${s?`<small>${s}</small>`:""}</div>`;
+ $("#eTot").innerHTML=K("Recetas",L.length,"")+K("Food cost medio",conP.length?med.toFixed(1)+" %":"—","de las que tienen PVP")+K("Por encima del objetivo",altos,"revisa precio o receta")+K("Sin PVP",sinPvp,"ponlo para calcular");
+ $("#eAviso").textContent=inc?`${inc} recetas tienen ingredientes sin precio: sube su albarán o pon el precio en Stock para que el coste sea exacto.`:"";
+ $("#eLista").innerHTML=L.length?L.map(({r,e})=>{const fcT=e.fc===null?"sin PVP":e.fc.toFixed(1)+" %",cl=e.fc===null?"":e.fc>e.obj*100+0.5?"alto":"ok";
+  return `<details class="eCard" data-esc="${esc(r.id)}"${eAb.has(r.id)?" open":""}><summary><span><b>${esc(r.nombre)}</b><br><small>${esc(r.categoria||r.seccion||"")}${r.rinde?" · rinde "+esc(r.rinde):""}</small></span><span class="eHide"><small>Coste ración</small><br><b>${eu(e.cr)}</b>${e.falta?" *":""}</span><span class="eHide"><small>PVP</small><br><b>${e.pvp?eu(e.pvp):"—"}</b></span><span class="eFc ${cl}">${fcT}</span></summary>
+  <div class="eIn"><table><thead><tr><th>Ingrediente</th><th class="eN">Cantidad</th><th class="eN">Precio</th><th class="eN">Total</th></tr></thead><tbody>${e.ls.map(l=>`<tr><td>${esc(l.n)}</td><td class="eN">${l.q} ${esc(l.u)}</td><td class="eN">${l.pu===null?'<span class="bad">sin precio</span>':eu(l.u==="ud"?l.pu:l.pu*1000)+(l.u==="ud"?"/ud":l.u==="ml"?"/l":"/kg")}</td><td class="eN">${l.t===null?"—":eu(l.t)}</td></tr>`).join("")}</tbody></table>
+  <div class="eNum"><label>Coste receta<b>${eu(e.coste)}</b></label><label>Coste por ración${e.rac>1?` (÷${e.rac})`:""}<b>${eu(e.cr)}</b></label><label>PVP por ración, con IVA (€)<input type="number" step="0.01" min="0" data-pvp="${esc(r.id)}" value="${e.pvp||""}"></label><label>Objetivo food cost (%)<input type="number" step="1" min="1" max="100" data-obj="${esc(r.id)}" value="${Math.round(e.obj*100)}"></label><label>Food cost<b>${fcT}</b></label><label>Margen bruto (sin IVA)<b>${e.pvp?eu(e.margen):"—"}</b></label><label>PVP recomendado<b>${e.rec?eu(e.rec):"—"}</b></label></div></div></details>`}).join(""):"<p class='s'>Todavía no hay recetas. Créalas en Recetas o enlaza tu Drive de escandallos.</p>"}
+$("#eBuscar").addEventListener("input",pintaEsc);$("#eOrden").addEventListener("change",pintaEsc);
+$("#eLista").addEventListener("toggle",e=>{const d=e.target.closest&&e.target.closest("details[data-esc]");if(d){d.open?eAb.add(d.dataset.esc):eAb.delete(d.dataset.esc)}},true);
+$("#eLista").addEventListener("change",async e=>{const t=e.target;const id=t.dataset.pvp||t.dataset.obj;if(!id||!db||!esAdm())return;eAb.add(id);
+ const v=Math.max(0,Number(String(t.value).replace(",","."))||0);try{await db.doc("recetas/"+id).update(t.dataset.pvp?{pvp:v}:{objetivo:v||30})}catch(x){setMsg($("#eAviso"),"No se ha podido guardar.",true)}});
 addEventListener("hashchange",ruta);
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 
@@ -1010,8 +1039,12 @@ async function syncDrive(manual){if(!mcp||!db||syncing||!esAdm())return;syncing=
  catch(e){setMsg(m,e&&/authz|denied|not_connected|consent/i.test(e.code||"")?"Hace falta conectar Google Sheets y dar permiso para leer los escandallos.":/no es pública|Compartir/.test(e.message||"")?e.message:"No se ha podido leer el Drive. Prueba otra vez.",true)}
  finally{syncing=false;$("#syncDrive").disabled=false}}
 $("#syncDrive").onclick=()=>syncDrive(true);
-async function importarHoja(v,M){const id=(v.match(/\/d\/([a-zA-Z0-9_-]+)/)||[])[1]||(/^[a-zA-Z0-9_-]{20,}$/.test(v)?v:"");
- if(!id){setMsg(M,"Pega primero el enlace de la hoja de Google.",true);return}
+/* Escandallos del Drive al día solos: al entrar un administrador y cada 20 minutos con la app abierta. */
+function autoDrive(){if(HOJA&&yo&&esAdm()&&mcp&&Date.now()-(+localStorage.getItem("syncDrive")||0)>15*60*1000)syncDrive(false)}
+setInterval(autoDrive,20*60*1000);
+async function importarHoja(v,M){const g=(v.match(/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/)||[])[1]||(/^[a-zA-Z0-9_-]{20,}$/.test(v)?v:"");const id=g||(mcp&&mcp.web&&/^https:\/\//i.test(v)?v:"");
+ if(!v){setMsg(M,"Pega primero el enlace de tu hoja de escandallos (Google Sheets, Excel online, OneDrive, Dropbox…).",true);return}
+ if(!id){setMsg(M,/^https:\/\//i.test(v)?"Aquí, dentro de Claude, solo se pueden enlazar hojas de Google Sheets. Desde la app web puedes enlazar también Excel online, OneDrive, Dropbox o un archivo Excel o CSV.":"Ese enlace no es válido. Copia el enlace completo, empezando por https://, y vuelve a pegarlo.",true);return}
  HOJA=id;try{await db.doc("config/ajustes").update({hoja:v})}catch(e){}
  if(!mcp){setMsg(M,"La conexión con el Drive no está disponible en este dispositivo.",true);return}
  setMsg(M,"Trayendo recetas… puede tardar un poco.");await syncDrive(true);setMsg(M,$("#syncMsg").textContent||"Hecho.")}
@@ -1091,7 +1124,7 @@ function puedeMod(el){if(!puede(el))return false;if(!esAdm()){if(el)setMsg(el,"S
 function por(){return yo?{id:yo.id,nombre:yo.nombre}:{id:"",nombre:"Sin identificar"}}
 function puede(el){if(!yo){abrirLogin();return false}if(yo.rol==="consulta"){setMsg(el,"Tu rol es de solo consulta: no puedes hacer cambios.",true);return false}return true}
 async function hash(salt,pin){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+":"+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-function abrirLogin(){try{ponFrase($("#fraseLogin"),FRASES_LOGIN[Math.floor(Math.random()*FRASES_LOGIN.length)])}catch(e){}yo=null;$("#aviso").classList.add("hide");sel=null;mult=1;try{pintaLista();pintaDetalle()}catch(e){}$("#login").classList.remove("hide");$("#quien").textContent="";$("#navEquipo").classList.add("hide");$("#navCalc").classList.add("hide");$("#pulpoBtn").classList.add("hide");$("#pulpoChat").classList.add("hide");$("#pulpoLog").innerHTML="";pulpoHist.length=0;pinBuf="";pinPara=null;pintaLogin();ruta()}
+function abrirLogin(){try{ponFrase($("#fraseLogin"),FRASES_LOGIN[Math.floor(Math.random()*FRASES_LOGIN.length)])}catch(e){}yo=null;$("#aviso").classList.add("hide");sel=null;mult=1;try{pintaLista();pintaDetalle()}catch(e){}$("#login").classList.remove("hide");$("#quien").textContent="";$("#navEquipo").classList.add("hide");$("#navCalc").classList.add("hide");$("#navEsc").classList.add("hide");$("#pulpoBtn").classList.add("hide");$("#pulpoChat").classList.add("hide");$("#pulpoLog").innerHTML="";pulpoHist.length=0;pinBuf="";pinPara=null;pintaLogin();ruta()}
 let FRASES_LOGIN=[["Lo posible de lo imposible se mide por la voluntad del ser humano","Mugaritz"],["Cada minuto cuenta","The Bear"],["La organización es la clave del éxito","Anónimo"],["En los pequeños detalles están las grandes diferencias","Anónimo"],["Cuida el producto como si fuera tuyo: respetarlo es respetar a quien lo cultivó y a quien lo va a comer","AJOZ"]];
 const FRASES_SABIOS=[["El cambio es difícil al principio, caótico a mitad y precioso al final","Robin Sharma"],["Las víctimas recitan problemas; los líderes presentan soluciones","Robin Sharma"],["No es que tengamos poco tiempo, es que perdemos mucho","Séneca"],["El alma se tiñe del color de sus pensamientos","Marco Aurelio"],["La perfección se alcanza no cuando no hay nada más que añadir, sino cuando no hay nada más que quitar","Antoine de Saint-Exupéry"],["Dime lo que comes y te diré quién eres","Brillat-Savarin"],["Un viaje de mil millas comienza con un solo paso","Lao Tsé"],["Caminante, no hay camino, se hace camino al andar","Antonio Machado"]];
 FRASES_LOGIN.push(...FRASES_SABIOS);
@@ -1121,7 +1154,7 @@ $("#lAlta").addEventListener("submit",async e=>{e.preventDefault();if(!db)return
  const d={nombre:full,nom,ape,email:$("#uMail").value.trim(),rol:adm?"admin":"usuario",area:adm?"":$("#uArea").value,tipo:adm?"":$("#uTipo").value,activo:true,salt,pinHash:await hash(salt,pin),creado:Date.now()};
  try{await db.doc("personal/"+id).set(d);$("#lAlta").classList.add("hide");entrar({id,...d})}catch(x){setMsg($("#lMsg"),"No se ha podido crear el usuario.",true)}});
 function entrar(p){if(p.rol==="admin"&&!puedeSerAdm(p.nombre)&&!personal.some(x=>x.rol==="chef"&&x.id!==p.id)){p.rol="chef";db.doc("personal/"+p.id).update({rol:"chef"}).catch(()=>{})}
- yo=p;document.body.classList.toggle("usr",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#login").classList.add("hide");$("#quien").textContent=p.nombre+" · "+(ROL[p.rol]||"")+(p.area?" · "+(ROL[p.area]||p.area):"")+(p.tipo?" · "+ROL[p.tipo]:"");$("#navEquipo").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"));$("#pulpoBtn").classList.remove("hide");$("#navCalc").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#navAjustes").classList.toggle("hide",!esChef());
+ yo=p;document.body.classList.toggle("usr",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#login").classList.add("hide");$("#quien").textContent=p.nombre+" · "+(ROL[p.rol]||"")+(p.area?" · "+(ROL[p.area]||p.area):"")+(p.tipo?" · "+ROL[p.tipo]:"");$("#navEquipo").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"));$("#pulpoBtn").classList.remove("hide");setTimeout(autoDrive,3000);$("#navEsc").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#navCalc").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#navAjustes").classList.toggle("hide",!esChef());
  db.doc("personal/"+p.id).update({ultimo:Date.now()}).catch(()=>{});if(modoAlta){modoAlta=false;}ruta();toque();pintaPend();pintaAviso();try{pintaSols();pintaStock()}catch(e){}
  }
 function toque(){clearTimeout(tInact);if(yo)tInact=setTimeout(()=>{if(document.querySelector("dialog[open]"))return toque();abrirLogin();setMsg($("#lMsg"),"Sesión cerrada por inactividad. ¿Quién eres?")},5*60*1000)}
@@ -1281,8 +1314,8 @@ pintaTodo();pintaAlbs();
  setMsg($("#estado"),"");if(!assets)$("#camBox").querySelector("span").textContent="Se abre la cámara. (La foto no se guardará: falta permiso para subir archivos.)";
  try{db.doc("config/empresa").onSnapshot(d=>{empresa=d.exists?d.data():{};pintaEmpresa()});db.doc("config/ajustes").onSnapshot(d=>{const x=d.exists?d.data():{};ajustes={...AJ0,...Object.fromEntries(Object.entries(x).filter(([k,v])=>Array.isArray(v)?v.length:v))};aplicaAjustes()},()=>{})}catch(e){}
  try{db.doc("config/notasSecciones").onSnapshot(d=>{secNotas=d.exists?d.data():{};pintaSecNotas()},()=>{})}catch(e){}
- db.collection("recetas").onSnapshot(s=>{recetas=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.creada||0)-(b.creada||0));pintaLista();pintaDetalle()},()=>setMsg($("#estado"),"No se pueden leer las recetas.",true));
- db.collection("stock").onSnapshot(s=>{stock=s.docs.map(d=>({id:d.id,...d.data()}));pintaStock();pintaDetalle();opcionesMerma();if(!albBusy)pintaAlb()},()=>{});
+ db.collection("recetas").onSnapshot(s=>{recetas=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.creada||0)-(b.creada||0));pintaLista();if(location.hash==="#escandallos")try{pintaEsc()}catch(e){}pintaDetalle()},()=>setMsg($("#estado"),"No se pueden leer las recetas.",true));
+ db.collection("stock").onSnapshot(s=>{stock=s.docs.map(d=>({id:d.id,...d.data()}));pintaStock();if(location.hash==="#escandallos")try{pintaEsc()}catch(e){}pintaDetalle();opcionesMerma();if(!albBusy)pintaAlb()},()=>{});
  db.collection("movimientos").orderBy("fecha","desc").limit(60).onSnapshot(s=>{movs=s.docs.map(d=>d.data());pintaMovs()},()=>{});
  db.collection("albaranes").orderBy("creado","desc").limit(30).onSnapshot(s=>{albs=s.docs.map(d=>d.data());pintaAlbs();try{pintaStock()}catch(e){}},()=>{});
  db.collection("peticiones").orderBy("fecha","desc").limit(300).onSnapshot(s=>{peticiones=s.docs.map(d=>({id:d.id,...d.data()}));pintaPet()},()=>{});

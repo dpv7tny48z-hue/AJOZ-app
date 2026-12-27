@@ -220,6 +220,7 @@ const sample = async (mensajes, opc = {}) => {
     let c = ""; try { c = (await error.context.json()).codigo || "" } catch (_) {}
     const M = {
       sin_clave: "La inteligencia artificial aún no está activada en esta app. Avisa a AJOZ para que la activen. Mientras, puedes escribir los datos a mano.",
+      clave_mala: "La clave de la inteligencia artificial no es correcta o está desactivada. Avisa a AJOZ para que la revisen. Mientras, puedes escribir los datos a mano.",
       sin_saldo: "La inteligencia artificial se ha quedado sin saldo. Avisa a AJOZ para que lo recarguen. Mientras, puedes escribir los datos a mano.",
       ocupado: "La inteligencia artificial está muy ocupada ahora mismo. Espera un minuto y vuelve a intentarlo.",
       grande: "La foto o el archivo es demasiado grande. Haz la foto un poco más lejos o sube un PDF de menos páginas."
@@ -235,14 +236,15 @@ const hojas = new Map();
 async function leerHoja(id) {
   if (!hojas.has(id)) hojas.set(id, (async () => {
     await listo;
-    const { data, error } = await sb.functions.invoke("drive", { body: { id } });
-    if (error) { let c = ""; try { c = (await error.context.json()).error } catch (_) {} hojas.delete(id); throw new Error(c === "privada" ? "La hoja de Google no está compartida. Para arreglarlo: 1) abre la hoja en Google Drive; 2) pulsa «Compartir», arriba a la derecha; 3) en «Acceso general» elige «Cualquier persona con el enlace» (Lector); 4) pulsa «Listo» y vuelve a pulsar «Enlazar Drive»." : "No se pudo leer la hoja."); }
+    const { data, error } = await sb.functions.invoke("drive", { body: { url: id } });
+    if (error) { let c = ""; try { c = (await error.context.json()).error } catch (_) {} hojas.delete(id); throw new Error(c === "formato" ? "Ese archivo no es una hoja de cálculo. Enlaza un Excel, un Google Sheets, un CSV o un archivo de Numbers exportado a Excel." : c === "enlace" ? "Ese enlace no es válido. Copia el enlace completo, empezando por https://, y vuelve a pegarlo." : c === "privada" ? "La hoja no está compartida. Para arreglarlo, compártela para que cualquiera con el enlace pueda verla: en Google Drive, «Compartir» → «Acceso general» → «Cualquier persona con el enlace» (Lector); en OneDrive o Excel online, «Compartir» → «Cualquier persona con el vínculo puede ver»; en Dropbox, «Compartir» → «Crear enlace». Copia ese enlace, pégalo aquí y vuelve a pulsar «Enlazar»." : "No se pudo leer la hoja."); }
     setTimeout(() => hojas.delete(id), 60000);
     return data.sheets || [];
   })());
   return hojas.get(id);
 }
 const mcp = {
+  web: true,
   async callTool(servidor, herramienta, a) {
     if (herramienta === "get_spreadsheet") { const s = await leerHoja(a.spreadsheetId); return { payload: { sheets: s.map(x => ({ properties: { title: x.title } })) } }; }
     if (herramienta === "get_values") {
