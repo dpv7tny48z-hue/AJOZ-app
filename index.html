@@ -363,6 +363,7 @@ main h1{margin:8px 0 12px!important}
 #listaRecetas .item:hover,#listaRecetas .item[aria-current=true]{background:#0000000a!important}
 .albWhy{display:grid;gap:6px;margin-top:6px;min-width:180px}.albWhy select,.albWhy input{font-size:14px}.albWhy button{min-height:36px!important;padding:4px 12px!important;font-size:13px!important}
 section .top>div>p{font-family:"Inter Tight",sans-serif!important;font-weight:300!important;color:var(--azul)!important;letter-spacing:.14em!important;text-transform:uppercase;font-size:10.5px!important;line-height:1.7}
+.two.tres{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}.two.tres .cam{padding:16px 10px!important;gap:6px!important;min-height:0!important}.two.tres .cam b{font-size:14px}.two.tres .cam span{font-size:12px;line-height:1.35}@media(max-width:600px){.two.tres .cam span{display:none}.two.tres .cam b{font-size:12px}.two.tres .cam{padding:12px 6px!important}}button.cam{font:inherit;text-align:center}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -440,10 +441,11 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
     <div class="split">
       <div>
         <div class="row" style="margin-bottom:12px"><input id="buscar" type="search" placeholder="Buscar receta" aria-label="Buscar receta" style="flex:1"><button class="pri soloAdm" id="nuevaReceta" type="button">+ Receta</button></div>
-        <div class="two soloAdm" style="margin-bottom:12px"><label class="cam"><b>📷 Foto receta nueva</b><span>Hazle una foto a la receta escrita: se crea, se escandalla y va al Drive.</span><input type="file" id="rFotoCam" accept="image/*" capture="environment"></label>
-        <label class="cam"><b>📎 Subir receta</b><span>Cualquier foto o archivo: PDF, Word, Excel…</span><input type="file" id="rFotoFile"></label></div>
+        <div class="two tres soloAdm" style="margin-bottom:12px"><label class="cam"><b>📷 Foto receta nueva</b><span>Hazle una foto a la receta escrita: se crea, se escandalla y va al Drive.</span><input type="file" id="rFotoCam" accept="image/*" capture="environment"></label>
+        <label class="cam"><b>📎 Subir receta</b><span>Cualquier foto o archivo: PDF, Word, Excel…</span><input type="file" id="rFotoFile"></label>
+        <button type="button" class="cam" id="rEnlBtn"><b>🔗 Enlazar escandallos</b><span id="rEnlSub">Pega el enlace de tu hoja: Google, Excel, OneDrive, Dropbox…</span></button></div>
         <p class="msg hide" id="rFotoMsg" role="status"></p>
-        <details class="soloAdm" id="rDrive" style="margin-bottom:6px"><summary id="rDriveSum" style="cursor:pointer;list-style:none;text-align:center">🔗 Enlazar escandallos ▾</summary><div class="row" style="margin-top:8px"><input id="rHoja" placeholder="Pega el enlace de tus escandallos (Google, Excel, OneDrive, Dropbox…)" aria-label="Enlace de los escandallos" style="flex:1"><button class="ghost" id="rEnlazar" type="button">🔗 Enlazar escandallos</button></div></details><p class="msg" id="rDriveMsg"></p><button class="hide" id="syncDrive" type="button"></button><p class="hide" id="syncMsg"></p>
+        <details class="soloAdm" id="rDrive" style="margin-bottom:6px"><summary id="rDriveSum" style="display:none">🔗 Enlazar escandallos ▾</summary><div class="row" style="margin-top:8px"><input id="rHoja" placeholder="Pega el enlace de tus escandallos (Google, Excel, OneDrive, Dropbox…)" aria-label="Enlace de los escandallos" style="flex:1"><button class="ghost" id="rEnlazar" type="button">🔗 Enlazar escandallos</button></div></details><p class="msg" id="rDriveMsg"></p><button class="hide" id="syncDrive" type="button"></button><p class="hide" id="syncMsg"></p>
         <div class="chips" id="secTabs" style="margin:0 0 12px"></div>
         <div class="soloAdm" style="margin:0 0 14px"><div class="row" style="justify-content:center"><button type="button" class="ghost" id="secAdd">+ Añadir sección</button><button type="button" class="ghost" id="secEdit">Modificar secciones</button></div>
         <div id="secEditBox" class="hide" style="margin-top:10px"><p class="s">Una sección por línea. Cambia el nombre, el orden o borra una línea.</p><textarea id="secEditTx" style="min-height:140px;text-align:center"></textarea><div class="row" style="justify-content:center"><button type="button" class="pri" id="secGuardar">Guardar secciones</button></div></div><p class="msg" id="secMsg" role="status"></p></div>
@@ -814,6 +816,7 @@ async function borrarAlb(a,why){{const ls=[];for(const l of (a.lineas||[])){if(!
   if(ls.length)await db.doc("movimientos/"+nid()).set({tipo:"ajuste",ref:"Albarán borrado: "+(a.proveedor||"")+(a.numero?" · nº "+a.numero:"")+(why?" — motivo: "+why:""),motivo:why||"",fecha:Date.now(),lineas:ls,por:por()});
   try{await db.doc("registro/"+nid()).set({col:"albaranes",docId:a.id,accion:"Albarán borrado",nombre:(a.proveedor||"")+(a.numero?" nº "+a.numero:"")+(why?" — motivo: "+why:""),fecha:Date.now(),por:por()})}catch(e){}
   await db.doc("albaranes/"+a.id).delete()}}
+$("#rEnlBtn").onclick=()=>{const d=$("#rDrive");d.open=!d.open;if(d.open)setTimeout(()=>$("#rHoja").focus(),50)};
 addEventListener("hashchange",ruta);
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 
@@ -1124,7 +1127,7 @@ function aplicaAjustes(){if(!FR0)FR0=FRASES_LOGIN.slice();
  opts($("#pLocal"),ajustes.locales&&ajustes.locales.length?ajustes.locales:AJ0.locales,"mc_local");
  opts($("#pArea"),ajustes.zonas&&ajustes.zonas.length?ajustes.zonas:AJ0.zonas,"mc_area");
  SECS=ajustes.secciones&&ajustes.secciones.length?ajustes.secciones:AJ0.secciones;
- {const n=(ajustes.nombre||AJ0.nombre).toUpperCase();document.querySelectorAll("#lTit,header b.marca").forEach(e=>{e.textContent=n;e.dataset.n=n});document.title=n+" · Control de cocina";{const s=$("#rDriveSum");if(s)s.textContent=ajustes.hoja?"✓ Escandallos enlazados · cambiar enlace ▾":"🔗 Enlazar escandallos ▾"};try{pintaPuestos()}catch(e){}HOJA=((ajustes.hoja||"").match(/[-\w]{25,}/)||[""])[0];}
+ {const n=(ajustes.nombre||AJ0.nombre).toUpperCase();document.querySelectorAll("#lTit,header b.marca").forEach(e=>{e.textContent=n;e.dataset.n=n});document.title=n+" · Control de cocina";{const s=$("#rEnlSub");if(s)s.textContent=ajustes.hoja?"✓ Enlazados · toca para cambiar el enlace":"Pega el enlace de tu hoja: Google, Excel, OneDrive, Dropbox…"};try{pintaPuestos()}catch(e){}HOJA=((ajustes.hoja||"").match(/[-\w]{25,}/)||[""])[0];}
  document.documentElement.style.setProperty("--azul",/^#[0-9a-f]{6}$/i.test(ajustes.color||"")?ajustes.color:AJ0.color);
  try{pintaLista()}catch(e){}try{pintaPet()}catch(e){}pintaAjustes()}
 function pintaAjustes(){if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#v-ajustes"))return;
