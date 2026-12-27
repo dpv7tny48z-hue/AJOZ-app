@@ -342,7 +342,7 @@ main h1{margin:8px 0 12px!important}
 <script src="config.js"></script>
 <script>let __r;window.__ajozC=new Promise(r=>__r=r);window.__ajozListo=c=>__r(c);window.claude={use:n=>window.__ajozC.then(c=>c.use(n))};
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script>
-<script type="module" src="conexion.js?v=4"></script>
+<script type="module" src="conexion.js?v=5"></script>
 </head>
 <body>
 <header>
@@ -467,7 +467,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
   <section id="v-ajustes" class="hide">
     <div class="top"><div><h1>Ajustes</h1><p>Centro de control de la chef. Lo que cambies aquí se ve al momento en todos los móviles.</p></div></div>
     <div class="aj"><h2>Nombre de la app</h2><p class="s">Por defecto AJOZ. El nombre de tu restaurante va en «Locales».</p><input id="ajNombre" maxlength="24"></div>
-    <div class="aj"><h2>Hoja de escandallos (Google Drive)</h2><p class="s">Pega el enlace de tu hoja de Google. Las recetas nuevas por foto se guardan ahí, en una pestaña «RECETAS NUEVAS». Déjalo vacío si no usas Drive.</p><input id="ajHoja" placeholder="https://docs.google.com/spreadsheets/d/…"></div>
+    <div class="aj"><h2>Hoja de escandallos (Google Drive)</h2><p class="s">Pega el enlace de tu hoja de Google. Las recetas nuevas por foto se guardan ahí, en una pestaña «RECETAS NUEVAS». Déjalo vacío si no usas Drive.</p><input id="ajHoja" placeholder="https://docs.google.com/spreadsheets/d/…"><button type="button" class="ghost" id="ajImportar" style="margin-top:10px">⇩ Importar recetas de esta hoja</button><p class="msg" id="ajImpMsg"></p></div>
     <div class="aj"><h2>Partidas</h2><p class="s">Una por línea. Salen en Peticiones.</p><textarea id="ajPartidas" style="min-height:100px"></textarea></div>
     <div class="aj"><h2>Frases de la portada</h2><p class="s">Una por línea. Pon el autor después de « — ». Ejemplo: Cada minuto cuenta — The Bear</p><textarea id="ajFrases"></textarea></div>
     <div class="aj"><h2>Locales</h2><p class="s">Uno por línea.</p><textarea id="ajLocales" style="min-height:80px"></textarea></div>
@@ -893,6 +893,11 @@ async function syncDrive(manual){if(!mcp||!db||syncing||!esAdm())return;syncing=
  catch(e){setMsg(m,e&&/authz|denied|not_connected|consent/i.test(e.code||"")?"Hace falta conectar Google Sheets y dar permiso para leer los escandallos.":"No se ha podido leer el Drive. Prueba otra vez.",true)}
  finally{syncing=false;$("#syncDrive").disabled=false}}
 $("#syncDrive").onclick=()=>syncDrive(true);
+$("#ajImportar").onclick=async()=>{const v=$("#ajHoja").value.trim(),id=(v.match(/\/d\/([a-zA-Z0-9_-]+)/)||[])[1]||(/^[a-zA-Z0-9_-]{20,}$/.test(v)?v:"");
+ if(!id){setMsg($("#ajImpMsg"),"Pega primero el enlace de la hoja de Google.",true);return}
+ HOJA=id;try{await db.doc("config/ajustes").update({hoja:v})}catch(e){}
+ if(!mcp){setMsg($("#ajImpMsg"),"La conexión con el Drive no está disponible en este dispositivo.",true);return}
+ setMsg($("#ajImpMsg"),"Importando… puede tardar un poco.");await syncDrive(true);setMsg($("#ajImpMsg"),$("#syncMsg").textContent||"Hecho.")};
 const AJ0={nombre:"AJOZ",hoja:"",partidas:["Cuarto frío","Calientes","Pastelería","Office","Sala"],frases:null,locales:["Mi restaurante"],zonas:["cocina","sala","cafetería"],secciones:SECS.slice(),color:"#1620a8"};let ajustes={...AJ0},FR0=null;
 const lin=t=>String(t||"").split("\n").map(s=>s.trim()).filter(Boolean);
 function opts(sel,arr,key){const v=localStorage.getItem(key)||sel.value;sel.innerHTML=arr.map(x=>`<option>${esc(x)}</option>`).join("");if(arr.includes(v))sel.value=v}

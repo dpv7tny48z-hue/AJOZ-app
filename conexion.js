@@ -134,4 +134,26 @@ const sample = async (mensajes, opc = {}) => {
 };
 sample.limits = async () => ({ images: true });
 
-window.__ajozListo({ use: async n => (n === "db" ? db : n === "assets" ? assets : n === "sample" ? sample : null) });
+/* ---- Drive: lee hojas de Google compartidas como «Cualquiera con el enlace» ---- */
+const hojas = new Map();
+async function leerHoja(id) {
+  if (!hojas.has(id)) hojas.set(id, (async () => {
+    await listo;
+    const { data, error } = await sb.functions.invoke("drive", { body: { id } });
+    if (error) { let c = ""; try { c = (await error.context.json()).error } catch (_) {} hojas.delete(id); throw new Error(c === "privada" ? "La hoja no es pública: en Google, Compartir > «Cualquiera con el enlace»." : "No se pudo leer la hoja."); }
+    setTimeout(() => hojas.delete(id), 60000);
+    return data.sheets || [];
+  })());
+  return hojas.get(id);
+}
+const mcp = {
+  async callTool(servidor, herramienta, a) {
+    if (herramienta === "get_spreadsheet") { const s = await leerHoja(a.spreadsheetId); return { payload: { sheets: s.map(x => ({ properties: { title: x.title } })) } }; }
+    if (herramienta === "get_values") {
+      const s = await leerHoja(a.spreadsheetId), t = String(a.range).replace(/^'(.*)'!.*$/, "$1").replace(/''/g, "'"), h = s.find(x => x.title === t);
+      return { payload: { values: h ? h.values.map(r => r.slice(0, 8)) : [] } };
+    }
+    throw new Error("No disponible en esta versión");
+  }
+};
+window.__ajozListo({ use: async n => (n === "db" ? db : n === "assets" ? assets : n === "sample" ? sample : n === "mcp" ? mcp : null) });
