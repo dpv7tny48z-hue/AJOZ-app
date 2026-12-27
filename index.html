@@ -1007,7 +1007,7 @@ async function syncDrive(manual){if(!mcp||!db||syncing||!esAdm())return;syncing=
     else if(JSON.stringify([prev.nombre,prev.rinde,prev.ingredientes])!==JSON.stringify([nueva.nombre,nueva.rinde,nueva.ingredientes])){await db.doc("recetas/"+id).update({...nueva,editada:Date.now()});cambiadas++}}}
   localStorage.setItem("syncDrive",Date.now());
   setMsg(m,`Drive al día: ${nuevas} recetas nuevas, ${cambiadas} actualizadas${prods?`, ${prods} productos nuevos en stock`:""}.`)}
- catch(e){setMsg(m,e&&/authz|denied|not_connected|consent/i.test(e.code||"")?"Hace falta conectar Google Sheets y dar permiso para leer los escandallos.":"No se ha podido leer el Drive. Prueba otra vez.",true)}
+ catch(e){setMsg(m,e&&/authz|denied|not_connected|consent/i.test(e.code||"")?"Hace falta conectar Google Sheets y dar permiso para leer los escandallos.":/no es pública|Compartir/.test(e.message||"")?e.message:"No se ha podido leer el Drive. Prueba otra vez.",true)}
  finally{syncing=false;$("#syncDrive").disabled=false}}
 $("#syncDrive").onclick=()=>syncDrive(true);
 async function importarHoja(v,M){const id=(v.match(/\/d\/([a-zA-Z0-9_-]+)/)||[])[1]||(/^[a-zA-Z0-9_-]{20,}$/.test(v)?v:"");
