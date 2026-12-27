@@ -782,6 +782,12 @@ async function ponSeccion(s){s=String(s||"").trim();if(!s||!sel||!db||!esAdm())r
  try{if(!SECS.some(x=>norm(x)===norm(s)))await db.doc("config/ajustes").update({secciones:SECS.concat(s)});await db.doc("recetas/"+sel).update({seccion:s,editada:Date.now()});secSel=s}catch(e){setMsg($("#empMsg"),"No se ha podido cambiar la sección. Vuelve a intentarlo.",true)}}
 document.addEventListener("change",e=>{if(!e.target||e.target.id!=="rSecSel")return;if(e.target.value==="__nueva"){$("#rSecNueva").classList.remove("hide");$("#rSecOk").classList.remove("hide");$("#rSecNueva").focus()}else ponSeccion(e.target.value)});
 document.addEventListener("click",e=>{if(e.target&&e.target.id==="rSecOk")ponSeccion($("#rSecNueva").value)});
+$("#listaAlb").addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-albdel]");if(!b||!db||!esAdm())return;
+ if(!b.dataset.ok){b.dataset.ok="1";b.textContent="¿Seguro? Se restará del stock";setTimeout(()=>{b.dataset.ok="";b.textContent="Borrar"},5000);return}
+ const a=albs.find(x=>x.id===b.dataset.albdel);if(!a)return;b.disabled=true;
+ try{const ls=[];for(const l of (a.lineas||[])){if(!l.stockId)continue;const p=prod(l.stockId);if(!p)continue;const q=+l.cantidad||0;const nueva=Math.max(0,(+p.cantidad||0)-q);await db.doc("stock/"+p.id).update({cantidad:nueva,actualizado:Date.now()});ls.push({stockId:p.id,nombre:p.nombre,unidad:p.unidad,delta:-q})}
+  if(ls.length)await db.doc("movimientos/"+nid()).set({tipo:"ajuste",ref:"Albarán borrado: "+(a.proveedor||"")+(a.numero?" · nº "+a.numero:""),fecha:Date.now(),lineas:ls,por:por()});
+  await db.doc("albaranes/"+a.id).delete()}catch(x){b.disabled=false;b.textContent="No se ha podido borrar. Vuelve a intentarlo."}});
 addEventListener("hashchange",ruta);
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 
@@ -1027,7 +1033,7 @@ $("#albSubir").onclick=async()=>{if(!puede($("#albMsg")))return;if(!db||albBusy)
   await db.doc("movimientos/"+nid()).set({tipo:"albaran",ref:($("#albProv").value.trim()||"Proveedor")+($("#albNum").value.trim()?" · nº "+$("#albNum").value.trim():""),lineas,fecha:Date.now(),por:por()});
   albBusy=false;albLineas=[];$("#albPaso2").classList.add("hide");$("#albPaso1").classList.remove("hide");setMsg($("#estado"),`Albarán subido: ${lineas.length} productos sumados al stock.`)}
  catch(x){albBusy=false;pintaAlb();setMsg($("#albMsg"),"No se ha podido subir todo. Revisa el stock antes de repetir.",true)}};
-function pintaAlbs(){$("#listaAlb").innerHTML=albs.slice(0,30).map(a=>`<div class="alb">${a.foto?`<a href="${window.AJOZ_BLOB}${(a.foto)}" target="_blank" rel="noopener"><img src="${window.AJOZ_BLOB}${(a.foto)}" alt="Albarán de ${esc(a.proveedor)}"></a>`:`<span class="tag">Sin foto</span>`}<div><b>${esc(a.proveedor||"Proveedor")}</b>${a.numero?" · nº "+esc(a.numero):""}<br><span class="s">${esc((a.lineas||[]).filter(l=>l.stockId).length)} productos · ${esc(a.fecha||"")}${a.por?" · subido por "+esc(a.por.nombre):""}</span></div><span class="s">${new Date(a.creado).toLocaleDateString("es-ES")}</span></div>`).join("")||`<p class="empty">Todavía no se ha subido ningún albarán.</p>`}
+function pintaAlbs(){$("#listaAlb").innerHTML=albs.slice(0,30).map(a=>`<div class="alb">${a.foto?`<a href="${window.AJOZ_BLOB}${(a.foto)}" target="_blank" rel="noopener"><img src="${window.AJOZ_BLOB}${(a.foto)}" alt="Albarán de ${esc(a.proveedor)}"></a>`:`<span class="tag">Sin foto</span>`}<div><b>${esc(a.proveedor||"Proveedor")}</b>${a.numero?" · nº "+esc(a.numero):""}<br><span class="s">${esc((a.lineas||[]).filter(l=>l.stockId).length)} productos · ${esc(a.fecha||"")}${a.por?" · subido por "+esc(a.por.nombre):""}</span></div><span class="s">${new Date(a.creado).toLocaleDateString("es-ES")}${esAdm()?`<br><button type="button" class="ghost" data-albdel="${esc(a.id)}" style="margin-top:6px">Borrar</button>`:""}</span></div>`).join("")||`<p class="empty">Todavía no se ha subido ningún albarán.</p>`}
 
 /* Drive: escandallos */
 let HOJA="";const SALTA=["BASE DE DATOS","VINOS","RECETAS NUEVAS"];
@@ -1367,7 +1373,7 @@ pintaTodo();pintaAlbs();
  db.collection("recetas").onSnapshot(s=>{recetas=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.creada||0)-(b.creada||0));pintaLista();if(location.hash==="#escandallos")try{pintaEsc()}catch(e){}pintaDetalle()},()=>setMsg($("#estado"),"No se pueden leer las recetas.",true));
  db.collection("stock").onSnapshot(s=>{stock=s.docs.map(d=>({id:d.id,...d.data()}));pintaStock();if(location.hash==="#escandallos")try{pintaEsc()}catch(e){}pintaDetalle();opcionesMerma();if(!albBusy)pintaAlb()},()=>{});
  db.collection("movimientos").orderBy("fecha","desc").limit(60).onSnapshot(s=>{movs=s.docs.map(d=>d.data());pintaMovs()},()=>{});
- db.collection("albaranes").orderBy("creado","desc").limit(30).onSnapshot(s=>{albs=s.docs.map(d=>d.data());pintaAlbs();try{pintaStock()}catch(e){}},()=>{});
+ db.collection("albaranes").orderBy("creado","desc").limit(30).onSnapshot(s=>{albs=s.docs.map(d=>({...d.data(),id:d.id}));pintaAlbs();try{pintaStock()}catch(e){}},()=>{});
  db.collection("peticiones").orderBy("fecha","desc").limit(300).onSnapshot(s=>{peticiones=s.docs.map(d=>({id:d.id,...d.data()}));pintaPet()},()=>{});
  db.collection("mermas").orderBy("fecha","desc").limit(200).onSnapshot(s=>{mermasTodas=s.docs.map(d=>({id:d.id,...d.data()}));const i0=iniMes();mermas=mermasTodas.filter(m=>m.fecha>=i0&&(m.estado||"autorizada")==="autorizada");pintaMermas()},()=>{});
  db.collection("albaranes").where("creado",">=",iniMes()).onSnapshot(s=>{comprasMes=s.docs.reduce((t,d)=>t+(+d.data().importe||0),0);pintaMermas()},()=>{});
