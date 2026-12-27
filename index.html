@@ -331,6 +331,7 @@ main h1{margin:8px 0 12px!important}
 #secTabs button,#secTabs .tab{min-height:42px!important;padding:6px 12px!important}
 #secTabs{gap:6px!important;margin:6px 0!important}
 #v-recetas hr,#v-recetas .sep{margin:10px 0!important}
+.cGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 16px}.cK{border:1px solid var(--linea,#ccc);border-radius:14px;padding:14px;text-align:center}.cK b{display:block;font-size:1.5rem;margin-top:4px}.cK small{opacity:.7}.cBar{display:flex;align-items:center;gap:10px;margin:6px 0}.cBar span:first-child{width:min(150px,30%);flex:none}.cBar em{font-size:.9em}.cBar i{display:block;height:12px;border-radius:6px;background:var(--azul,#1621a8)}.cBar em{font-style:normal;white-space:nowrap}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -342,7 +343,7 @@ main h1{margin:8px 0 12px!important}
 <script src="config.js"></script>
 <script>let __r;window.__ajozC=new Promise(r=>__r=r);window.__ajozListo=c=>__r(c);window.claude={use:n=>window.__ajozC.then(c=>c.use(n))};
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script>
-<script type="module" src="conexion.js?v=6"></script>
+<script type="module" src="conexion.js?v=7"></script>
 </head>
 <body>
 <header>
@@ -357,6 +358,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
     <a href="#mermas">Mermas</a>
     <a href="#peticiones">Peticiones</a>
     <a href="#equipo" id="navEquipo" class="hide">Equipo y control</a>
+    <a href="#calculos" id="navCalc" class="hide">Cálculos</a>
     <a href="#ajustes" id="navAjustes" class="hide">Ajustes</a>
     <button type="button" id="menuSalir">Cambiar de persona</button>
   </nav>
@@ -464,6 +466,13 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
     <div class="scroll"><table class="stack"><thead><tr><th>Cuándo</th><th>Quién</th><th>Qué</th><th>Cantidad</th><th>Motivo</th><th>Coste</th><th>Estado</th></tr></thead><tbody id="tMermas"></tbody></table></div>
   </section>
 
+  <section id="v-calculos" class="hide">
+    <div class="top"><div><h1>Cálculos</h1><p>Stock, compras, mermas y producción del mes, todo junto.</p></div><div class="row"><input type="month" id="cMes" aria-label="Mes"><button class="ghost" id="cCsv" type="button">⇩ Descargar Excel</button></div></div>
+    <div class="cGrid" id="cTot"></div>
+    <div class="aj"><h2>Dónde se va el dinero</h2><div id="cReparto"></div></div>
+    <div class="aj"><h2>Más mermas del mes</h2><div id="cTopM"></div></div>
+    <div class="aj"><h2>Avisos de stock</h2><div id="cAvisos"></div></div>
+  </section>
   <section id="v-ajustes" class="hide">
     <div class="top"><div><h1>Ajustes</h1><p>Centro de control de la chef. Lo que cambies aquí se ve al momento en todos los móviles.</p></div></div>
     <div class="aj"><h2>Nombre de la app</h2><p class="s">Por defecto AJOZ. El nombre de tu restaurante va en «Locales».</p><input id="ajNombre" maxlength="24"></div>
@@ -620,9 +629,42 @@ function aBase2(q,u,cq,cu){q=Number(String(q).replace(",","."))||0;if(esEnvase(u
 function setMsg(el,t,bad){el.textContent=t||"";el.classList.toggle("bad",!!bad)}
 
 /* rutas */
-function ruta(){const h=location.hash.slice(1)||"recetas";const ok=["recetas","stock","albaranes","mermas","peticiones"].concat(yo&&esAdm()?["equipo"]:[]).concat(yo&&esChef()?["ajustes"]:[]);const v=ok.includes(h)?h:"recetas";{const e=document.getElementById("apartado");if(e)e.textContent=v==="equipo"?"equipo y control":v;}
- ["recetas","stock","albaranes","mermas","peticiones","equipo","ajustes"].forEach(x=>$("#v-"+x).classList.toggle("hide",x!==v));
+function ruta(){const h=location.hash.slice(1)||"recetas";const ok=["recetas","stock","albaranes","mermas","peticiones"].concat(yo&&esAdm()?["equipo","calculos"]:[]).concat(yo&&esChef()?["ajustes"]:[]);const v=ok.includes(h)?h:"recetas";{const e=document.getElementById("apartado");if(e)e.textContent=v==="equipo"?"equipo y control":v==="calculos"?"cálculos":v;}if(v==="calculos")pintaCalculos();
+ ["recetas","stock","albaranes","mermas","peticiones","equipo","calculos","ajustes"].forEach(x=>$("#v-"+x).classList.toggle("hide",x!==v));
  document.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"))}
+
+/* ---- Cálculos: stock + compras + mermas + producción ---- */
+let cDatos=null;
+function cRango(){const v=$("#cMes").value||new Date().toISOString().slice(0,7);const [y,m]=v.split("-").map(Number);return [new Date(y,m-1,1).getTime(),new Date(y,m,1).getTime()]}
+async function pintaCalculos(){if(!db||!yo||!esAdm())return;if(!$("#cMes").value)$("#cMes").value=new Date().toISOString().slice(0,7);
+ const [a,b]=cRango(),en=x=>{const f=+x||0;return f>=a&&f<b};
+ let alb=[],mov=[],mer=[];
+ try{alb=(await db.collection("albaranes").where("creado",">=",a).get()).docs.map(d=>d.data()).filter(x=>en(x.creado))}catch(e){}
+ try{mov=(await db.collection("movimientos").where("fecha",">=",a).get()).docs.map(d=>d.data()).filter(x=>en(x.fecha))}catch(e){}
+ try{mer=(await db.collection("mermas").where("fecha",">=",a).get()).docs.map(d=>d.data()).filter(x=>en(x.fecha)&&(x.estado||"autorizada")==="autorizada")}catch(e){}
+ const r2=n=>Math.round(n*100)/100;
+ const compras=alb.reduce((t,x)=>t+(+x.importe||(x.lineas||[]).reduce((s,l)=>s+(+l.importe||0),0)),0);
+ const valor=stock.reduce((t,p)=>t+(cu(p)!==null?Math.max(0,+p.cantidad||0)*cu(p):0),0);
+ const dest={produccion:0,prueba:0,personal:0,direccion:0};for(const m of mov){if(!(+m.coste))continue;const d=dest[m.destino]!==undefined?m.destino:"produccion";dest[d]+=+m.coste}
+ const merma=mer.reduce((t,x)=>t+(+x.coste||0),0),interno=dest.prueba+dest.personal+dest.direccion,usado=dest.produccion+interno+merma;
+ const pct=compras?merma/compras*100:0;
+ const K=(t,v,s)=>`<div class="cK"><small>${t}</small><b>${v}</b>${s?`<small>${s}</small>`:""}</div>`;
+ $("#cTot").innerHTML=K("Valor del stock hoy",eu(valor),`${stock.length} productos`)+K("Compras del mes",eu(compras),`${alb.length} albaranes`)+K("Producción",eu(dest.produccion),"coste de recetas hechas")+K("Mermas",eu(merma),compras?`${pct.toFixed(1)} % de las compras`:"")+K("Consumo interno",eu(interno),"pruebas, personal y dirección")+K("Total gastado",eu(usado),"producción + interno + mermas");
+ const rep=[["Producción",dest.produccion],["Pruebas",dest.prueba],["Personal",dest.personal],["Dirección",dest.direccion],["Mermas",merma]],mx=Math.max(1,...rep.map(x=>x[1]));
+ $("#cReparto").innerHTML=rep.map(([n,v])=>`<div class="cBar"><span>${n}</span><i style="width:${Math.max(2,v/mx*100)*.6}%"></i><em>${eu(v)}${usado?` · ${(v/usado*100).toFixed(0)} %`:""}</em></div>`).join("");
+ const top={};for(const m of mer){top[m.ref]=(top[m.ref]||0)+(+m.coste||0)}
+ const tl=Object.entries(top).sort((x,y)=>y[1]-x[1]).slice(0,5);
+ $("#cTopM").innerHTML=tl.length?tl.map(([n,v])=>`<div class="cBar"><span>${esc(n)}</span><em>${eu(v)}</em></div>`).join(""):"<p class='s'>Sin mermas este mes.</p>";
+ const bajo=stock.filter(p=>+p.minimo>0&&(+p.cantidad||0)<=+p.minimo),sobre=stock.filter(p=>+p.maximo>0&&(+p.cantidad||0)>+p.maximo),sinP=stock.filter(p=>cu(p)===null);
+ $("#cAvisos").innerHTML=`<p>🟢 Bajo mínimo: <b>${bajo.length}</b>${bajo.length?" — "+bajo.slice(0,8).map(p=>esc(p.nombre)).join(", "):""}</p><p>🔴 Sobrestock: <b>${sobre.length}</b>${sobre.length?" — "+sobre.slice(0,8).map(p=>esc(p.nombre)).join(", "):""}</p><p>Sin precio (no cuentan en el valor): <b>${sinP.length}</b></p>`;
+ cDatos={mes:$("#cMes").value,valor:r2(valor),compras:r2(compras),dest,merma:r2(merma),interno:r2(interno),usado:r2(usado),pct:r2(pct),top:tl,alb,mer}}
+$("#cMes").addEventListener("change",pintaCalculos);
+$("#cCsv").onclick=()=>{if(!cDatos)return;const q=s=>'"'+String(s).replace(/"/g,'""')+'"',n=v=>String(Math.round((+v||0)*100)/100).replace(".",",");
+ const L=[["Cálculos "+cDatos.mes],[],["Concepto","Euros"],["Valor del stock hoy",n(cDatos.valor)],["Compras del mes",n(cDatos.compras)],["Producción",n(cDatos.dest.produccion)],["Pruebas",n(cDatos.dest.prueba)],["Personal",n(cDatos.dest.personal)],["Dirección",n(cDatos.dest.direccion)],["Mermas",n(cDatos.merma)],["% mermas sobre compras",n(cDatos.pct)],["Total gastado",n(cDatos.usado)],[],["Producto en stock","Cantidad","Unidad","Valor"]];
+ for(const p of stock)L.push([p.nombre,n(p.cantidad),p.unidad||"",cu(p)!==null?n(Math.max(0,+p.cantidad||0)*cu(p)):""]);
+ L.push([],["Merma","Motivo","Euros"]);for(const m of cDatos.mer)L.push([m.ref,m.motivo||"",n(m.coste)]);
+ L.push([],["Albarán","Proveedor","Euros"]);for(const a of cDatos.alb)L.push([a.numero||"",a.proveedor||"",n(a.importe)]);
+ const blob=new Blob(["\ufeff"+L.map(r=>r.map(q).join(";")).join("\r\n")],{type:"text/csv"});const u=URL.createObjectURL(blob),x=document.createElement("a");x.href=u;x.download="calculos-"+cDatos.mes+".csv";document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};
 addEventListener("hashchange",ruta);
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 
@@ -988,7 +1030,7 @@ function puedeMod(el){if(!puede(el))return false;if(!esAdm()){if(el)setMsg(el,"S
 function por(){return yo?{id:yo.id,nombre:yo.nombre}:{id:"",nombre:"Sin identificar"}}
 function puede(el){if(!yo){abrirLogin();return false}if(yo.rol==="consulta"){setMsg(el,"Tu rol es de solo consulta: no puedes hacer cambios.",true);return false}return true}
 async function hash(salt,pin){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+":"+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-function abrirLogin(){try{ponFrase($("#fraseLogin"),FRASES_LOGIN[Math.floor(Math.random()*FRASES_LOGIN.length)])}catch(e){}yo=null;$("#aviso").classList.add("hide");sel=null;mult=1;try{pintaLista();pintaDetalle()}catch(e){}$("#login").classList.remove("hide");$("#quien").textContent="";$("#navEquipo").classList.add("hide");pinBuf="";pinPara=null;pintaLogin();ruta()}
+function abrirLogin(){try{ponFrase($("#fraseLogin"),FRASES_LOGIN[Math.floor(Math.random()*FRASES_LOGIN.length)])}catch(e){}yo=null;$("#aviso").classList.add("hide");sel=null;mult=1;try{pintaLista();pintaDetalle()}catch(e){}$("#login").classList.remove("hide");$("#quien").textContent="";$("#navEquipo").classList.add("hide");$("#navCalc").classList.add("hide");pinBuf="";pinPara=null;pintaLogin();ruta()}
 let FRASES_LOGIN=[["Lo posible de lo imposible se mide por la voluntad del ser humano","Mugaritz"],["Cada minuto cuenta","The Bear"],["La organización es la clave del éxito","Anónimo"],["En los pequeños detalles están las grandes diferencias","Anónimo"],["Cuida el producto como si fuera tuyo: respetarlo es respetar a quien lo cultivó y a quien lo va a comer","AJOZ"]];
 const FRASES_SABIOS=[["El cambio es difícil al principio, caótico a mitad y precioso al final","Robin Sharma"],["Las víctimas recitan problemas; los líderes presentan soluciones","Robin Sharma"],["No es que tengamos poco tiempo, es que perdemos mucho","Séneca"],["El alma se tiñe del color de sus pensamientos","Marco Aurelio"],["La perfección se alcanza no cuando no hay nada más que añadir, sino cuando no hay nada más que quitar","Antoine de Saint-Exupéry"],["Dime lo que comes y te diré quién eres","Brillat-Savarin"],["Un viaje de mil millas comienza con un solo paso","Lao Tsé"],["Caminante, no hay camino, se hace camino al andar","Antonio Machado"]];
 FRASES_LOGIN.push(...FRASES_SABIOS);
@@ -1018,7 +1060,7 @@ $("#lAlta").addEventListener("submit",async e=>{e.preventDefault();if(!db)return
  const d={nombre:full,nom,ape,email:$("#uMail").value.trim(),rol:adm?"admin":"usuario",area:adm?"":$("#uArea").value,tipo:adm?"":$("#uTipo").value,activo:true,salt,pinHash:await hash(salt,pin),creado:Date.now()};
  try{await db.doc("personal/"+id).set(d);$("#lAlta").classList.add("hide");entrar({id,...d})}catch(x){setMsg($("#lMsg"),"No se ha podido crear el usuario.",true)}});
 function entrar(p){if(p.rol==="admin"&&!puedeSerAdm(p.nombre)&&!personal.some(x=>x.rol==="chef"&&x.id!==p.id)){p.rol="chef";db.doc("personal/"+p.id).update({rol:"chef"}).catch(()=>{})}
- yo=p;document.body.classList.toggle("usr",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#login").classList.add("hide");$("#quien").textContent=p.nombre+" · "+(ROL[p.rol]||"")+(p.area?" · "+(ROL[p.area]||p.area):"")+(p.tipo?" · "+ROL[p.tipo]:"");$("#navEquipo").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"));$("#navAjustes").classList.toggle("hide",!esChef());
+ yo=p;document.body.classList.toggle("usr",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#login").classList.add("hide");$("#quien").textContent=p.nombre+" · "+(ROL[p.rol]||"")+(p.area?" · "+(ROL[p.area]||p.area):"")+(p.tipo?" · "+ROL[p.tipo]:"");$("#navEquipo").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"));$("#navCalc").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#navAjustes").classList.toggle("hide",!esChef());
  db.doc("personal/"+p.id).update({ultimo:Date.now()}).catch(()=>{});if(modoAlta){modoAlta=false;}ruta();toque();pintaPend();pintaAviso();try{pintaSols();pintaStock()}catch(e){}
  }
 function toque(){clearTimeout(tInact);if(yo)tInact=setTimeout(()=>{if(document.querySelector("dialog[open]"))return toque();abrirLogin();setMsg($("#lMsg"),"Sesión cerrada por inactividad. ¿Quién eres?")},5*60*1000)}
