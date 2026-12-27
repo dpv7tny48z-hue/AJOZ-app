@@ -422,7 +422,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
         <div class="two soloAdm" style="margin-bottom:12px"><label class="cam"><b>📷 Foto receta nueva</b><span>Hazle una foto a la receta escrita: se crea, se escandalla y va al Drive.</span><input type="file" id="rFotoCam" accept="image/*" capture="environment"></label>
         <label class="cam"><b>📎 Subir receta</b><span>Cualquier foto o archivo: PDF, Word, Excel…</span><input type="file" id="rFotoFile"></label></div>
         <p class="msg hide" id="rFotoMsg" role="status"></p>
-        <div class="row soloAdm" style="margin-bottom:6px"><input id="rHoja" placeholder="Pega el enlace de tus escandallos (Google, Excel, OneDrive, Dropbox…)" aria-label="Enlace de los escandallos" style="flex:1"><button class="ghost" id="rEnlazar" type="button">🔗 Enlazar escandallos</button></div><p class="msg" id="rDriveMsg"></p><button class="hide" id="syncDrive" type="button"></button><p class="hide" id="syncMsg"></p>
+        <div class="row soloAdm" style="margin-bottom:6px"><input id="rHoja" placeholder="Pega el enlace de tus escandallos (Google, Excel, OneDrive, Dropbox…)" aria-label="Enlace de los escandallos" style="flex:1"><button class="ghost" id="rEnlazar" type="button">🔗 Enlazar escandallos</button><label class="s" style="display:flex;gap:6px;align-items:center;justify-content:center"><input type="checkbox" id="rConStock"> Añadir también sus ingredientes al stock</label></div><p class="msg" id="rDriveMsg"></p><button class="hide" id="syncDrive" type="button"></button><p class="hide" id="syncMsg"></p>
         <div class="chips" id="secTabs" style="margin:0 0 12px"></div>
         <div class="soloAdm" style="margin:0 0 14px"><div class="row" style="justify-content:center"><button type="button" class="ghost" id="secAdd">+ Añadir sección</button><button type="button" class="ghost" id="secEdit">✎ Modificar secciones</button></div>
         <div id="secEditBox" class="hide" style="margin-top:10px"><p class="s">Una sección por línea. Cambia el nombre, el orden o borra una línea.</p><textarea id="secEditTx" style="min-height:140px;text-align:center"></textarea><div class="row" style="justify-content:center"><button type="button" class="pri" id="secGuardar">Guardar secciones</button></div></div><p class="msg" id="secMsg" role="status"></p></div>
@@ -1017,7 +1017,8 @@ function parseHoja(tab,rows){const out=[];
   if(ings.length)out.push({nombre,categoria:tab,rinde,ings})}
  return out}
 function capital(s){s=String(s).toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1)}
-async function syncDrive(manual){if(!mcp||!db||syncing||!esAdm())return;syncing=true;const m=$("#syncMsg");setMsg(m,"Leyendo escandallos del Drive…");$("#syncDrive").disabled=true;
+let conStock=false;
+async function syncDrive(manual){conStock=!!(manual&&document.getElementById("rConStock")&&document.getElementById("rConStock").checked);if(!mcp||!db||syncing||!esAdm())return;syncing=true;const m=$("#syncMsg");setMsg(m,"Leyendo escandallos del Drive…");$("#syncDrive").disabled=true;
  try{const meta=await mcp.callTool("Google Sheets","get_spreadsheet",{spreadsheetId:HOJA,fields:["sheets.properties.title"]});
   const pm=meta.payload||{};const tabs=((pm.content||pm).sheets||[]).map(s=>s.properties.title).filter(t=>!SALTA.includes(t));
   let nuevas=0,cambiadas=0,prods=0;
@@ -1026,6 +1027,7 @@ async function syncDrive(manual){if(!mcp||!db||syncing||!esAdm())return;syncing=
    for(const rc of parseHoja(capital(t),rows)){
     const ingredientes=[];
     for(const i of rc.ings){let p=stock.find(s=>norm(s.nombre)===norm(i.nombre));
+     if(!p&&!conStock){ingredientes.push({stockId:null,nombre:capital(i.nombre),unidad:i.unidad,cantidad:i.cantidad});continue}
      if(!p){const id="d-"+slug(i.nombre);p={id,nombre:capital(i.nombre),unidad:i.unidad,cantidad:0,minimo:0,proveedor:"",actualizado:Date.now()};
       if(!prod(id)){const {id:_,...d}=p;await db.doc("stock/"+id).set(d);stock.push(p);prods++}else p=prod(id)}
      ingredientes.push({stockId:p.id,nombre:p.nombre,unidad:p.unidad,cantidad:i.cantidad})}
