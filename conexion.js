@@ -60,6 +60,11 @@ async function entrar() {
     const I = "padding:12px;font-size:16px;width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #0d0d0d;background:transparent";
     d.innerHTML = `<form id="ajozEntrar" style="max-width:420px;width:100%;text-align:center;display:grid;gap:12px;margin:auto">
       <span class="pulpoVivo" style="position:relative;display:block;width:170px;margin:auto;line-height:0"><img src="pulpo.png" alt="" style="width:100%;display:block"></span><h2 style="margin:0;color:#1621a8;letter-spacing:.04em">AJOZ</h2>
+      <div class="lema" style="margin:4px 0 14px">
+        <p style="margin:0 0 6px;font-size:26px;line-height:1.15;font-weight:700;color:#0d0d0d">Por fin, cocinas como un pulpo.</p>
+        <p style="margin:0 0 10px;font-size:15px;line-height:1.5;color:#0d0d0dcc">Stock, recetas, escandallos, mermas y equipo.<br>Todo a la vez, desde el móvil.</p>
+        <p style="margin:0;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#1621a8;font-weight:300">«Ocho brazos y una sola cocina» · De una cocinera para cocineros</p>
+      </div>
       <p class="t" style="margin:0">Entra en tu empresa</p>
       <div class="alta" style="display:none;gap:12px;text-align:left">
         <b style="color:#1621a8;margin-top:6px">1 · Datos de la empresa</b>
@@ -88,7 +93,7 @@ async function entrar() {
     f.querySelector(".cambia").onclick = () => {
       alta = !alta; A.style.display = alta ? "grid" : "none";
       f.querySelector(".p2").style.display = alta ? "" : "none"; f.querySelector(".olvido").style.display = alta ? "none" : ""; f.querySelector(".acepto").style.display = alta ? "flex" : "none";
-      f.querySelector(".t").textContent = alta ? "Da de alta tu empresa. Después crearás a tu equipo." : "Entra en tu empresa";
+      f.querySelector(".lema").style.display = alta ? "none" : ""; f.querySelector(".t").textContent = alta ? "Da de alta tu empresa. Después crearás a tu equipo." : "Entra en tu empresa";
       f.querySelector(".ok").textContent = alta ? "Crear mi empresa" : "Entrar";
       f.querySelector(".cambia").textContent = alta ? "Ya tengo cuenta: entrar" : "¿Empresa nueva? Date de alta";
       f.querySelector("input[type=password]").autocomplete = alta ? "new-password" : "current-password";
