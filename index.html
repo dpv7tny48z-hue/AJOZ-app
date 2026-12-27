@@ -346,6 +346,12 @@ main h1{margin:8px 0 12px!important}
 .emp{margin:10px 0 18px;text-align:center}.emp img{width:100%;max-height:460px;object-fit:cover;border-radius:16px;display:block}.empNo{border:2px dashed #0003;border-radius:16px;padding:40px 10px;opacity:.6}.empBtn{display:inline-block;margin-top:10px;cursor:pointer;padding:10px 20px;border:1px solid currentColor;border-radius:30px}
 .eqS{border-top:1px solid #0002;max-width:900px;margin:0 auto}.eqS:last-of-type{border-bottom:1px solid #0002}.eqS>summary{list-style:none;cursor:pointer;padding:18px 4px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;display:flex;justify-content:space-between}.eqS>summary::-webkit-details-marker{display:none}.eqS>summary::after{content:"+";font-weight:300}.eqS[open]>summary::after{content:"−"}.eqB{padding:0 4px 22px}
 .ingT{width:100%;border-collapse:collapse}.ingT th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;opacity:.7;text-align:left;padding:8px 6px;border-bottom:1px solid #0003}.ingT td{padding:10px 6px;border-bottom:1px solid #0001;vertical-align:top}.ingT td.q{font-weight:700;white-space:nowrap}@media(max-width:600px){.ingT th,.ingT td{padding:8px 4px;font-size:.9rem}}
+#login .pad{grid-template-columns:repeat(3,72px);gap:14px 28px;margin:18px auto}
+#login .pad button{min-height:72px;width:72px;padding:0;border:0!important;border-radius:50%;background:transparent!important;outline:0;font-size:30px;font-weight:300;box-shadow:none;color:inherit}
+#login .pad button:hover,#login .pad button:active{background:#0000000f!important;color:inherit}
+#login .pad button[data-k="ok"]{font-size:16px;font-weight:600;letter-spacing:.12em;color:var(--azul);background:transparent}
+#login .pad button[data-k="del"]{font-size:22px;opacity:.6}
+#login #lVolver{border:0!important;background:transparent!important;text-decoration:underline;text-underline-offset:4px;font-size:14px;letter-spacing:.08em;opacity:.7;box-shadow:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.webmanifest">
