@@ -19,6 +19,15 @@ function docValido(v) {
   }
   return false;
 }
+/* El pulpo mueve cada pata por separado; la cabeza queda quieta. */
+function animaPulpo(w) {
+  if (!w || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const D = [3.1, 3.7, 2.9, 3.4, 3.9, 3.0, 3.6, 3.3], A = [1.6, 1.3, 1.8, 1.4, 1.2, 1.7, 1.4, 1.5], base = w.querySelector("img"); let css = "";
+  const capa = (mask, anim) => { const im = new Image(); im.src = "pulpo.png"; im.alt = ""; im.style.cssText = `position:absolute;left:0;top:0;width:100%;height:auto;transform-origin:50% 33%;pointer-events:none;-webkit-mask:${mask};mask:${mask};${anim || ""}`; w.appendChild(im); };
+  for (let i = 0; i < 8; i++) { const a = i * 45 - 28.5; capa(`conic-gradient(from ${a}deg at 50% 33%,transparent 0deg,#000 10deg,#000 47deg,transparent 57deg,transparent 360deg)`, `animation:ajozPata${i} ${D[i]}s ease-in-out ${-i * .45}s infinite alternate`); css += `@keyframes ajozPata${i}{from{transform:rotate(-${A[i]}deg)}to{transform:rotate(${A[i]}deg)}}`; }
+  capa("radial-gradient(ellipse 19% 26% at 50% 33%,#000 70%,transparent 100%)");
+  const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st); base.style.visibility = "hidden";
+}
 async function entrar() {
   const { data } = await sb.auth.getSession();
   if (data.session) { UID = data.session.user.id; return; }
@@ -27,7 +36,7 @@ async function entrar() {
     d.style.cssText = "position:fixed;inset:0;z-index:9999;background:#e9e8e3;display:grid;place-items:center;font-family:system-ui;padding:20px;overflow:auto";
     const I = "padding:12px;font-size:16px;width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #0d0d0d;background:transparent";
     d.innerHTML = `<form id="ajozEntrar" style="max-width:420px;width:100%;text-align:center;display:grid;gap:12px;margin:auto">
-      <img src="pulpo.png" alt="" style="width:150px;margin:auto"><h2 style="margin:0;color:#1621a8;letter-spacing:.04em">AJOZ</h2>
+      <span class="pulpoVivo" style="position:relative;display:block;width:170px;margin:auto;line-height:0"><img src="pulpo.png" alt="" style="width:100%;display:block"></span><h2 style="margin:0;color:#1621a8;letter-spacing:.04em">AJOZ</h2>
       <p class="t" style="margin:0">Entra en tu empresa</p>
       <div class="alta" style="display:none;gap:12px;text-align:left">
         <b style="color:#1621a8;margin-top:6px">1 · Datos de la empresa</b>
@@ -49,6 +58,7 @@ async function entrar() {
       <button type="button" class="cambia" style="background:none;border:0;text-decoration:underline;font-size:15px;cursor:pointer">¿Empresa nueva? Date de alta</button>
       <p class="e" style="color:#c00;margin:0"></p></form>`;
     document.body.appendChild(d);
+    animaPulpo(d.querySelector(".pulpoVivo"));
     const f = d.querySelector("form"), e = f.querySelector(".e"), A = f.querySelector(".alta"), q = n => f.querySelector(`[name=${n}]`);
     let alta = false;
     f.querySelector(".cambia").onclick = () => {
