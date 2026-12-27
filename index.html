@@ -361,6 +361,7 @@ main h1{margin:8px 0 12px!important}
 #secAdd:hover,#secEdit:hover{opacity:1}
 #listaRecetas .item{border:0!important;border-bottom:1px solid #0002!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
 #listaRecetas .item:hover,#listaRecetas .item[aria-current=true]{background:#0000000a!important}
+.albWhy{display:grid;gap:6px;margin-top:6px;min-width:180px}.albWhy select,.albWhy input{font-size:14px}.albWhy button{min-height:36px!important;padding:4px 12px!important;font-size:13px!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -798,13 +799,19 @@ async function ponSeccion(s){s=String(s||"").trim();if(!s||!sel||!db||!esAdm())r
 document.addEventListener("change",e=>{if(!e.target||e.target.id!=="rSecSel")return;if(e.target.value==="__nueva"){$("#rSecNueva").classList.remove("hide");$("#rSecOk").classList.remove("hide");$("#rSecNueva").focus()}else ponSeccion(e.target.value)});
 document.addEventListener("click",e=>{if(e.target&&e.target.id==="rSecOk")ponSeccion($("#rSecNueva").value)});
 $("#listaAlb").addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-albdel]");if(!b||!db||!yo)return;
- if(!b.dataset.ok){b.dataset.ok="1";b.textContent=esAdm()?"¿Seguro? Se restará del stock":"¿Seguro? Se pedirá a administración";setTimeout(()=>{b.dataset.ok="";b.textContent="Borrar"},5000);return}
+ if(!b.dataset.ok){const f=document.createElement("span");f.className="albWhy";f.innerHTML=`<select aria-label="Motivo"><option value="">¿Por qué lo borras?</option><option>Albarán repetido</option><option>Datos mal leídos</option><option>Albarán de otro local</option><option>Devolución al proveedor</option><option value="otro">Otro motivo…</option></select><input class="hide" placeholder="Escribe el motivo"><button type="button" class="pri">${esAdm()?"Borrar":"Pedir borrar"}</button><button type="button" class="ghost">Cancelar</button><small class="bad"></small>`;
+  b.replaceWith(f);const [s,i,ok,no,m]=f.children;s.onchange=()=>i.classList.toggle("hide",s.value!=="otro");no.onclick=()=>pintaAlbs();
+  ok.onclick=async()=>{const why=s.value==="otro"?i.value.trim():s.value;if(!why){m.textContent="Elige o escribe el motivo.";return}ok.disabled=true;ok.dataset.ok="1";ok.dataset.albdel=b.dataset.albdel;ok.dataset.why=why;
+   const a=albs.find(x=>x.id===b.dataset.albdel);if(!a)return;
+   if(!esAdm()){try{if(sols.some(x=>x.estado==="pendiente"&&x.albId===a.id)){m.textContent="Ya está pedido.";return}await db.doc("solicitudes/"+nid()).set({tipo:"borrar_alb",albId:a.id,nombre:"albarán "+(a.proveedor||"")+(a.numero?" nº "+a.numero:""),motivo:why,porque:why,estado:"pendiente",fecha:Date.now(),por:por()});f.innerHTML='<span class="s">Pedido enviado a administración.</span>'}catch(x){ok.disabled=false;m.textContent="No se ha podido pedir. Vuelve a intentarlo."}return}
+   try{await borrarAlb(a,why)}catch(x){ok.disabled=false;m.textContent="No se ha podido borrar. Vuelve a intentarlo."}};return}
  const a=albs.find(x=>x.id===b.dataset.albdel);if(!a)return;b.disabled=true;
  if(!esAdm()){try{if(sols.some(s=>s.estado==="pendiente"&&s.albId===a.id)){b.textContent="Ya está pedido";return}
    await db.doc("solicitudes/"+nid()).set({tipo:"borrar_alb",albId:a.id,nombre:"albarán "+(a.proveedor||"")+(a.numero?" nº "+a.numero:""),motivo:"Albarán repetido o erróneo",porque:"pedido desde Albaranes",estado:"pendiente",fecha:Date.now(),por:por()});b.textContent="Pedido enviado"}catch(x){b.disabled=false;b.textContent="No se ha podido pedir. Vuelve a intentarlo."}return}
  try{await borrarAlb(a)}catch(x){b.disabled=false;b.textContent="No se ha podido borrar. Vuelve a intentarlo."}});
-async function borrarAlb(a){{const ls=[];for(const l of (a.lineas||[])){if(!l.stockId)continue;const p=prod(l.stockId);if(!p)continue;const q=+l.cantidad||0;const nueva=Math.max(0,(+p.cantidad||0)-q);await db.doc("stock/"+p.id).update({cantidad:nueva,actualizado:Date.now()});ls.push({stockId:p.id,nombre:p.nombre,unidad:p.unidad,delta:-q})}
-  if(ls.length)await db.doc("movimientos/"+nid()).set({tipo:"ajuste",ref:"Albarán borrado: "+(a.proveedor||"")+(a.numero?" · nº "+a.numero:""),fecha:Date.now(),lineas:ls,por:por()});
+async function borrarAlb(a,why){{const ls=[];for(const l of (a.lineas||[])){if(!l.stockId)continue;const p=prod(l.stockId);if(!p)continue;const q=+l.cantidad||0;const nueva=Math.max(0,(+p.cantidad||0)-q);await db.doc("stock/"+p.id).update({cantidad:nueva,actualizado:Date.now()});ls.push({stockId:p.id,nombre:p.nombre,unidad:p.unidad,delta:-q})}
+  if(ls.length)await db.doc("movimientos/"+nid()).set({tipo:"ajuste",ref:"Albarán borrado: "+(a.proveedor||"")+(a.numero?" · nº "+a.numero:"")+(why?" — motivo: "+why:""),motivo:why||"",fecha:Date.now(),lineas:ls,por:por()});
+  try{await db.doc("registro/"+nid()).set({col:"albaranes",docId:a.id,accion:"Albarán borrado",nombre:(a.proveedor||"")+(a.numero?" nº "+a.numero:"")+(why?" — motivo: "+why:""),fecha:Date.now(),por:por()})}catch(e){}
   await db.doc("albaranes/"+a.id).delete()}}
 addEventListener("hashchange",ruta);
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
@@ -1273,7 +1280,7 @@ function pintaSols(){const ps=sols.filter(s=>s.estado==="pendiente"&&(esAdm()||(
  $("#solList").innerHTML=ps.map(s=>`<div class="alb" style="grid-template-columns:1fr auto"><div><b>${s.tipo==="borrar_alb"?"Borrar "+esc(s.nombre):`Quitar ${fmt(-s.delta,s.unidad)} de ${esc(s.nombre)}`}</b><br><span class="s">${esc(s.motivo)} · «${esc(s.porque)}»<br>${esc(s.por&&s.por.nombre||"")} · ${new Date(s.fecha).toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></div>
   <div style="display:grid;gap:8px">${esAdm()?`<button type="button" class="pri" data-sol="si:${esc(s.id)}">Autorizar</button><button type="button" class="ghost" data-sol="no:${esc(s.id)}">No autorizar</button>`:'<span class="tag">Esperando autorización</span>'}</div></div>`).join("")}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-sol]");if(!b||!esAdm())return;b.disabled=true;const [a,id]=b.dataset.sol.split(":");const s=sols.find(x=>x.id===id);if(!s||s.estado!=="pendiente")return;
- try{if(a==="si"&&s.tipo==="borrar_alb"){const al=albs.find(x=>x.id===s.albId);if(al)await borrarAlb(al)}else if(a==="si"){const snap=await db.doc("stock/"+s.stockId).get();if(snap.exists){await db.doc("stock/"+s.stockId).update({cantidad:(Number(snap.data().cantidad)||0)+s.delta,actualizado:Date.now(),actualizadoPor:por()});
+ try{if(a==="si"&&s.tipo==="borrar_alb"){const al=albs.find(x=>x.id===s.albId);if(al)await borrarAlb(al,(s.porque||"")+" (pedido por "+(s.por&&s.por.nombre||"")+")")}else if(a==="si"){const snap=await db.doc("stock/"+s.stockId).get();if(snap.exists){await db.doc("stock/"+s.stockId).update({cantidad:(Number(snap.data().cantidad)||0)+s.delta,actualizado:Date.now(),actualizadoPor:por()});
     await db.doc("movimientos/"+nid()).set({tipo:"ajuste",ref:s.nombre+" · "+s.motivo+" — "+s.porque+" (pedido por "+(s.por&&s.por.nombre||"")+")",motivo:s.motivo,porque:s.porque,lineas:[{stockId:s.stockId,nombre:s.nombre,delta:s.delta,unidad:s.unidad}],fecha:Date.now(),por:por()})}}
   await db.doc("solicitudes/"+id).update({estado:a==="si"?"autorizada":"rechazada",decidido:Date.now(),decididoPor:por()});
   if(s.por&&s.por.id)await db.doc("avisos/"+nid()).set({para:s.por.id,texto:(a==="si"?"✓ Autorizado: ":"✕ No autorizado: ")+(s.tipo==="borrar_alb"?"borrar "+s.nombre:"quitar "+fmt(-s.delta,s.unidad)+" de "+s.nombre)+" — "+yo.nombre,leido:false,fecha:Date.now(),por:por()});
