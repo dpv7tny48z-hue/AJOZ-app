@@ -342,7 +342,7 @@ main h1{margin:8px 0 12px!important}
 <script src="config.js"></script>
 <script>let __r;window.__ajozC=new Promise(r=>__r=r);window.__ajozListo=c=>__r(c);window.claude={use:n=>window.__ajozC.then(c=>c.use(n))};
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script>
-<script type="module" src="conexion.js?v=5"></script>
+<script type="module" src="conexion.js?v=6"></script>
 </head>
 <body>
 <header>
@@ -399,9 +399,9 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
       <div>
         <div class="row" style="margin-bottom:12px"><input id="buscar" type="search" placeholder="Buscar receta" aria-label="Buscar receta" style="flex:1"><button class="pri soloAdm" id="nuevaReceta" type="button">+ Receta</button></div>
         <div class="two soloAdm" style="margin-bottom:12px"><label class="cam"><b>📷 Foto receta nueva</b><span>Hazle una foto a la receta escrita: se crea, se escandalla y va al Drive.</span><input type="file" id="rFotoCam" accept="image/*" capture="environment"></label>
-        <label class="cam"><b>📎 Subir receta</b><span>Foto, PDF o captura.</span><input type="file" id="rFotoFile"></label></div>
+        <label class="cam"><b>📎 Subir receta</b><span>Cualquier foto o archivo: PDF, Word, Excel…</span><input type="file" id="rFotoFile"></label></div>
         <p class="msg hide" id="rFotoMsg" role="status"></p>
-        <button class="hide" id="syncDrive" type="button"></button><p class="hide" id="syncMsg"></p>
+        <div class="row soloAdm" style="margin-bottom:6px"><input id="rHoja" placeholder="Pega el enlace de tu hoja de recetas de Google Drive" aria-label="Enlace de la hoja de Drive" style="flex:1"><button class="ghost" id="rEnlazar" type="button">🔗 Enlazar Drive</button></div><p class="msg" id="rDriveMsg"></p><button class="hide" id="syncDrive" type="button"></button><p class="hide" id="syncMsg"></p>
         <div class="chips" id="secTabs" style="margin:0 0 12px"></div>
         <div class="soloAdm" style="margin:0 0 14px"><div class="row" style="justify-content:center"><button type="button" class="ghost" id="secAdd">+ Añadir sección</button><button type="button" class="ghost" id="secEdit">✎ Modificar secciones</button></div>
         <div id="secEditBox" class="hide" style="margin-top:10px"><p class="s">Una sección por línea. Cambia el nombre, el orden o borra una línea.</p><textarea id="secEditTx" style="min-height:140px;text-align:center"></textarea><div class="row" style="justify-content:center"><button type="button" class="pri" id="secGuardar">Guardar secciones</button></div></div><p class="msg" id="secMsg" role="status"></p></div>
@@ -763,7 +763,7 @@ $("#fProd").addEventListener("submit",async e=>{e.preventDefault();if(!puedeMod(
 $("#pBorrar").onclick=async e=>{if(!puedeMod($("#pMsg")))return;if(e.currentTarget.dataset.ok){const r=prompt("¿Por qué se borra este producto del stock? (obligatorio)");if(!r||r.trim().length<4){setMsg($("#pMsg"),"Hay que explicar por qué se borra.",true);return}const p0=prod(editP);if(p0)await db.doc("movimientos/"+nid()).set({tipo:"ajuste",ref:p0.nombre+" · Producto borrado — "+r.trim(),porque:r.trim(),lineas:[{stockId:p0.id,nombre:p0.nombre,delta:-(Number(p0.cantidad)||0),unidad:p0.unidad}],fecha:Date.now(),por:por()})}const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok="1";b.textContent="¿Seguro? Pulsa otra vez";return}try{await db.doc("stock/"+editP).delete();$("#dlgProd").close()}catch(x){setMsg($("#pMsg"),"No se ha podido borrar.",true)}};
 
 /* albaranes */
-async function reducir(f){try{const bm=await createImageBitmap(f);const k=Math.min(1,1800/Math.max(bm.width,bm.height));const c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));return b||f}catch(e){return f}}
+async function reducir(f){try{const bm=await createImageBitmap(f);const k=Math.min(1,1800/bm.width,7200/bm.height);const c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));return b||f}catch(e){return f}}
 function casar(nombre){const n=norm(nombre);if(!n)return"";let best="",bs=0;
  for(const p of stock){const pn=norm(p.nombre);let s=0;if(pn===n)s=100;else if(n.includes(pn)||pn.includes(n))s=60+Math.min(pn.length,n.length);else{const w=pn.split(" ").filter(x=>x.length>3);s=w.filter(x=>n.includes(x)).length*20}
   if(s>bs){bs=s;best=p.id}}return bs>=20?best:""}
@@ -801,17 +801,31 @@ Productos que ya tiene la cocina (usa estos nombres si coinciden): ${stock.map(p
   setMsg(M,`«${nombre}»: coste ${eu(total)}${rac?` · ${eu(total/rac)} por ración`:""}${sinPrecio?` · ${sinPrecio} ingredientes sin precio (súbelos con un albarán)`:""}.${drive}`)}
  catch(x){setMsg(M,x&&x.code==="not_granted"?"Hace falta tu permiso para leer la foto. Repite y acepta.":"No se ha podido leer la receta. Repite la foto con más luz.",true)}}
 $("#albIn").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(f)leerAlb(f)});
+/* Convierte cualquier foto o archivo en una imagen legible: fotos (también HEIC del iPhone), PDF (varias páginas), Word, Excel, CSV y texto. */
+const CDN="https://cdn.jsdelivr.net/npm/";
+const aJpg=c=>new Promise(r=>c.toBlob(b=>r(new File([b],"documento.jpg",{type:"image/jpeg"})),"image/jpeg",.9));
+function apila(cs){const w=Math.max(...cs.map(c=>c.width)),h=cs.reduce((s,c)=>s+c.height,0),o=document.createElement("canvas");o.width=w;o.height=h;const x=o.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);let y=0;for(const c of cs){x.drawImage(c,0,y);y+=c.height}return o}
+function textoAImagen(t){const L=[];for(const l of String(t).replace(/\r/g,"").split("\n")){let s=l;while(s.length>110){L.push(s.slice(0,110));s=s.slice(110)}L.push(s)}
+ const ls=L.slice(0,260),c=document.createElement("canvas");c.width=1500;c.height=40+ls.length*26;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.fillStyle="#000";x.font="20px monospace";ls.forEach((l,i)=>x.fillText(l,20,34+i*26));return c}
 async function aImagen(f){
- if((f.type||"").startsWith("image/")&&!/heic|heif/i.test(f.type))return f;
- if(f.type==="application/pdf"||/\.pdf$/i.test(f.name)){
-  const pdfjs=await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs");
-  pdfjs.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs";
-  const doc=await pdfjs.getDocument({data:await f.arrayBuffer()}).promise,pg=await doc.getPage(1),vp=pg.getViewport({scale:2});
-  const c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
-  return await new Promise(r=>c.toBlob(b=>r(new File([b],"albaran.jpg",{type:"image/jpeg"})),"image/jpeg",.9));
- }
- const bmp=await createImageBitmap(f);const c=document.createElement("canvas");c.width=bmp.width;c.height=bmp.height;c.getContext("2d").drawImage(bmp,0,0);
- return await new Promise(r=>c.toBlob(b=>r(new File([b],"albaran.jpg",{type:"image/jpeg"})),"image/jpeg",.9));
+ const n=(f.name||"").toLowerCase(),t=(f.type||"").toLowerCase();
+ if(t.startsWith("image/")&&!/heic|heif/.test(t)&&!/\.(heic|heif)$/.test(n)){try{await createImageBitmap(f);return f}catch(e){}}
+ if(/heic|heif/.test(t)||/\.(heic|heif)$/.test(n)){
+  try{const b=await createImageBitmap(f);const c=document.createElement("canvas");c.width=b.width;c.height=b.height;c.getContext("2d").drawImage(b,0,0);return await aJpg(c)}catch(e){}
+  const h2a=(await import(CDN+"heic2any@0.0.4/+esm")).default;const b=await h2a({blob:f,toType:"image/jpeg",quality:.9});return new File([Array.isArray(b)?b[0]:b],"foto.jpg",{type:"image/jpeg"})}
+ if(t==="application/pdf"||/\.pdf$/.test(n)){
+  const pdfjs=await import(CDN+"pdfjs-dist@4.4.168/build/pdf.min.mjs");pdfjs.GlobalWorkerOptions.workerSrc=CDN+"pdfjs-dist@4.4.168/build/pdf.worker.min.mjs";
+  const doc=await pdfjs.getDocument({data:await f.arrayBuffer()}).promise,cs=[];
+  for(let i=1;i<=Math.min(doc.numPages,4);i++){const pg=await doc.getPage(i),vp=pg.getViewport({scale:1.6});const c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;cs.push(c)}
+  return await aJpg(apila(cs))}
+ if(/\.(xlsx|xls|ods|numbers)$/.test(n)||/sheet|excel/.test(t)){
+  const X=await import(CDN+"xlsx@0.18.5/+esm");const wb=X.read(new Uint8Array(await f.arrayBuffer()),{type:"array"});
+  return await aJpg(textoAImagen(wb.SheetNames.map(s=>"## "+s+"\n"+X.utils.sheet_to_csv(wb.Sheets[s],{FS:" | "})).join("\n\n")))}
+ if(/\.docx$/.test(n)||/wordprocessingml/.test(t)){
+  const m=(await import(CDN+"mammoth@1.8.0/+esm")).default;const r=await m.extractRawText({arrayBuffer:await f.arrayBuffer()});return await aJpg(textoAImagen(r.value))}
+ if(/\.(txt|csv|tsv|md|rtf)$/.test(n)||t.startsWith("text/"))return await aJpg(textoAImagen(await f.text()));
+ try{const b=await createImageBitmap(f);const c=document.createElement("canvas");c.width=b.width;c.height=b.height;c.getContext("2d").drawImage(b,0,0);return await aJpg(c)}
+ catch(e){throw new Error("formato")}
 }
 async function leerAlb(f0){let f;try{f=await aImagen(f0)}catch(e){
  albLineas=[];albFotoId=null;$("#albPaso1").classList.add("hide");$("#albPaso2").classList.remove("hide");$("#albFoto").removeAttribute("src");pintaAlb();
@@ -893,11 +907,13 @@ async function syncDrive(manual){if(!mcp||!db||syncing||!esAdm())return;syncing=
  catch(e){setMsg(m,e&&/authz|denied|not_connected|consent/i.test(e.code||"")?"Hace falta conectar Google Sheets y dar permiso para leer los escandallos.":"No se ha podido leer el Drive. Prueba otra vez.",true)}
  finally{syncing=false;$("#syncDrive").disabled=false}}
 $("#syncDrive").onclick=()=>syncDrive(true);
-$("#ajImportar").onclick=async()=>{const v=$("#ajHoja").value.trim(),id=(v.match(/\/d\/([a-zA-Z0-9_-]+)/)||[])[1]||(/^[a-zA-Z0-9_-]{20,}$/.test(v)?v:"");
- if(!id){setMsg($("#ajImpMsg"),"Pega primero el enlace de la hoja de Google.",true);return}
+async function importarHoja(v,M){const id=(v.match(/\/d\/([a-zA-Z0-9_-]+)/)||[])[1]||(/^[a-zA-Z0-9_-]{20,}$/.test(v)?v:"");
+ if(!id){setMsg(M,"Pega primero el enlace de la hoja de Google.",true);return}
  HOJA=id;try{await db.doc("config/ajustes").update({hoja:v})}catch(e){}
- if(!mcp){setMsg($("#ajImpMsg"),"La conexión con el Drive no está disponible en este dispositivo.",true);return}
- setMsg($("#ajImpMsg"),"Importando… puede tardar un poco.");await syncDrive(true);setMsg($("#ajImpMsg"),$("#syncMsg").textContent||"Hecho.")};
+ if(!mcp){setMsg(M,"La conexión con el Drive no está disponible en este dispositivo.",true);return}
+ setMsg(M,"Trayendo recetas… puede tardar un poco.");await syncDrive(true);setMsg(M,$("#syncMsg").textContent||"Hecho.")}
+$("#ajImportar").onclick=()=>importarHoja($("#ajHoja").value.trim(),$("#ajImpMsg"));
+$("#rEnlazar").onclick=()=>importarHoja($("#rHoja").value.trim(),$("#rDriveMsg"));
 const AJ0={nombre:"AJOZ",hoja:"",partidas:["Cuarto frío","Calientes","Pastelería","Office","Sala"],frases:null,locales:["Mi restaurante"],zonas:["cocina","sala","cafetería"],secciones:SECS.slice(),color:"#1620a8"};let ajustes={...AJ0},FR0=null;
 const lin=t=>String(t||"").split("\n").map(s=>s.trim()).filter(Boolean);
 function opts(sel,arr,key){const v=localStorage.getItem(key)||sel.value;sel.innerHTML=arr.map(x=>`<option>${esc(x)}</option>`).join("");if(arr.includes(v))sel.value=v}
@@ -906,7 +922,7 @@ function aplicaAjustes(){if(!FR0)FR0=FRASES_LOGIN.slice();
  opts($("#pLocal"),ajustes.locales&&ajustes.locales.length?ajustes.locales:AJ0.locales,"mc_local");
  opts($("#pArea"),ajustes.zonas&&ajustes.zonas.length?ajustes.zonas:AJ0.zonas,"mc_area");
  SECS=ajustes.secciones&&ajustes.secciones.length?ajustes.secciones:AJ0.secciones;
- {const n=(ajustes.nombre||AJ0.nombre).toUpperCase();document.querySelectorAll("#lTit,header b.marca").forEach(e=>{e.textContent=n;e.dataset.n=n});document.title=n+" · Control de cocina";HOJA=((ajustes.hoja||"").match(/[-\w]{25,}/)||[""])[0];}
+ {const n=(ajustes.nombre||AJ0.nombre).toUpperCase();document.querySelectorAll("#lTit,header b.marca").forEach(e=>{e.textContent=n;e.dataset.n=n});document.title=n+" · Control de cocina";{const r=$("#rHoja");if(r&&document.activeElement!==r)r.value=ajustes.hoja||""};HOJA=((ajustes.hoja||"").match(/[-\w]{25,}/)||[""])[0];}
  document.documentElement.style.setProperty("--azul",/^#[0-9a-f]{6}$/i.test(ajustes.color||"")?ajustes.color:AJ0.color);
  try{pintaLista()}catch(e){}try{pintaPet()}catch(e){}pintaAjustes()}
 function pintaAjustes(){if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#v-ajustes"))return;
@@ -1059,7 +1075,7 @@ function opcionesMerma(){$("#mProd").innerHTML=stock.slice().sort((a,b)=>a.nombr
 function cantLabel(){const rec=$("#mTipo").value==="receta";$("#mProdL").classList.toggle("hide",rec);$("#mRecL").classList.toggle("hide",!rec);
  $("#mCantL").textContent=rec?"Nº de preparaciones perdidas":"Cantidad ("+((prod($("#mProd").value)||{}).unidad||"")+")"}
 let mFotoBlob=null;
-$("#mFoto").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;mFotoBlob=await reducir(f);$("#mPrev").src=URL.createObjectURL(mFotoBlob);$("#mPrev").classList.remove("hide");$("#mCamTxt").textContent="Foto hecha. Toca para repetirla."});
+$("#mFoto").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;mFotoBlob=await reducir(await aImagen(f).catch(()=>f));$("#mPrev").src=URL.createObjectURL(mFotoBlob);$("#mPrev").classList.remove("hide");$("#mCamTxt").textContent="Foto hecha. Toca para repetirla."});
 $("#mTipo").onchange=cantLabel;$("#mProd").onchange=cantLabel;
 $("#fMerma").addEventListener("submit",async e=>{e.preventDefault();if(!puede($("#mMsg"))||!db)return;const n=Number($("#mCant").value);if(!(n>0))return setMsg($("#mMsg"),"Indica la cantidad.",true);
  if(!mFotoBlob)return setMsg($("#mMsg"),"Falta la foto de la merma.",true);if(!assets)return setMsg($("#mMsg"),"No se puede guardar la foto en este dispositivo.",true);
