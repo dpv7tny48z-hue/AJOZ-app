@@ -459,8 +459,8 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
     <p class="msg bad hide" id="sAlarma" role="alert"></p><p class="msg bad hide" id="sMin" role="alert"></p><div class="hero" id="sHero" style="margin-bottom:20px"><div><div class="k">Dinero retenido en materia prima</div><div class="v" id="valStock">0 €</div></div><div><div class="k">Productos sin precio</div><div class="v" id="sinPrecio">0</div></div></div>
     <div class="scroll"><table class="stack"><thead><tr><th>Producto</th><th>Hay</th><th class="noAdm">Mínimo</th><th class="noAdm">Máximo</th><th class="soloAdmT">MIN / MAX</th><th>Precio</th><th>Valor</th><th>Proveedor</th><th></th></tr></thead><tbody id="tStock"></tbody></table></div>
     <div id="solBox" class="hide"><h2 style="margin-top:28px">Autorizaciones para quitar stock</h2><div id="solList"></div></div>
-    <h2 style="margin-top:36px">Últimos movimientos</h2>
-    <div class="scroll"><table class="stack"><thead><tr><th>Cuándo</th><th>Quién</th><th>Qué</th><th>Detalle</th></tr></thead><tbody id="tMovs"></tbody></table></div>
+    <details class="eqS" style="margin-top:28px"><summary>Últimos movimientos</summary><div class="eqB">
+    <div class="scroll"><table class="stack"><thead><tr><th>Cuándo</th><th>Quién</th><th>Qué</th><th>Detalle</th></tr></thead><tbody id="tMovs"></tbody></table></div></div></details>
   </section>
 
   <section id="v-peticiones" class="hide">
