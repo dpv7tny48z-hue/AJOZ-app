@@ -345,6 +345,7 @@ main h1{margin:8px 0 12px!important}
 #lMsg.btnEq{display:inline-block;cursor:pointer;margin:40px auto 10px;padding:14px 44px;border:2px solid var(--azul);border-radius:40px;color:var(--azul);font-weight:700;letter-spacing:.12em}#lPaso1 .people{justify-content:center;margin:0 auto}#lMsg.btnEq:hover{background:var(--azul);color:#fff}
 .emp{margin:10px 0 18px;text-align:center}.emp img{width:100%;max-height:460px;object-fit:cover;border-radius:16px;display:block}.empNo{border:2px dashed #0003;border-radius:16px;padding:40px 10px;opacity:.6}.empBtn{display:inline-block;margin-top:10px;cursor:pointer;padding:10px 20px;border:1px solid currentColor;border-radius:30px}
 .eqS{border-top:1px solid #0002;max-width:900px;margin:0 auto}.eqS:last-of-type{border-bottom:1px solid #0002}.eqS>summary{list-style:none;cursor:pointer;padding:18px 4px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;display:flex;justify-content:space-between}.eqS>summary::-webkit-details-marker{display:none}.eqS>summary::after{content:"+";font-weight:300}.eqS[open]>summary::after{content:"−"}.eqB{padding:0 4px 22px}
+.ingT{width:100%;border-collapse:collapse}.ingT th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;opacity:.7;text-align:left;padding:8px 6px;border-bottom:1px solid #0003}.ingT td{padding:10px 6px;border-bottom:1px solid #0001;vertical-align:top}.ingT td.q{font-weight:700;white-space:nowrap}@media(max-width:600px){.ingT th,.ingT td{padding:8px 4px;font-size:.9rem}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -822,7 +823,7 @@ function pintaDetalle(){const r=recetas.find(x=>x.id===sel);const d=$("#detalle"
   ${(()=>{const m=maxPosible(r);return m!==null&&m<mult?`<button type="button" class="ghost" id="conLoQueHay" style="margin-top:10px">Con el stock actual da para ${mf(m)} preparaciones: usar eso</button>`:""})()}
  </div>
  <div class="box"><h3>Ingredientes para ${mf(mult)} ${mult===1?"preparación":"preparaciones"}</h3>
-  <div class="scroll"><table class="stack"><thead><tr><th>Ingrediente</th><th>Cantidad</th><th>En stock</th></tr></thead><tbody>
+  <div class="scroll"><table class="ingT"><thead><tr><th>Ingrediente</th><th>Cantidad</th><th>En stock</th></tr></thead><tbody>
   ${ings.map(i=>{const p=prod(i.stockId),u=p?p.unidad:(i.unidad||"g"),need=i.cantidad*mult,hay=p?Number(p.cantidad)||0:null;
    return `<tr><td>${esc(p?p.nombre:i.nombre||"Producto borrado")}</td><td class="q">${need>0?fmt(need,u):'<span class="s bad">falta cantidad</span>'}</td><td class="s${hay!==null&&hay<need?" bad":""}">${hay===null?"sin enlazar":"hay "+fmt(hay,u)+(hay<need?" · falta":"")}</td></tr>`}).join("")||`<tr><td colspan="3" class="empty">Sin ingredientes. Pulsa «Editar».</td></tr>`}
   </tbody></table></div>
