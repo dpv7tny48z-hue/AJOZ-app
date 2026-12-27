@@ -332,6 +332,13 @@ main h1{margin:8px 0 12px!important}
 #secTabs{gap:6px!important;margin:6px 0!important}
 #v-recetas hr,#v-recetas .sep{margin:10px 0!important}
 .cGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 16px}.cK{border:1px solid var(--linea,#ccc);border-radius:14px;padding:14px;text-align:center}.cK b{display:block;font-size:1.5rem;margin-top:4px}.cK small{opacity:.7}.cBar{display:flex;align-items:center;gap:10px;margin:6px 0}.cBar span:first-child{width:min(150px,30%);flex:none}.cBar em{font-size:.9em}.cBar i{display:block;height:12px;border-radius:6px;background:var(--azul,#1621a8)}.cBar em{font-style:normal;white-space:nowrap}
+#pulpoBtn{position:fixed;right:18px;bottom:18px;z-index:60;width:58px;height:58px;border-radius:50%;font-size:28px;padding:0;background:var(--azul,#1621a8);color:#fff;border:0;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+#pulpoChat{position:fixed;right:18px;bottom:88px;z-index:61;width:min(400px,calc(100vw - 24px));height:min(600px,calc(100vh - 120px));display:flex;flex-direction:column;background:var(--fondo,#eae8e3);border:1px solid #0003;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);overflow:hidden}
+#pulpoChat.hide{display:none}.pcHead{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--azul,#1621a8);color:#fff}.pcHead button{background:none;border:0;color:#fff;font-size:18px;cursor:pointer;padding:4px 8px;min-height:0}
+#pulpoLog{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}.pcM{max-width:88%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;line-height:1.4;font-size:.95rem;text-align:left}.pcM.yo{align-self:flex-end;background:var(--azul,#1621a8);color:#fff}.pcM.el{align-self:flex-start;background:#fff;color:#111}
+.pcSug{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}.pcSug button{font-size:.8rem;padding:5px 10px;min-height:0;border-radius:14px}
+.pcForm{display:flex;gap:8px;padding:10px;border-top:1px solid #0002}.pcForm textarea{flex:1;resize:none;min-height:40px;max-height:120px;font:inherit}
+@media (max-width:600px){#pulpoChat{right:12px;left:12px;width:auto;bottom:84px;height:calc(100vh - 110px)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -346,6 +353,14 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
 <script type="module" src="conexion.js?v=7"></script>
 </head>
 <body>
+<button id="pulpoBtn" class="hide" type="button" aria-label="Abrir el ayudante">🐙</button>
+<div id="pulpoChat" class="hide" role="dialog" aria-label="Ayudante de cocina">
+  <div class="pcHead"><b>Pulpo · tu ayudante</b><button type="button" id="pulpoX" aria-label="Cerrar">✕</button></div>
+  <div id="pulpoLog" aria-live="polite"></div>
+  <div class="pcSug" id="pulpoSug"></div>
+  <form id="pulpoForm" class="pcForm"><textarea id="pulpoIn" rows="1" placeholder="Pregúntame lo que quieras de tu cocina…" aria-label="Tu pregunta"></textarea><button class="pri" type="submit">Enviar</button></form>
+</div>
+
 <header>
   <div class="ticker" aria-hidden="true"><span>recetas · stock · albaranes · mermas · equipo · control de cocina · recetas · stock · albaranes · mermas · equipo · control de cocina · </span><span>recetas · stock · albaranes · mermas · equipo · control de cocina · recetas · stock · albaranes · mermas · equipo · control de cocina · </span></div>
   <b class="marca" data-n="AJOZ">AJOZ</b><span id="apartado" aria-live="polite"></span>
@@ -667,6 +682,41 @@ $("#cCsv").onclick=async()=>{if(!cDatos)return;const q=s=>'"'+String(s).replace(
  const blob=new Blob(["\ufeff"+L.map(r=>r.map(q).join(";")).join("\r\n")],{type:"text/csv"});const nom="calculos-"+cDatos.mes+".csv";let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null}catch(e){}
  if(dl){try{await dl.save({filename:nom,data:blob})}catch(e){}return}
  const u=URL.createObjectURL(blob),x=document.createElement("a");x.href=u;x.download=nom;document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};
+
+/* ---- Pulpo: ayudante inteligente con los datos de este restaurante ---- */
+const pulpoHist=[];let pulpoBusy=false;
+const PULPO_SUG=["¿Qué tengo que pedir esta semana?","¿Cuál es mi food cost por receta?","¿Dónde estoy perdiendo dinero?","¿Qué hago con lo que tengo en sobrestock?"];
+function pulpoMsg(t,quien){const d=document.createElement("div");d.className="pcM "+quien;d.textContent=t;$("#pulpoLog").appendChild(d);$("#pulpoLog").scrollTop=1e9;return d}
+function pulpoContexto(){const i0=iniMes(),r=n=>Math.round((+n||0)*100)/100;
+ const st=stock.slice(0,250).map(p=>`${p.nombre}: ${r(p.cantidad)} ${p.unidad||""}${+p.minimo?` (mín ${p.minimo})`:""}${+p.maximo?` (máx ${p.maximo})`:""}${cu(p)!==null?` · ${p.precio} ${PRECIO_U[p.unidad]||"€"}`:" · sin precio"}${p.proveedor?` · ${p.proveedor}`:""}`).join("\n");
+ const rc=recetas.slice(0,150).map(x=>`${x.nombre} [${x.seccion||""}]${x.coste?` coste ${eu(x.coste)}`:""}${x.rinde?` rinde ${x.rinde}`:""}${x.pvp?` PVP ${eu(x.pvp)}`:""}: ${(x.ingredientes||[]).slice(0,20).map(i=>`${i.nombre||i.texto||""} ${i.cantidad||""}${i.unidad||""}`).join(", ")}`).join("\n");
+ const me=(typeof mermasTodas!=="undefined"?mermasTodas:[]).filter(m=>m.fecha>=i0).slice(0,60).map(m=>`${new Date(m.fecha).toLocaleDateString("es-ES")} ${m.ref} ${m.cantidad||""}${m.unidad||""} · ${m.motivo||""} · ${eu(m.coste||0)} · ${m.estado||""}`).join("\n");
+ const mv=movs.slice(0,40).map(m=>`${new Date(m.fecha).toLocaleDateString("es-ES")} ${m.ref||""} ×${m.mult||1} · ${m.destino||"produccion"} · ${eu(m.coste||0)}`).join("\n");
+ const al=albs.slice(0,20).map(a=>`${a.fecha||""} ${a.proveedor||""} nº${a.numero||""} · ${eu(a.importe||0)}`).join("\n");
+ const pe=(typeof peticiones!=="undefined"?peticiones:[]).filter(p=>p.estado==="pendiente").slice(0,40).map(p=>`${p.producto||p.texto||p.ref||""} ${p.cantidad||""} ${p.partida||""}`).join("\n");
+ return `Restaurante: ${(ajustes&&ajustes.nombre)||document.title}\nHoy: ${new Date().toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}\nQuien pregunta: ${yo?yo.nombre+" ("+(ROL[yo.rol]||yo.rol)+")":"?"}\nCompras de este mes: ${eu(comprasMes||0)}\n\n## STOCK\n${st||"vacío"}\n\n## RECETAS\n${rc||"ninguna"}\n\n## MERMAS DEL MES\n${me||"ninguna"}\n\n## PRODUCCIÓN RECIENTE\n${mv||"ninguna"}\n\n## ÚLTIMOS ALBARANES\n${al||"ninguno"}\n\n## PETICIONES PENDIENTES\n${pe||"ninguna"}`}
+async function pulpoPreguntar(q){q=String(q||"").trim();if(!q||pulpoBusy)return;
+ if(!sample){pulpoMsg("El ayudante no está disponible en este dispositivo.","el");return}
+ pulpoBusy=true;$("#pulpoSug").innerHTML="";pulpoMsg(q,"yo");const w=pulpoMsg("Pensando…","el");
+ const hist=pulpoHist.slice(-8).map(h=>(h.r==="u"?"COCINERO: ":"PULPO: ")+h.t).join("\n\n");
+ const prompt=`Eres «Pulpo», el ayudante inteligente de la app de cocina AJOZ de este restaurante. Hablas en español de España, cercano, claro y breve, como un jefe de cocina con experiencia en gestión: escandallos, food cost, stock, pedidos, mermas, APPCC, alérgenos, organización de partidas y producción.
+Usa SOLO los datos de abajo para hablar de este restaurante; si falta un dato, dilo y explica cómo apuntarlo en la app. Da números concretos cuando puedas. Sin markdown: texto plano, listas con guiones cortos. Máximo unas 180 palabras salvo que pidan detalle. No inventes precios ni cantidades.
+Secciones de la app: Recetas, Stock, Albaranes, Mermas, Peticiones, Equipo, Cálculos y Ajustes.
+
+=== DATOS DEL RESTAURANTE ===
+${pulpoContexto()}
+=== FIN DE LOS DATOS ===
+${hist?"\nConversación hasta ahora:\n"+hist+"\n":""}
+COCINERO: ${q}
+PULPO:`;
+ try{const r=await sample([{role:"user",content:prompt}],{modelTier:"default"});const t=String((r&&r.text)||"").trim()||"No he podido responder. Prueba otra vez.";w.textContent=t;pulpoHist.push({r:"u",t:q},{r:"a",t})}
+ catch(e){w.textContent=e&&e.code==="not_granted"?"Necesito tu permiso para pensar. Pregunta otra vez y acepta.":"No he podido responder ahora. Prueba otra vez en un momento."}
+ finally{pulpoBusy=false}}
+function pulpoAbrir(){$("#pulpoChat").classList.remove("hide");if(!$("#pulpoLog").children.length){pulpoMsg(`Hola${yo?" "+yo.nombre.split(" ")[0]:""} 👋 Soy Pulpo. Conozco tu stock, recetas, mermas y compras. ¿En qué te ayudo?`,"el");$("#pulpoSug").innerHTML="";PULPO_SUG.forEach(s=>{const b=document.createElement("button");b.type="button";b.className="ghost";b.textContent=s;b.onclick=()=>pulpoPreguntar(s);$("#pulpoSug").appendChild(b)})}setTimeout(()=>$("#pulpoIn").focus(),50)}
+$("#pulpoBtn").onclick=()=>$("#pulpoChat").classList.contains("hide")?pulpoAbrir():$("#pulpoChat").classList.add("hide");
+$("#pulpoX").onclick=()=>$("#pulpoChat").classList.add("hide");
+$("#pulpoForm").onsubmit=e=>{e.preventDefault();const v=$("#pulpoIn").value;$("#pulpoIn").value="";pulpoPreguntar(v)};
+$("#pulpoIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#pulpoForm").requestSubmit()}});
 addEventListener("hashchange",ruta);
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 
@@ -1032,7 +1082,7 @@ function puedeMod(el){if(!puede(el))return false;if(!esAdm()){if(el)setMsg(el,"S
 function por(){return yo?{id:yo.id,nombre:yo.nombre}:{id:"",nombre:"Sin identificar"}}
 function puede(el){if(!yo){abrirLogin();return false}if(yo.rol==="consulta"){setMsg(el,"Tu rol es de solo consulta: no puedes hacer cambios.",true);return false}return true}
 async function hash(salt,pin){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+":"+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-function abrirLogin(){try{ponFrase($("#fraseLogin"),FRASES_LOGIN[Math.floor(Math.random()*FRASES_LOGIN.length)])}catch(e){}yo=null;$("#aviso").classList.add("hide");sel=null;mult=1;try{pintaLista();pintaDetalle()}catch(e){}$("#login").classList.remove("hide");$("#quien").textContent="";$("#navEquipo").classList.add("hide");$("#navCalc").classList.add("hide");pinBuf="";pinPara=null;pintaLogin();ruta()}
+function abrirLogin(){try{ponFrase($("#fraseLogin"),FRASES_LOGIN[Math.floor(Math.random()*FRASES_LOGIN.length)])}catch(e){}yo=null;$("#aviso").classList.add("hide");sel=null;mult=1;try{pintaLista();pintaDetalle()}catch(e){}$("#login").classList.remove("hide");$("#quien").textContent="";$("#navEquipo").classList.add("hide");$("#navCalc").classList.add("hide");$("#pulpoBtn").classList.add("hide");$("#pulpoChat").classList.add("hide");$("#pulpoLog").innerHTML="";pulpoHist.length=0;pinBuf="";pinPara=null;pintaLogin();ruta()}
 let FRASES_LOGIN=[["Lo posible de lo imposible se mide por la voluntad del ser humano","Mugaritz"],["Cada minuto cuenta","The Bear"],["La organización es la clave del éxito","Anónimo"],["En los pequeños detalles están las grandes diferencias","Anónimo"],["Cuida el producto como si fuera tuyo: respetarlo es respetar a quien lo cultivó y a quien lo va a comer","AJOZ"]];
 const FRASES_SABIOS=[["El cambio es difícil al principio, caótico a mitad y precioso al final","Robin Sharma"],["Las víctimas recitan problemas; los líderes presentan soluciones","Robin Sharma"],["No es que tengamos poco tiempo, es que perdemos mucho","Séneca"],["El alma se tiñe del color de sus pensamientos","Marco Aurelio"],["La perfección se alcanza no cuando no hay nada más que añadir, sino cuando no hay nada más que quitar","Antoine de Saint-Exupéry"],["Dime lo que comes y te diré quién eres","Brillat-Savarin"],["Un viaje de mil millas comienza con un solo paso","Lao Tsé"],["Caminante, no hay camino, se hace camino al andar","Antonio Machado"]];
 FRASES_LOGIN.push(...FRASES_SABIOS);
@@ -1062,7 +1112,7 @@ $("#lAlta").addEventListener("submit",async e=>{e.preventDefault();if(!db)return
  const d={nombre:full,nom,ape,email:$("#uMail").value.trim(),rol:adm?"admin":"usuario",area:adm?"":$("#uArea").value,tipo:adm?"":$("#uTipo").value,activo:true,salt,pinHash:await hash(salt,pin),creado:Date.now()};
  try{await db.doc("personal/"+id).set(d);$("#lAlta").classList.add("hide");entrar({id,...d})}catch(x){setMsg($("#lMsg"),"No se ha podido crear el usuario.",true)}});
 function entrar(p){if(p.rol==="admin"&&!puedeSerAdm(p.nombre)&&!personal.some(x=>x.rol==="chef"&&x.id!==p.id)){p.rol="chef";db.doc("personal/"+p.id).update({rol:"chef"}).catch(()=>{})}
- yo=p;document.body.classList.toggle("usr",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#login").classList.add("hide");$("#quien").textContent=p.nombre+" · "+(ROL[p.rol]||"")+(p.area?" · "+(ROL[p.area]||p.area):"")+(p.tipo?" · "+ROL[p.tipo]:"");$("#navEquipo").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"));$("#navCalc").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#navAjustes").classList.toggle("hide",!esChef());
+ yo=p;document.body.classList.toggle("usr",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#login").classList.add("hide");$("#quien").textContent=p.nombre+" · "+(ROL[p.rol]||"")+(p.area?" · "+(ROL[p.area]||p.area):"")+(p.tipo?" · "+ROL[p.tipo]:"");$("#navEquipo").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"));$("#pulpoBtn").classList.remove("hide");$("#navCalc").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#navAjustes").classList.toggle("hide",!esChef());
  db.doc("personal/"+p.id).update({ultimo:Date.now()}).catch(()=>{});if(modoAlta){modoAlta=false;}ruta();toque();pintaPend();pintaAviso();try{pintaSols();pintaStock()}catch(e){}
  }
 function toque(){clearTimeout(tInact);if(yo)tInact=setTimeout(()=>{if(document.querySelector("dialog[open]"))return toque();abrirLogin();setMsg($("#lMsg"),"Sesión cerrada por inactividad. ¿Quién eres?")},5*60*1000)}
