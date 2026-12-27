@@ -777,6 +777,10 @@ document.addEventListener("change",async e=>{if(!e.target||e.target.id!=="empFot
  if(!assets||!db||!esAdm()){setMsg(M,"No se puede subir la foto en este momento. Revisa que tienes internet y vuelve a intentarlo.",true);return}
  setMsg(M,"Subiendo foto…");try{const img=await reducir(await aImagen(f).catch(()=>f));const up=await assets.upload(img);await db.doc("recetas/"+sel).update({emplatado:up.id,editada:Date.now()});setMsg(M,"Foto guardada.")}
  catch(x){setMsg(M,"No se ha podido subir la foto. Prueba con otra foto o vuelve a intentarlo en un momento.",true)}});
+async function ponSeccion(s){s=String(s||"").trim();if(!s||!sel||!db||!esAdm())return;
+ try{if(!SECS.some(x=>norm(x)===norm(s)))await db.doc("config/ajustes").update({secciones:SECS.concat(s)});await db.doc("recetas/"+sel).update({seccion:s,editada:Date.now()});secSel=s}catch(e){setMsg($("#empMsg"),"No se ha podido cambiar la sección. Vuelve a intentarlo.",true)}}
+document.addEventListener("change",e=>{if(!e.target||e.target.id!=="rSecSel")return;if(e.target.value==="__nueva"){$("#rSecNueva").classList.remove("hide");$("#rSecOk").classList.remove("hide");$("#rSecNueva").focus()}else ponSeccion(e.target.value)});
+document.addEventListener("click",e=>{if(e.target&&e.target.id==="rSecOk")ponSeccion($("#rSecNueva").value)});
 addEventListener("hashchange",ruta);
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 
@@ -790,7 +794,7 @@ function pintaLista(){const q=norm($("#buscar").value);
  pintaSecNotas();
  if(!secSel&&!q){$("#listaRecetas").innerHTML=`<p class="empty">Elige una sección.</p>`;return}
  const rs=recetas.filter(r=>(!secSel||secSel==="*"||secDe(r)===secSel)&&(!q||norm(r.nombre+" "+(r.categoria||"")).includes(q)));
- const orden=SECS.concat(["Sin sección"]);rs.sort((a,b)=>orden.indexOf(secDe(a))-orden.indexOf(secDe(b))||(a.nivel||1)-(b.nivel||1)||String(a.nombre).localeCompare(b.nombre,"es"));
+ const orden=SECS.concat(["Sin sección"]);rs.sort((a,b)=>String(a.nombre).localeCompare(b.nombre,"es",{sensitivity:"base"}));
  let h="",last=null;
  rs.forEach(r=>{const s=secDe(r);if(s!==last){h+=`<div class="grp" style="font-size:15px;color:#111;padding-top:20px">${esc(s)}</div>`;last=s}
   h+=`<button class="item" type="button" data-r="${esc(r.id)}" aria-current="${sel===r.id}"><span class="num">N${r.nivel||1}</span><span>${esc(r.nombre)}<small>${esc(NIV[r.nivel||1])}${r.rinde?" · "+esc(r.rinde):""}</small></span></button>`});
@@ -801,6 +805,7 @@ function pintaDetalle(){const r=recetas.find(x=>x.id===sel);const d=$("#detalle"
  if(!r){d.innerHTML=`<p class="empty">Elige una receta.</p>`;return}
  const ings=r.ingredientes||[],f=falta(r,mult);
  d.innerHTML=`<div class="top"><div><span class="lvl">${esc(secDe(r))} · Nivel ${r.nivel||1} · ${NIV[r.nivel||1]}</span><h1 style="margin-top:8px">${esc(r.nombre)}</h1><p>${esc(r.categoria||"")}${r.editadaPor&&esAdm()?` · <span class="s">Última edición: ${esc(r.editadaPor.nombre)}, ${new Date(r.editada).toLocaleDateString("es-ES")}</span>`:""}${r.rinde?" · 1 preparación = "+esc(r.rinde):""}</p></div><div class="row"><button class="ghost soloAdm" type="button" id="editR">Editar</button><button class="pri" type="button" id="cerrarR" aria-label="Volver a las recetas">← Volver</button></div></div>
+ <div class="row soloAdm" style="justify-content:center;margin:6px 0"><label style="display:flex;gap:8px;align-items:center">Sección<select id="rSecSel">${SECS.map(s=>`<option${s===secDe(r)?" selected":""}>${esc(s)}</option>`).join("")}${SECS.includes(secDe(r))?"":`<option selected>${esc(secDe(r))}</option>`}<option value="__nueva">+ Nueva sección…</option></select></label><input id="rSecNueva" class="hide" placeholder="Nombre de la sección"><button type="button" class="ghost hide" id="rSecOk">Añadir</button></div>
  <div class="emp">${r.emplatado?`<a href="${window.AJOZ_BLOB}${(r.emplatado)}" target="_blank" rel="noopener"><img src="${window.AJOZ_BLOB}${(r.emplatado)}" alt="Emplatado de ${esc(r.nombre)}"></a>`:`<div class="empNo">Sin foto del emplatado</div>`}
   <label class="ghost soloAdm empBtn">📷 ${r.emplatado?"Cambiar foto del emplatado":"Añadir foto del emplatado"}<input type="file" id="empFoto" accept="image/*,.heic,.heif,.pdf" hidden></label><p class="msg" id="empMsg" role="status"></p></div>
  <div class="hero"><div><div class="k">¿Cuántas preparaciones vas a hacer?</div>
@@ -1031,14 +1036,15 @@ function unidadDe(f){f=norm(f);if(/^(gr|g|kg)$/.test(f))return"g";if(/^(ml|l|cl|
 function numero(v){const n=Number(String(v||"").replace(/\./g,"").replace(",","."));return isFinite(n)?n:0}
 function parseHoja(tab,rows){const out=[];
  for(let i=0;i<rows.length;i++){const r=rows[i]||[];if(norm(r[1])!=="ingredientes")continue;
-  let n=i-1;while(n>=0&&!(rows[n]||[])[1])n--;const nombre=String((rows[n]||[])[1]||"").trim();if(!nombre)continue;
+  let n=i-1;while(n>=0&&!(rows[n]||[])[1])n--;const rn=rows[n]||[];const ex=String(rn[2]||"").trim();const nombre=(String(rn[1]||"").trim()+(ex&&!/^[\d.,]+$/.test(ex)?" "+ex:"")).replace(/\s+/g," ");if(!nombre)continue;
+  const pax=String(rn[3]||"").trim();let obj=numero(String([rn[6],(rows[n-1]||[])[6],(rows[n+1]||[])[6]].find(v=>/\d/.test(String(v||"")))||"").replace(/[^0-9,.]/g,""));let pvp=0;
   const ings=[];let rinde="";
   for(let j=i+1;j<rows.length;j++){const x=rows[j]||[];const nm=String(x[1]||"").trim();
    if(!nm){if(ings.length)break;continue}
-   if(/^total receta/i.test(nm)){rinde=[x[2],x[3]].filter(Boolean).join(" ").toLowerCase();break}
+   if(/^total receta/i.test(nm)){rinde=pax?pax.toLowerCase():[x[2],x[3]].filter(Boolean).join(" ").toLowerCase();for(let k=j;k<Math.min(j+8,rows.length);k++){const y=rows[k]||[];if(/pvp/i.test(String(y[4]||""))){pvp=numero(String(y[5]||"").replace(/[^0-9,.]/g,""));break}}break}
    const f=String(x[3]||"").trim();let q=numero(x[2]);if(/^kg$/i.test(f))q*=1000;if(/^(l|lt)$/i.test(f))q*=1000;if(/^cl$/i.test(f))q*=10;
    ings.push({nombre:nm,unidad:unidadDe(f),cantidad:q,alergenos:String(x[7]||"")})}
-  if(ings.length)out.push({nombre,categoria:tab,rinde,ings})}
+  if(ings.length)out.push({nombre,categoria:tab,rinde,ings,pvp,objetivo:obj>0&&obj<=100?obj:0})}
  return out}
 function capital(s){s=String(s).toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1)}
 let conStock=false;
@@ -1057,7 +1063,7 @@ async function syncDrive(manual){if(!mcp||!db||syncing||!esAdm())return;syncing=
      ingredientes.push({stockId:p.id,nombre:p.nombre,unidad:p.unidad,cantidad:i.cantidad})}
     const id="d-"+slug(rc.categoria+" "+rc.nombre);const prev=recetas.find(x=>x.id===id);
     const nivel=ingredientes.length<=3?1:ingredientes.length<=6?2:ingredientes.length<=9?3:4;
-    const nueva={nombre:capital(rc.nombre),categoria:rc.categoria,rinde:rc.rinde,ingredientes,origen:"drive"};
+    const nueva={nombre:capital(rc.nombre),categoria:rc.categoria,rinde:rc.rinde,ingredientes,origen:"drive",...(rc.pvp?{pvp:rc.pvp}:{}),...(rc.objetivo?{objetivo:rc.objetivo}:{})};
     if(!prev){await db.doc("recetas/"+id).set({...nueva,nivel,pasos:"",notas:"",creada:Date.now(),editada:Date.now()});nuevas++}
     else if(JSON.stringify([prev.nombre,prev.rinde,prev.ingredientes])!==JSON.stringify([nueva.nombre,nueva.rinde,nueva.ingredientes])){await db.doc("recetas/"+id).update({...nueva,editada:Date.now()});cambiadas++}}}
   localStorage.setItem("syncDrive",Date.now());
