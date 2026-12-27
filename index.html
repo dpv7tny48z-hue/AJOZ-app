@@ -343,6 +343,7 @@ main h1{margin:8px 0 12px!important}
 .eCard{border:1px solid #0002;border-radius:14px;margin:0 0 10px;text-align:left;overflow:hidden}.eCard>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto auto auto;gap:14px;align-items:center;padding:12px 14px}.eCard>summary::-webkit-details-marker{display:none}.eCard small{opacity:.7}.eFc{font-weight:700;padding:3px 10px;border-radius:12px}.eFc.ok{background:#e4ffa8}.eFc.alto{background:#ffd5d0}.eIn{padding:0 14px 14px}.eIn table{width:100%;border-collapse:collapse;font-size:.9rem}.eIn td,.eIn th{padding:5px 6px;border-bottom:1px solid #0001;text-align:left}.eIn td.eN,.eIn th.eN{text-align:right;white-space:nowrap}.eNum{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}.eNum label{display:grid;gap:3px;font-size:.8rem}.eNum b{font-size:1.05rem}
 @media (max-width:600px){.eCard>summary{grid-template-columns:1fr auto}.eCard>summary .eHide{display:none}}
 #lMsg.btnEq{display:inline-block;cursor:pointer;margin:40px auto 10px;padding:14px 44px;border:2px solid var(--azul);border-radius:40px;color:var(--azul);font-weight:700;letter-spacing:.12em}#lPaso1 .people{justify-content:center;margin:0 auto}#lMsg.btnEq:hover{background:var(--azul);color:#fff}
+.emp{margin:10px 0 18px;text-align:center}.emp img{width:100%;max-height:460px;object-fit:cover;border-radius:16px;display:block}.empNo{border:2px dashed #0003;border-radius:16px;padding:40px 10px;opacity:.6}.empBtn{display:inline-block;margin-top:10px;cursor:pointer;padding:10px 20px;border:1px solid currentColor;border-radius:30px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -423,7 +424,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
         <div class="two soloAdm" style="margin-bottom:12px"><label class="cam"><b>📷 Foto receta nueva</b><span>Hazle una foto a la receta escrita: se crea, se escandalla y va al Drive.</span><input type="file" id="rFotoCam" accept="image/*" capture="environment"></label>
         <label class="cam"><b>📎 Subir receta</b><span>Cualquier foto o archivo: PDF, Word, Excel…</span><input type="file" id="rFotoFile"></label></div>
         <p class="msg hide" id="rFotoMsg" role="status"></p>
-        <div class="row soloAdm" style="margin-bottom:6px"><input id="rHoja" placeholder="Pega el enlace de tus escandallos (Google, Excel, OneDrive, Dropbox…)" aria-label="Enlace de los escandallos" style="flex:1"><button class="ghost" id="rEnlazar" type="button">🔗 Enlazar escandallos</button></div><p class="msg" id="rDriveMsg"></p><button class="hide" id="syncDrive" type="button"></button><p class="hide" id="syncMsg"></p>
+        <details class="soloAdm" id="rDrive" style="margin-bottom:6px"><summary id="rDriveSum" style="cursor:pointer;list-style:none;text-align:center">🔗 Enlazar escandallos ▾</summary><div class="row" style="margin-top:8px"><input id="rHoja" placeholder="Pega el enlace de tus escandallos (Google, Excel, OneDrive, Dropbox…)" aria-label="Enlace de los escandallos" style="flex:1"><button class="ghost" id="rEnlazar" type="button">🔗 Enlazar escandallos</button></div></details><p class="msg" id="rDriveMsg"></p><button class="hide" id="syncDrive" type="button"></button><p class="hide" id="syncMsg"></p>
         <div class="chips" id="secTabs" style="margin:0 0 12px"></div>
         <div class="soloAdm" style="margin:0 0 14px"><div class="row" style="justify-content:center"><button type="button" class="ghost" id="secAdd">+ Añadir sección</button><button type="button" class="ghost" id="secEdit">✎ Modificar secciones</button></div>
         <div id="secEditBox" class="hide" style="margin-top:10px"><p class="s">Una sección por línea. Cambia el nombre, el orden o borra una línea.</p><textarea id="secEditTx" style="min-height:140px;text-align:center"></textarea><div class="row" style="justify-content:center"><button type="button" class="pri" id="secGuardar">Guardar secciones</button></div></div><p class="msg" id="secMsg" role="status"></p></div>
@@ -661,7 +662,7 @@ function aBase2(q,u,cq,cu){q=Number(String(q).replace(",","."))||0;if(esEnvase(u
 function setMsg(el,t,bad){if(bad&&/^No se ha(n)? podido (guardar|borrar|enviar|registrar|crear|cargar)/.test(t||"")&&!/internet/.test(t))t+=" Revisa que tienes internet y vuelve a intentarlo. Si sigue pasando, cierra la app del todo y ábrela otra vez.";el.textContent=t||"";el.classList.toggle("bad",!!bad)}
 
 /* rutas */
-function ruta(){const h=location.hash.slice(1)||"recetas";const ok=["recetas","stock","albaranes","mermas","peticiones"].concat(yo&&esAdm()?["equipo","escandallos","calculos"]:[]).concat(yo&&esChef()?["ajustes"]:[]);const v=ok.includes(h)?h:"recetas";{const e=document.getElementById("apartado");if(e)e.textContent=v==="equipo"?"equipo y control":v==="calculos"?"cálculos":v;}if(v==="calculos")pintaCalculos();if(v==="escandallos")pintaEsc();
+function ruta(){const h=location.hash.slice(1)||"recetas";const ok=["recetas","stock","albaranes","mermas","peticiones"].concat(yo&&esAdm()?["equipo","escandallos","calculos","ajustes"]:[]);const v=ok.includes(h)?h:"recetas";{const e=document.getElementById("apartado");if(e)e.textContent=v==="equipo"?"equipo y control":v==="calculos"?"cálculos":v;}if(v==="calculos")pintaCalculos();if(v==="escandallos")pintaEsc();
  ["recetas","stock","albaranes","mermas","peticiones","equipo","escandallos","calculos","ajustes"].forEach(x=>$("#v-"+x).classList.toggle("hide",x!==v));
  document.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"))}
 
@@ -738,7 +739,7 @@ $("#pulpoIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.
 /* ---- Datos de la empresa (alta) ---- */
 let empresa={};
 function pintaEmpresa(){document.querySelectorAll("[data-emp]").forEach(i=>{if(document.activeElement!==i)i.value=empresa[i.dataset.emp]||""})}
-$("#empGuardar").onclick=async()=>{if(!db||!esChef())return;const d={...empresa};document.querySelectorAll("[data-emp]").forEach(i=>d[i.dataset.emp]=i.value.trim());
+$("#empGuardar").onclick=async()=>{if(!db||!esAdm())return;const d={...empresa};document.querySelectorAll("[data-emp]").forEach(i=>d[i.dataset.emp]=i.value.trim());
  try{await db.doc("config/empresa").set(d);setMsg($("#empMsg"),"Guardado.")}catch(e){setMsg($("#empMsg"),"No se ha podido guardar.",true)}};
 
 /* ---- Escandallos: solo administración ---- */
@@ -766,6 +767,10 @@ async function guardaPuesto(c){if(!c||!db)return;const ya=PUESTOS.concat(ajustes
 setTimeout(pintaPuestos,500);
 $("#lMsg").addEventListener("click",()=>{if(/^EQUIPO/.test($("#lMsg").textContent)){verEq=!verEq;pintaLogin()}});
 $("#lMsg").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("#lMsg").click()}});
+document.addEventListener("change",async e=>{if(!e.target||e.target.id!=="empFoto")return;const f=e.target.files&&e.target.files[0];const M=$("#empMsg");if(!f||!sel)return;
+ if(!assets||!db||!esAdm()){setMsg(M,"No se puede subir la foto en este momento. Revisa que tienes internet y vuelve a intentarlo.",true);return}
+ setMsg(M,"Subiendo foto…");try{const img=await reducir(await aImagen(f).catch(()=>f));const up=await assets.upload(img);await db.doc("recetas/"+sel).update({emplatado:up.id,editada:Date.now()});setMsg(M,"Foto guardada.")}
+ catch(x){setMsg(M,"No se ha podido subir la foto. Prueba con otra foto o vuelve a intentarlo en un momento.",true)}});
 addEventListener("hashchange",ruta);
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 
@@ -790,6 +795,8 @@ function pintaDetalle(){const r=recetas.find(x=>x.id===sel);const d=$("#detalle"
  if(!r){d.innerHTML=`<p class="empty">Elige una receta.</p>`;return}
  const ings=r.ingredientes||[],f=falta(r,mult);
  d.innerHTML=`<div class="top"><div><span class="lvl">${esc(secDe(r))} · Nivel ${r.nivel||1} · ${NIV[r.nivel||1]}</span><h1 style="margin-top:8px">${esc(r.nombre)}</h1><p>${esc(r.categoria||"")}${r.editadaPor&&esAdm()?` · <span class="s">Última edición: ${esc(r.editadaPor.nombre)}, ${new Date(r.editada).toLocaleDateString("es-ES")}</span>`:""}${r.rinde?" · 1 preparación = "+esc(r.rinde):""}</p></div><div class="row"><button class="ghost soloAdm" type="button" id="editR">Editar</button><button class="pri" type="button" id="cerrarR" aria-label="Volver a las recetas">← Volver</button></div></div>
+ <div class="emp">${r.emplatado?`<a href="${window.AJOZ_BLOB}${(r.emplatado)}" target="_blank" rel="noopener"><img src="${window.AJOZ_BLOB}${(r.emplatado)}" alt="Emplatado de ${esc(r.nombre)}"></a>`:`<div class="empNo">Sin foto del emplatado</div>`}
+  <label class="ghost soloAdm empBtn">📷 ${r.emplatado?"Cambiar foto del emplatado":"Añadir foto del emplatado"}<input type="file" id="empFoto" accept="image/*,.heic,.heif,.pdf" hidden></label><p class="msg" id="empMsg" role="status"></p></div>
  <div class="hero"><div><div class="k">¿Cuántas preparaciones vas a hacer?</div>
   <div class="mult" style="margin-top:8px;border-color:var(--emi)"><button type="button" id="menos" aria-label="Una menos" style="color:var(--emi)">−</button><output id="multOut" aria-live="polite" style="border-color:var(--emi)">${mf(mult)}</output><button type="button" id="mas" aria-label="Una más" style="color:var(--emi)">+</button></div>
   <div class="chips">${[1,2,3,4,5,6,8,10].map(n=>`<button type="button" data-m="${n}" aria-pressed="${n===mult}" style="border-color:var(--emi);color:var(--emi)${n===mult?";background:var(--emi);color:var(--em)":""}">${n}</button>`).join("")}</div></div>
@@ -1062,7 +1069,7 @@ async function importarHoja(v,M){const g=(v.match(/docs\.google\.com\/spreadshee
  if(!mcp){setMsg(M,"La conexión con el Drive no está disponible en este dispositivo.",true);return}
  setMsg(M,"Trayendo recetas… puede tardar un poco.");await syncDrive(true);setMsg(M,$("#syncMsg").textContent||"Hecho.")}
 $("#ajImportar").onclick=()=>importarHoja($("#ajHoja").value.trim(),$("#ajImpMsg"));
-$("#rEnlazar").onclick=()=>importarHoja($("#rHoja").value.trim(),$("#rDriveMsg"));
+$("#rEnlazar").onclick=async()=>{const v=$("#rHoja").value.trim();await importarHoja(v,$("#rDriveMsg"));if(v){$("#rHoja").value="";$("#rDrive").open=false}};
 const AJ0={nombre:"AJOZ",hoja:"",partidas:["Cuarto frío","Calientes","Pastelería","Office","Sala"],frases:[{"a": "Mugaritz", "t": "Lo posible de lo imposible se mide por la voluntad del ser humano"}, {"a": "The Bear", "t": "Cada minuto cuenta"}, {"a": "Anónimo", "t": "La organización es la clave del éxito"}, {"a": "Anónimo", "t": "En los pequeños detalles están las grandes diferencias"}, {"a": "AJOZ", "t": "Cuida el producto como si fuera tuyo: respetarlo es respetar a quien lo cultivó y a quien lo va a comer"}, {"a": "Robin Sharma", "t": "El cambio es difícil al principio, caótico a mitad y precioso al final"}, {"a": "Robin Sharma", "t": "Las víctimas recitan problemas; los líderes presentan soluciones"}, {"a": "Séneca", "t": "No es que tengamos poco tiempo, es que perdemos mucho"}, {"a": "Marco Aurelio", "t": "El alma se tiñe del color de sus pensamientos"}, {"a": "Antoine de Saint-Exupéry", "t": "La perfección se alcanza no cuando no hay nada más que añadir, sino cuando no hay nada más que quitar"}, {"a": "Brillat-Savarin", "t": "Dime lo que comes y te diré quién eres"}, {"a": "Lao Tsé", "t": "Un viaje de mil millas comienza con un solo paso"}, {"a": "Antonio Machado", "t": "Caminante, no hay camino, se hace camino al andar"}],locales:["Mi restaurante"],zonas:["cocina","sala","cafetería"],secciones:SECS.slice(),color:"#1620a8"};let ajustes={...AJ0},FR0=null;
 const lin=t=>String(t||"").split("\n").map(s=>s.trim()).filter(Boolean);
 function opts(sel,arr,key){const v=localStorage.getItem(key)||sel.value;sel.innerHTML=arr.map(x=>`<option>${esc(x)}</option>`).join("");if(arr.includes(v))sel.value=v}
@@ -1071,7 +1078,7 @@ function aplicaAjustes(){if(!FR0)FR0=FRASES_LOGIN.slice();
  opts($("#pLocal"),ajustes.locales&&ajustes.locales.length?ajustes.locales:AJ0.locales,"mc_local");
  opts($("#pArea"),ajustes.zonas&&ajustes.zonas.length?ajustes.zonas:AJ0.zonas,"mc_area");
  SECS=ajustes.secciones&&ajustes.secciones.length?ajustes.secciones:AJ0.secciones;
- {const n=(ajustes.nombre||AJ0.nombre).toUpperCase();document.querySelectorAll("#lTit,header b.marca").forEach(e=>{e.textContent=n;e.dataset.n=n});document.title=n+" · Control de cocina";{const r=$("#rHoja");if(r&&document.activeElement!==r)r.value=ajustes.hoja||""};try{pintaPuestos()}catch(e){}HOJA=((ajustes.hoja||"").match(/[-\w]{25,}/)||[""])[0];}
+ {const n=(ajustes.nombre||AJ0.nombre).toUpperCase();document.querySelectorAll("#lTit,header b.marca").forEach(e=>{e.textContent=n;e.dataset.n=n});document.title=n+" · Control de cocina";{const s=$("#rDriveSum");if(s)s.textContent=ajustes.hoja?"✓ Escandallos enlazados · cambiar enlace ▾":"🔗 Enlazar escandallos ▾"};try{pintaPuestos()}catch(e){}HOJA=((ajustes.hoja||"").match(/[-\w]{25,}/)||[""])[0];}
  document.documentElement.style.setProperty("--azul",/^#[0-9a-f]{6}$/i.test(ajustes.color||"")?ajustes.color:AJ0.color);
  try{pintaLista()}catch(e){}try{pintaPet()}catch(e){}pintaAjustes()}
 function pintaAjustes(){if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#v-ajustes"))return;
@@ -1080,16 +1087,16 @@ function pintaAjustes(){if(document.activeElement&&document.activeElement.closes
  $("#ajColores").innerHTML=["#1620a8","#0e1577","#c8202a","#1f6b3a","#0d0d0d","#e05a1c"].map(c=>`<button type="button" data-col="${c}" style="background:${c}!important" aria-label="Color ${c}"></button>`).join("")}
 $("#ajColores").addEventListener("click",e=>{const b=e.target.closest("[data-col]");if(b){$("#ajColor").value=b.dataset.col;document.documentElement.style.setProperty("--azul",b.dataset.col)}});
 $("#ajColor").addEventListener("input",e=>document.documentElement.style.setProperty("--azul",e.target.value));
-$("#ajGuardar").onclick=async()=>{if(!db||!esChef()){setMsg($("#ajMsg"),"Solo la chef puede guardar ajustes.",true);return}
+$("#ajGuardar").onclick=async()=>{if(!db||!esAdm()){setMsg($("#ajMsg"),"Solo la chef puede guardar ajustes.",true);return}
  const d={partidas:lin($("#ajPartidas").value),nombre:$("#ajNombre").value.trim()||AJ0.nombre,hoja:$("#ajHoja").value.trim(),frases:lin($("#ajFrases").value).map(l=>{const i=l.lastIndexOf(" — ");return i>0?{t:l.slice(0,i).trim(),a:l.slice(i+3).trim()}:{t:l,a:""}}),locales:lin($("#ajLocales").value),zonas:lin($("#ajZonas").value),secciones:lin($("#ajSecs").value),color:$("#ajColor").value,editado:Date.now(),editadoPor:por()};
  try{await db.doc("config/ajustes").set(d);setMsg($("#ajMsg"),"Ajustes guardados. Ya se ven en todos los móviles.")}catch(x){setMsg($("#ajMsg"),"No se han podido guardar.",true)}};
-$("#ajReset").onclick=async e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok="1";b.textContent="¿Seguro? Pulsa otra vez";return}b.dataset.ok="";b.textContent="Volver a lo original";if(!db||!esChef())return;try{await db.doc("config/ajustes").set({reset:Date.now()});setMsg($("#ajMsg"),"Ajustes originales recuperados.")}catch(x){}};
+$("#ajReset").onclick=async e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok="1";b.textContent="¿Seguro? Pulsa otra vez";return}b.dataset.ok="";b.textContent="Volver a lo original";if(!db||!esAdm())return;try{await db.doc("config/ajustes").set({reset:Date.now()});setMsg($("#ajMsg"),"Ajustes originales recuperados.")}catch(x){}};
 $("#secNotasTx").addEventListener("change",async e=>{const s=secSel;if(!s||s==="*"||!db||!esAdm())return;try{await db.doc("config/notasSecciones").set({...secNotas,[s]:e.target.value});setMsg($("#secNotasMsg"),"Notas guardadas.")}catch(x){setMsg($("#secNotasMsg"),"No se han podido guardar.",true)}});
 
 
 /* datos de ejemplo (operadora) */
 const DEMO_COLS=["peticiones","stock","recetas","personal","mermas","albaranes","movimientos","solicitudes","avisos"];
-$("#demoCargar").onclick=async()=>{if(!db||!esChef())return;const t=Date.now();const S=[["Harina de trigo","g",8000,5000,25000,0.9],["Mantequilla","g",1500,2000,8000,9.5],["Huevos","ud",36,24,120,0.22],["Leche entera","ml",6000,4000,20000,1.1],["Azúcar","g",3000,2000,10000,1.2],["Café en grano","g",2500,1000,6000,18],["Jamón ibérico","g",4200,1000,3000,62],["Queso manchego","g",2000,1000,5000,21]];
+$("#demoCargar").onclick=async()=>{if(!db||!esAdm())return;const t=Date.now();const S=[["Harina de trigo","g",8000,5000,25000,0.9],["Mantequilla","g",1500,2000,8000,9.5],["Huevos","ud",36,24,120,0.22],["Leche entera","ml",6000,4000,20000,1.1],["Azúcar","g",3000,2000,10000,1.2],["Café en grano","g",2500,1000,6000,18],["Jamón ibérico","g",4200,1000,3000,62],["Queso manchego","g",2000,1000,5000,21]];
  const ids={};try{for(const [n,u,c,mi,ma,pr] of S){const id="demo_"+nid();ids[n]=id;await db.doc("stock/"+id).set({nombre:n,unidad:u,cantidad:c,minimo:mi,maximo:ma,precio:pr,proveedor:"Proveedor demo",actualizado:t,demo:true})}
  const ing=(n,q)=>({stockId:ids[n],nombre:n,unidad:S.find(x=>x[0]===n)[1],cantidad:q});
  const R=[["Croissant de mantequilla",SECS[0]||"",2,"12 unidades","Mezclar harina, azúcar, leche y huevo\nReposar la masa 1 hora\nLaminar con la mantequilla\nFormar y hornear a 180 °C 18 min",[ing("Harina de trigo",500),ing("Mantequilla",250),ing("Leche entera",150),ing("Azúcar",60),ing("Huevos",2)]],
@@ -1098,7 +1105,7 @@ $("#demoCargar").onclick=async()=>{if(!db||!esChef())return;const t=Date.now();c
  for(const [n,s,nv,ri,pa,ig] of R)await db.doc("recetas/demo_"+nid()).set({nombre:n,seccion:s,nivel:nv,rinde:ri,pasos:pa,ingredientes:ig,creada:t,editada:t,demo:true});
  for(const [n,rol,pin] of [["Chef Demo","chef","1111"],["Usuario Demo","usuario","2222"]]){const salt=nid();await db.doc("personal/demo_"+nid()).set({nombre:n,rol,...(rol==="usuario"?{area:"cocina"}:{}),activo:true,salt,pinHash:await hash(salt,pin),creado:t,demo:true})}
  setMsg($("#demoMsg"),"Datos de ejemplo cargados. Entra como Chef Demo (1111) o Usuario Demo (2222).")}catch(x){setMsg($("#demoMsg"),"No se han podido cargar.",true)}};
-$("#demoBorrar").onclick=async e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok="1";b.textContent="¿Seguro? Pulsa otra vez";return}b.dataset.ok="";b.textContent="Borrar datos de ejemplo";if(!db||!esChef())return;
+$("#demoBorrar").onclick=async e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok="1";b.textContent="¿Seguro? Pulsa otra vez";return}b.dataset.ok="";b.textContent="Borrar datos de ejemplo";if(!db||!esAdm())return;
  let n=0;try{for(const c of DEMO_COLS){const s=await new Promise((ok,ko)=>{let u=null,hecho=false;u=db.collection(c).onSnapshot(x=>{if(hecho)return;hecho=true;setTimeout(()=>{try{u&&u()}catch(e){}},0);ok(x)},ko)});for(const d of s.docs){const x=d.data()||{};if(d.id.startsWith("demo_")||x.demo||(x.stockId&&String(x.stockId).startsWith("demo_"))||(x.por&&/Demo$/.test(x.por))){await db.doc(c+"/"+d.id).delete();n++}}}
  setMsg($("#demoMsg"),"Datos de ejemplo borrados ("+n+").")}catch(x){setMsg($("#demoMsg"),"No se han podido borrar todos.",true)}};
 
@@ -1168,7 +1175,7 @@ $("#lAlta").addEventListener("submit",async e=>{e.preventDefault();if(!db)return
  const d={nombre:full,nom,ape,email:$("#uMail").value.trim(),rol:adm?"admin":"usuario",area:adm?"":$("#uArea").value,tipo:adm?"":$("#uTipo").value,activo:true,salt,pinHash:await hash(salt,pin),creado:Date.now()};
  try{await db.doc("personal/"+id).set(d);$("#lAlta").classList.add("hide");entrar({id,...d})}catch(x){setMsg($("#lMsg"),"No se ha podido crear el usuario.",true)}});
 function entrar(p){if(p.rol==="admin"&&!puedeSerAdm(p.nombre)&&!personal.some(x=>x.rol==="chef"&&x.id!==p.id)){p.rol="chef";db.doc("personal/"+p.id).update({rol:"chef"}).catch(()=>{})}
- yo=p;document.body.classList.toggle("usr",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#login").classList.add("hide");$("#quien").textContent=p.nombre+" · "+(p.cargo||ROL[p.rol]||"")+(p.area?" · "+(ROL[p.area]||p.area):"")+(p.tipo?" · "+ROL[p.tipo]:"");$("#navEquipo").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#pulpoBtn").classList.remove("hide");if(dLocal()&&!dentro(p.id))fichar("entrada");setTimeout(pintaFich,400);setTimeout(autoDrive,3000);$("#navEsc").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#navCalc").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#navAjustes").classList.toggle("hide",!esChef());
+ yo=p;document.body.classList.toggle("usr",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#login").classList.add("hide");$("#quien").textContent=p.nombre+" · "+(p.cargo||ROL[p.rol]||"")+(p.area?" · "+(ROL[p.area]||p.area):"")+(p.tipo?" · "+ROL[p.tipo]:"");$("#navEquipo").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#pulpoBtn").classList.remove("hide");if(dLocal()&&!dentro(p.id))fichar("entrada");setTimeout(pintaFich,400);setTimeout(autoDrive,3000);$("#navEsc").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#navCalc").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#navAjustes").classList.toggle("hide",!esAdm());
  db.doc("personal/"+p.id).update({ultimo:Date.now()}).catch(()=>{});if(modoAlta){modoAlta=false;}ruta();toque();pintaPend();pintaAviso();try{pintaSols();pintaStock()}catch(e){}
  }
 function toque(){clearTimeout(tInact);if(yo)tInact=setTimeout(()=>{if(document.querySelector("dialog[open]"))return toque();abrirLogin();setMsg($("#lMsg"),"Sesión cerrada por inactividad. ¿Quién eres?")},5*60*1000)}
