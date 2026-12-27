@@ -351,7 +351,7 @@ main h1{margin:8px 0 12px!important}
 <script src="config.js"></script>
 <script>let __r;window.__ajozC=new Promise(r=>__r=r);window.__ajozListo=c=>__r(c);window.claude={use:n=>window.__ajozC.then(c=>c.use(n))};
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script>
-<script type="module" src="conexion.js?v=9"></script>
+<script type="module" src="conexion.js?v=10"></script>
 </head>
 <body>
 <button id="pulpoBtn" class="hide" type="button" aria-label="Abrir el ayudante">🐙</button>
@@ -1108,7 +1108,7 @@ const act=personal.filter(p=>p.activo!==false).sort((a,b)=>a.nombre.localeCompar
  if(!db){$("#lPaso1").innerHTML="";$("#lAdmin").classList.add("hide");return}
  if(!personal.length){$("#lPaso1").innerHTML="";$("#lAdmin").classList.remove("hide");setMsg($("#lMsg"),"");return}
  $("#lAdmin").classList.add("hide");setMsg($("#lMsg"),"EQUIPO");
- $("#lPaso1").classList.remove("hide");const lista=modoAlta?act.filter(p=>p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"):act;if(modoAlta)setMsg($("#lMsg"),"Para agregar un usuario, entra con un perfil de Chef o administración.");$("#lPaso1").innerHTML='<div class="people">'+lista.map(p=>`<button type="button" data-per="${esc(p.id)}">${esc(p.nombre)}<br><small style="font-weight:400">${esc(ROL[p.rol]||"")}${p.area?" · "+esc(p.area==="sala"?"Sala":"Cocina"):""}</small></button>`).join("")+"</div>"+'<p class="s" style="margin-top:14px">¿No tienes usuario? Pídeselo a tu administrador.</p>'}
+ $("#lPaso1").classList.remove("hide");const lista=modoAlta?act.filter(p=>p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"):act;if(modoAlta)setMsg($("#lMsg"),"Para agregar un usuario, entra con un perfil de Chef o administración.");$("#lPaso1").innerHTML='<div class="people">'+lista.map(p=>`<button type="button" data-per="${esc(p.id)}">${esc(p.nombre)}<br><small style="font-weight:400">${esc(ROL[p.rol]||"")}${p.area?" · "+esc(p.area==="sala"?"Sala":"Cocina"):""}</small></button>`).join("")+"</div>"+'<p class="s" style="margin-top:14px">¿No tienes usuario o has olvidado tu clave? Pídeselo a tu administrador: te pondrá una nueva y te la enviará por correo.</p>'}
 document.addEventListener("click",e=>{if(e.target.closest("#altaBtn")){$("#lAlta").reset();uAdmChk();$("#lPaso1").classList.add("hide");$("#lAlta").classList.remove("hide");setMsg($("#lMsg"),"");$("#uNom").focus()}});
 $("#uCancel").onclick=()=>{$("#lAlta").classList.add("hide");pintaLogin()};
 function uAdmChk(){const a=puedeSerAdm($("#uNom").value.trim()+" "+$("#uApe").value.trim());$("#uAreaL").classList.toggle("hide",a);$("#uTipoL").classList.toggle("hide",a);$("#uAdm").classList.toggle("hide",!a)}
@@ -1144,7 +1144,7 @@ document.addEventListener("click",async e=>{const pb=e.target.closest("[data-per
   if(acc==="borrar"){if(!(p.rol==="usuario"||p.rol==="cocina"||p.rol==="sala"||p.rol==="consulta"))return;if(!eb.dataset.ok){eb.dataset.ok="1";eb.textContent="¿Seguro? Pulsa otra vez";return}await db.doc("personal/"+id).delete();setMsg($("#eqMsg"),p.nombre+" eliminado.");return}
   if(acc==="baja"){if(p.id===yo.id){setMsg($("#eqMsg"),"No puedes darte de baja a ti misma.",true);return}await db.doc("personal/"+id).update({activo:p.activo===false});setMsg($("#eqMsg"),p.activo===false?"Reactivado.":"Dado de baja: ya no puede entrar.")}
   if(acc==="pin"){const tr=eb.closest("tr");const inp=tr.querySelector("input");if(!inp){eb.insertAdjacentHTML("beforebegin",'<input type="password" inputmode="numeric" pattern="[0-9]{4,6}" placeholder="Nueva clave" style="width:130px;margin-right:6px">');eb.textContent="Guardar clave";return}
-   if(!/^[0-9]{4,6}$/.test(inp.value)){setMsg($("#eqMsg"),"La clave debe tener de 4 a 6 números.",true);return}const salt=nid();await db.doc("personal/"+id).update({salt,pinHash:await hash(salt,inp.value)});setMsg($("#eqMsg"),"Clave cambiada.")}}});
+   if(!/^[0-9]{4,6}$/.test(inp.value)){setMsg($("#eqMsg"),"La clave debe tener de 4 a 6 números.",true);return}const salt=nid();const nueva=inp.value;await db.doc("personal/"+id).update({salt,pinHash:await hash(salt,nueva)});setMsg($("#eqMsg"),"Clave cambiada.");const pp=personal.find(x=>x.id===id);if(pp&&pp.email)ofreceCorreo(pp.nombre,pp.email,nueva)}}});
 $("#lAdmin").addEventListener("submit",async e=>{e.preventDefault();const n=$("#aNombre").value.trim(),pin=$("#aPin").value;if(!/^[0-9]{4,6}$/.test(pin))return setMsg($("#lMsg"),"La clave debe tener de 4 a 6 números.",true);
  const id=nid(),salt=nid();const d={nombre:n,rol:"operadora",activo:true,salt,pinHash:await hash(salt,pin),creado:Date.now()};try{await db.doc("personal/"+id).set(d);entrar({id,...d})}catch(x){setMsg($("#lMsg"),"No se ha podido crear.",true)}});
 $("#fPersona").addEventListener("submit",async e=>{e.preventDefault();if(!yo||!esAdm())return;const n=$("#ppNombre").value.trim(),pin=$("#ppPin").value;if(false)return setMsg($("#eqMsg"),"No se puede crear ese administrador.",true);if(!/^[0-9]{4,6}$/.test(pin))return setMsg($("#eqMsg"),"La clave debe tener de 4 a 6 números.",true);

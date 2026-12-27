@@ -28,8 +28,31 @@ function animaPulpo(w) {
   capa("radial-gradient(ellipse 19% 26% at 50% 33%,#000 70%,transparent 100%)");
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st); base.style.visibility = "hidden";
 }
+function nuevaClave() {
+  return new Promise(res => {
+    const d = document.createElement("div");
+    d.style.cssText = "position:fixed;inset:0;z-index:9999;background:#e9e8e3;display:grid;place-items:center;font-family:system-ui;padding:20px";
+    const I = "padding:12px;font-size:16px;width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #0d0d0d;background:transparent";
+    d.innerHTML = `<form style="max-width:380px;width:100%;text-align:center;display:grid;gap:12px"><img src="pulpo.png" alt="" style="width:130px;margin:auto"><h2 style="margin:0;color:#1621a8">Nueva contraseña</h2>
+      <input type="password" class="a" required minlength="6" placeholder="Contraseña nueva (mín. 6)" autocomplete="new-password" style="${I}">
+      <input type="password" class="b" required minlength="6" placeholder="Repítela" autocomplete="new-password" style="${I}">
+      <button style="padding:14px;font-size:16px;border-radius:30px;border:1px solid #0d0d0d;background:#e4ffa8;cursor:pointer">Guardar y entrar</button><p class="e" style="color:#c00;margin:0"></p></form>`;
+    document.body.appendChild(d);
+    const f = d.querySelector("form"), e = f.querySelector(".e");
+    f.onsubmit = async ev => {
+      ev.preventDefault(); const a = f.querySelector(".a").value;
+      if (a !== f.querySelector(".b").value) { e.textContent = "Las dos contraseñas no coinciden."; return; }
+      const { error } = await sb.auth.updateUser({ password: a });
+      if (error) { e.textContent = "No se ha podido guardar. Pide otro enlace."; return; }
+      history.replaceState(null, "", location.pathname); d.remove(); res();
+    };
+  });
+}
 async function entrar() {
+  const recupera = /type=recovery/.test(location.hash + location.search);
+  if (recupera) await new Promise(r => setTimeout(r, 600));
   const { data } = await sb.auth.getSession();
+  if (data.session && recupera) { await nuevaClave(); UID = data.session.user.id; return; }
   if (data.session) { UID = data.session.user.id; return; }
   await new Promise(res => {
     const d = document.createElement("div");
@@ -55,6 +78,7 @@ async function entrar() {
       <input type="password" class="p2" placeholder="Repite la contraseña" autocomplete="new-password" style="${I};display:none">
       <label class="acepto" style="display:none;font-size:14px;text-align:left;gap:8px;align-items:flex-start"><input type="checkbox" style="width:auto;margin-top:3px"> <span>Acepto que AJOZ guarde los datos de mi empresa para dar el servicio.</span></label>
       <button class="ok" style="padding:14px;font-size:16px;border-radius:30px;border:1px solid #0d0d0d;background:#e4ffa8;cursor:pointer">Entrar</button>
+      <button type="button" class="olvido" style="background:none;border:0;text-decoration:underline;font-size:14px;cursor:pointer;opacity:.8">¿Olvidaste la contraseña?</button>
       <button type="button" class="cambia" style="background:none;border:0;text-decoration:underline;font-size:15px;cursor:pointer">¿Empresa nueva? Date de alta</button>
       <p class="e" style="color:#c00;margin:0"></p></form>`;
     document.body.appendChild(d);
@@ -63,12 +87,19 @@ async function entrar() {
     let alta = false;
     f.querySelector(".cambia").onclick = () => {
       alta = !alta; A.style.display = alta ? "grid" : "none";
-      f.querySelector(".p2").style.display = alta ? "" : "none"; f.querySelector(".acepto").style.display = alta ? "flex" : "none";
+      f.querySelector(".p2").style.display = alta ? "" : "none"; f.querySelector(".olvido").style.display = alta ? "none" : ""; f.querySelector(".acepto").style.display = alta ? "flex" : "none";
       f.querySelector(".t").textContent = alta ? "Da de alta tu empresa. Después crearás a tu equipo." : "Entra en tu empresa";
       f.querySelector(".ok").textContent = alta ? "Crear mi empresa" : "Entrar";
       f.querySelector(".cambia").textContent = alta ? "Ya tengo cuenta: entrar" : "¿Empresa nueva? Date de alta";
       f.querySelector("input[type=password]").autocomplete = alta ? "new-password" : "current-password";
       e.textContent = ""; if (alta) q("comercial").focus();
+    };
+    f.querySelector(".olvido").onclick = async () => {
+      const m = f.querySelector("input[type=email]").value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) { e.style.color = "#c00"; e.textContent = "Escribe arriba tu correo y vuelve a pulsar «¿Olvidaste la contraseña?»."; f.querySelector("input[type=email]").focus(); return; }
+      const { error } = await sb.auth.resetPasswordForEmail(m, { redirectTo: location.origin + location.pathname });
+      e.style.color = error ? "#c00" : "#1621a8";
+      e.textContent = error ? (/rate|seconds/i.test(error.message) ? "Espera un minuto y vuelve a intentarlo." : "No se ha podido enviar el correo. Inténtalo más tarde.") : "Si ese correo tiene cuenta, te hemos enviado un enlace para crear una contraseña nueva. Mira también en «Spam».";
     };
     f.onsubmit = async ev => {
       ev.preventDefault(); e.style.color = "#c00"; e.textContent = "";
