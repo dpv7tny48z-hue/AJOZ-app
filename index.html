@@ -625,7 +625,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 let SECS=["Cafetería","Postres","Embutidos","Quesos","Robata"];let secSel="";
 function secDe(r){if(r.seccion)return r.seccion;const c=norm(r.categoria);for(const s of SECS)if(c.includes(norm(s).slice(0,5)))return s;if(/cafe|brunch|desayun/.test(c))return"Cafetería";if(/postre|dulce|tarta/.test(c))return"Postres";return"Sin sección"}
 const NIV={1:"Base",2:"Sencilla",3:"Media",4:"Compleja"};
-let modoAlta=false,db=null,assets=null,sample=null,yo=null,personal=[],pinBuf="",pinPara=null,tInact=null;
+let verEq=false,modoAlta=false,db=null,assets=null,sample=null,yo=null,personal=[],pinBuf="",pinPara=null,tInact=null;
 let recetas=[],stock=[],movs=[],albs=[],sel=null,mult=1,editR=null,editP=null,albLineas=[],albFotoId=null,albBusy=false;
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hoy=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -759,6 +759,8 @@ const PUESTOS=["Director Ejecutivo", "Director de Operaciones", "Director Genera
 function pintaPuestos(){const l=[...new Set(PUESTOS.concat((typeof ajustes!=="undefined"&&ajustes.puestos)||[]))].sort((a,b)=>a.localeCompare(b,"es"));const d=document.getElementById("puestosL");if(d)d.innerHTML=l.map(x=>`<option value="${esc(x)}">`).join("")}
 async function guardaPuesto(c){if(!c||!db)return;const ya=PUESTOS.concat(ajustes.puestos||[]).some(x=>norm(x)===norm(c));if(ya)return;try{await db.doc("config/ajustes").update({puestos:(ajustes.puestos||[]).concat(c)})}catch(e){}}
 setTimeout(pintaPuestos,500);
+$("#lMsg").addEventListener("click",()=>{if(/^EQUIPO/.test($("#lMsg").textContent)){verEq=!verEq;pintaLogin()}});
+$("#lMsg").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("#lMsg").click()}});
 addEventListener("hashchange",ruta);
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 
@@ -1146,8 +1148,8 @@ const act=personal.filter(p=>p.activo!==false).sort((a,b)=>a.nombre.localeCompar
  $("#lPaso2").classList.add("hide");
  if(!db){$("#lPaso1").innerHTML="";$("#lAdmin").classList.add("hide");return}
  if(!personal.length){$("#lPaso1").innerHTML="";$("#lAdmin").classList.remove("hide");setMsg($("#lMsg"),"");return}
- $("#lAdmin").classList.add("hide");setMsg($("#lMsg"),"EQUIPO");
- $("#lPaso1").classList.remove("hide");const lista=modoAlta?act.filter(p=>p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"):act;if(modoAlta)setMsg($("#lMsg"),"Para agregar un usuario, entra con un perfil de Chef o administración.");$("#lPaso1").innerHTML='<div class="people">'+lista.map(p=>`<button type="button" data-per="${esc(p.id)}">${esc(p.nombre)}<br><small style="font-weight:400">${esc(p.cargo||ROL[p.rol]||"")}${p.area?" · "+esc(({sala:"Sala",barra:"Barra",extras:"Extras",pasantes:"Pasantes"})[p.area]||"Cocina"):""}</small></button>`).join("")+"</div>"+'<p class="s" style="margin-top:14px">¿No tienes usuario o has olvidado tu clave? Pídeselo a tu administrador: te pondrá una nueva y te la enviará por correo.</p>'}
+ $("#lAdmin").classList.add("hide");setMsg($("#lMsg"),verEq||modoAlta?"EQUIPO ▴":"EQUIPO ▾");$("#lMsg").style.cursor="pointer";$("#lMsg").setAttribute("role","button");$("#lMsg").tabIndex=0;
+ $("#lPaso1").classList.toggle("hide",!(verEq||modoAlta));const lista=modoAlta?act.filter(p=>p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"):act;if(modoAlta)setMsg($("#lMsg"),"Para agregar un usuario, entra con un perfil de Chef o administración.");$("#lPaso1").innerHTML='<div class="people">'+lista.map(p=>`<button type="button" data-per="${esc(p.id)}">${esc(p.nombre)}<br><small style="font-weight:400">${esc(p.cargo||ROL[p.rol]||"")}${p.area?" · "+esc(({sala:"Sala",barra:"Barra",extras:"Extras",pasantes:"Pasantes"})[p.area]||"Cocina"):""}</small></button>`).join("")+"</div>"+'<p class="s" style="margin-top:14px">¿No tienes usuario o has olvidado tu clave? Pídeselo a tu administrador: te pondrá una nueva y te la enviará por correo.</p>'}
 document.addEventListener("click",e=>{if(e.target.closest("#altaBtn")){$("#lAlta").reset();uAdmChk();$("#lPaso1").classList.add("hide");$("#lAlta").classList.remove("hide");setMsg($("#lMsg"),"");$("#uNom").focus()}});
 $("#uCancel").onclick=()=>{$("#lAlta").classList.add("hide");pintaLogin()};
 function uAdmChk(){const a=puedeSerAdm($("#uNom").value.trim()+" "+$("#uApe").value.trim());$("#uAreaL").classList.toggle("hide",a);$("#uTipoL").classList.toggle("hide",a);$("#uAdm").classList.toggle("hide",!a)}
