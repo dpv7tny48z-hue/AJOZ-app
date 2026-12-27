@@ -381,7 +381,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
     <a href="#ajustes" id="navAjustes" class="hide">Ajustes</a>
     <button type="button" id="menuSalir">Cambiar de persona</button>
   </nav>
-  <span id="quien" style="font-weight:600"></span><button type="button" class="ghost" id="salir">Salir</button>
+  <span id="quien" style="font-weight:600"></span><button type="button" class="ghost hide" id="fSalida">Fichar salida</button><button type="button" class="ghost" id="salir">Salir</button>
 </header>
 <div id="login" role="dialog" aria-modal="true" aria-labelledby="lTit">
   <div class="pTop"><select id="pLocal" aria-label="Local en el que trabajas"><option>Mi restaurante</option></select> · Control de <select id="pArea" aria-label="Zona"><option>cocina</option><option>sala</option><option>cafetería</option></select></div>
@@ -517,6 +517,10 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
   <section id="v-equipo" class="hide">
     <div class="top"><div><h1>Equipo y control</h1><p>Solo administración. Cada persona entra con su nombre y su clave, y queda registrado quién hace cada cosa.</p></div></div>
     <div class="scroll"><table class="stack"><thead><tr><th>Nombre</th><th>Rol</th><th>Estado</th><th>Último acceso</th><th></th></tr></thead><tbody id="tEquipo"></tbody></table></div>
+    <h2 style="margin-top:28px">Entradas y salidas</h2><p class="s">Solo se ficha desde el dispositivo del local, nunca desde los móviles personales.</p>
+    <div class="row" style="justify-content:center"><button type="button" class="sec" id="fDisp"></button></div>
+    <div class="row" style="justify-content:center"><input type="date" id="fDia" aria-label="Día"><button type="button" class="sec" id="fCsv">⇩ Descargar mes</button></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Nombre</th><th>Entrada</th><th>Salida</th><th>Horas</th></tr></thead><tbody id="tFich"></tbody></table></div>
     <h2 style="margin-top:28px">+ Crear usuario</h2><p class="s">Usuarios: registran recetas hechas, albaranes, mermas y stock (+ / −). No pueden modificar recetas ni productos.</p>
     <form id="fPersona" class="two" style="align-items:end"><label>Nombre<input id="ppNombre" required></label>
       <label>Rol<select id="ppRol"><option value="usuario">Usuario · Cocina</option><option value="usuario-sala">Usuario · Sala</option><option value="usuario-barra">Usuario · Barra</option><option value="usuario-extras">Usuario · Extras</option><option value="usuario-pasantes">Usuario · Pasantes</option><option value="admin">Administrador</option><option value="chef">Chef Ejecutiva</option></select></label>
@@ -1162,12 +1166,27 @@ $("#lAlta").addEventListener("submit",async e=>{e.preventDefault();if(!db)return
  const d={nombre:full,nom,ape,email:$("#uMail").value.trim(),rol:adm?"admin":"usuario",area:adm?"":$("#uArea").value,tipo:adm?"":$("#uTipo").value,activo:true,salt,pinHash:await hash(salt,pin),creado:Date.now()};
  try{await db.doc("personal/"+id).set(d);$("#lAlta").classList.add("hide");entrar({id,...d})}catch(x){setMsg($("#lMsg"),"No se ha podido crear el usuario.",true)}});
 function entrar(p){if(p.rol==="admin"&&!puedeSerAdm(p.nombre)&&!personal.some(x=>x.rol==="chef"&&x.id!==p.id)){p.rol="chef";db.doc("personal/"+p.id).update({rol:"chef"}).catch(()=>{})}
- yo=p;document.body.classList.toggle("usr",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#login").classList.add("hide");$("#quien").textContent=p.nombre+" · "+(p.cargo||ROL[p.rol]||"")+(p.area?" · "+(ROL[p.area]||p.area):"")+(p.tipo?" · "+ROL[p.tipo]:"");$("#navEquipo").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#pulpoBtn").classList.remove("hide");setTimeout(autoDrive,3000);$("#navEsc").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#navCalc").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#navAjustes").classList.toggle("hide",!esChef());
+ yo=p;document.body.classList.toggle("usr",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#login").classList.add("hide");$("#quien").textContent=p.nombre+" · "+(p.cargo||ROL[p.rol]||"")+(p.area?" · "+(ROL[p.area]||p.area):"")+(p.tipo?" · "+ROL[p.tipo]:"");$("#navEquipo").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#pulpoBtn").classList.remove("hide");if(dLocal()&&!dentro(p.id))fichar("entrada");setTimeout(pintaFich,400);setTimeout(autoDrive,3000);$("#navEsc").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#navCalc").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#navAjustes").classList.toggle("hide",!esChef());
  db.doc("personal/"+p.id).update({ultimo:Date.now()}).catch(()=>{});if(modoAlta){modoAlta=false;}ruta();toque();pintaPend();pintaAviso();try{pintaSols();pintaStock()}catch(e){}
  }
 function toque(){clearTimeout(tInact);if(yo)tInact=setTimeout(()=>{if(document.querySelector("dialog[open]"))return toque();abrirLogin();setMsg($("#lMsg"),"Sesión cerrada por inactividad. ¿Quién eres?")},5*60*1000)}
 ["pointerdown","keydown"].forEach(ev=>addEventListener(ev,toque,{passive:true}));
 $("#salir").onclick=()=>abrirLogin();
+/* ---- Entradas y salidas: solo en el dispositivo del local ---- */
+let fichajes=[];const hm=t=>new Date(t).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});const dLocal=()=>localStorage.getItem("dispLocal")==="1";const diaDe=t=>new Date(t).toLocaleDateString("sv-SE");
+function dentro(pid){const f=fichajes.find(x=>x.pid===pid);return !!f&&f.tipo==="entrada"&&diaDe(f.fecha)===diaDe(Date.now())}
+async function fichar(tipo){if(!yo||!db||!dLocal())return;try{await db.doc("fichajes/"+nid()).set({pid:yo.id,nombre:yo.nombre,tipo,fecha:Date.now()})}catch(e){}}
+function pintaFich(){$("#fSalida").classList.toggle("hide",!(yo&&dLocal()&&dentro(yo.id)));$("#fDisp").textContent=dLocal()?"✓ Este es el dispositivo del local (quitar)":"Marcar este dispositivo como el del local";if(!yo||!esAdm())return;
+ const d=$("#fDia").value||diaDe(Date.now());if(!$("#fDia").value)$("#fDia").value=d;
+ const dia=fichajes.filter(f=>diaDe(f.fecha)===d).sort((a,b)=>a.fecha-b.fecha);const filas=[],ab={};
+ for(const f of dia){if(f.tipo==="entrada"){const r={n:f.nombre,e:f.fecha,s:null};filas.push(r);ab[f.pid]=r}else if(ab[f.pid]){ab[f.pid].s=f.fecha;delete ab[f.pid]}else filas.push({n:f.nombre,e:null,s:f.fecha})}
+ $("#tFich").innerHTML=filas.length?filas.map(r=>`<tr><td><b>${esc(r.n)}</b></td><td>${r.e?hm(r.e):"—"}</td><td>${r.s?hm(r.s):(r.e?'<span class="bad">sin fichar salida</span>':"—")}</td><td>${r.e&&r.s?((r.s-r.e)/36e5).toFixed(2).replace(".",",")+" h":"—"}</td></tr>`).join(""):'<tr><td colspan="4" class="s">Nadie ha fichado este día.</td></tr>'}
+$("#fDia").addEventListener("change",pintaFich);
+$("#fDisp").onclick=()=>{if(!esAdm())return;dLocal()?localStorage.removeItem("dispLocal"):localStorage.setItem("dispLocal","1");pintaFich()};
+$("#fSalida").onclick=async()=>{await fichar("salida");abrirLogin()};
+$("#fCsv").onclick=async()=>{const m=($("#fDia").value||diaDe(Date.now())).slice(0,7);const L=fichajes.filter(f=>diaDe(f.fecha).slice(0,7)===m).sort((a,b)=>a.fecha-b.fecha);
+ const csv="Nombre;Tipo;Fecha;Hora\n"+L.map(f=>[f.nombre,f.tipo,new Date(f.fecha).toLocaleDateString("es-ES"),hm(f.fecha)].join(";")).join("\n");const blob=new Blob(["\ufeff"+csv],{type:"text/csv"});
+ try{await window.claude.use("downloads").save({filename:`fichajes-${m}.csv`,data:blob})}catch(e){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`fichajes-${m}.csv`;a.click()}};
 const menuA=v=>{$("#menu").classList.toggle("abierto",v);document.body.classList.toggle("menuOn",!!v);$("#menuBtn").setAttribute("aria-expanded",v);document.body.style.overflow=v?"hidden":""};
 $("#menuBtn").onclick=()=>menuA(true);$("#menuX").onclick=()=>menuA(false);
 $("#menu").addEventListener("click",e=>{if(e.target.closest("a"))menuA(false)});$("#menuSalir").onclick=()=>{menuA(false);abrirLogin()};
@@ -1332,6 +1351,7 @@ pintaTodo();pintaAlbs();
  db.doc("config/limites").onSnapshot(s=>{limites=s.exists?s.data():{};$("#lMermaEur").value=limites.mermaEur||"";$("#lMermaPct").value=limites.mermaPct||"";$("#lStockEur").value=limites.stockEur||"";pintaStock();pintaMermas()},()=>{});
  db.collection("avisos").orderBy("fecha","desc").limit(50).onSnapshot(s=>{avisos=s.docs.map(d=>({id:d.id,...d.data()}));pintaAviso()},()=>{});
  db.collection("solicitudes").orderBy("fecha","desc").limit(100).onSnapshot(s=>{sols=s.docs.map(d=>({id:d.id,...d.data()}));pintaSols()},()=>{});
+ db.collection("fichajes").orderBy("fecha","desc").limit(2000).onSnapshot(s=>{fichajes=s.docs.map(d=>d.data());try{pintaFich()}catch(e){}});
  db.collection("registro").orderBy("fecha","desc").limit(400).onSnapshot(s=>{registro=s.docs.map(d=>d.data());pintaReg()},()=>{});
  db.collection("personal").onSnapshot(s=>{personal=s.docs.map(d=>({id:d.id,...d.data()}));if(yo){const me=personal.find(p=>p.id===yo.id);if(!me||me.activo===false){abrirLogin();return}yo=me}pintaEquipo();if(!yo)pintaLogin()},()=>setMsg($("#lMsg"),"No se puede leer el equipo.",true));
 })();
