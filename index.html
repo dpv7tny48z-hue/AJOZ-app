@@ -359,6 +359,8 @@ main h1{margin:8px 0 12px!important}
 #secTabs button[aria-pressed=true]{opacity:1;background:transparent!important;color:var(--azul)!important;border-bottom-color:var(--azul)!important}
 #secAdd,#secEdit{border:0!important;background:transparent!important;box-shadow:none!important;min-height:0!important;padding:4px 8px!important;font-size:12px!important;letter-spacing:.08em;opacity:.55;text-decoration:underline;text-underline-offset:4px}
 #secAdd:hover,#secEdit:hover{opacity:1}
+#listaRecetas .item{border:0!important;border-bottom:1px solid #0002!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
+#listaRecetas .item:hover,#listaRecetas .item[aria-current=true]{background:#0000000a!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.webmanifest">
