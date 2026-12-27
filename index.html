@@ -370,6 +370,7 @@ section .top>div>p{font-family:"Inter Tight",sans-serif!important;font-weight:30
 .rq{border:1px solid #0002!important;border-radius:16px!important;padding:16px 18px!important;margin:14px 0!important;background:#fff6!important}.rq h2{font-size:20px!important;margin:0 0 10px!important}
 #mHero{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important;border:0!important;padding:0!important;text-align:center}#mHero .k{font-family:"Inter Tight",sans-serif!important;font-weight:300!important;letter-spacing:.14em!important;font-size:10px!important;color:var(--azul)!important;text-transform:uppercase}#mHero .v{font-size:22px!important;font-weight:400!important}
 #fMerma{border:1px solid #0002!important;border-radius:16px!important;padding:16px 18px!important;background:#fff6!important}#fMerma h3{font-size:13px!important;font-weight:400!important;letter-spacing:.14em;text-transform:uppercase;color:var(--azul)}#fMerma label{font-size:10px!important;font-weight:400!important;letter-spacing:.1em;color:#0008}#fMerma input,#fMerma select{font-size:15px!important;font-weight:400!important;min-height:38px!important}
+a.btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 20px;border:1px solid var(--tinta);border-radius:999px;text-decoration:none;color:var(--tinta);text-transform:uppercase;font-size:13px;letter-spacing:.04em;min-height:40px}a.btn.pri{background:var(--lima);color:var(--azul)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -483,6 +484,8 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
       <label>Nota<input id="petNota" placeholder="Opcional"></label>
       <button class="pri">Enviar petición</button><p class="msg" id="petMsg" role="status"></p>
     </form>
+    <details class="eqS soloAdm" id="pedBox" open><summary>Hacer pedido a proveedores</summary><div class="eqB"><p class="s">Lo pendiente, agrupado por proveedor. Envía el pedido por WhatsApp o llama. El teléfono se guarda para la próxima vez.</p><div id="pedLista"></div></div></details>
+    <details class="eqS soloAdm"><summary>Proveedores y teléfonos</summary><div class="eqB"><div id="provLista"></div><div class="row" style="margin-top:8px"><input id="provN" placeholder="Nombre del proveedor" style="flex:2"><input id="provT" type="tel" placeholder="Teléfono" style="flex:1"><button type="button" class="ghost" id="provAdd">+ Añadir</button></div><p class="msg" id="provMsg"></p></div></details>
     <div class="row" id="petFiltro" style="justify-content:center;margin-bottom:12px"></div>
     <div id="petLista2"></div>
   </section>
@@ -603,6 +606,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
       </div>
     </div>
     <h2 style="margin-top:36px">Albaranes subidos</h2>
+    <div id="albSubidas" class="rq hide" role="alert" style="border-color:var(--warn)!important"></div>
     <div id="listaAlb"></div>
   </section>
 </main>
@@ -1122,19 +1126,30 @@ Productos que ya tiene la cocina (usa estos nombres si coinciden): ${stock.map(p
 $("#albLinea").onclick=()=>{albLineas.push({texto:"",cantidad:"",unidad:"kg",stockId:"__nuevo",cont:"",contU:"ud"});pintaAlb()};
 $("#albOtra").onclick=()=>{albLineas=[];$("#albPaso2").classList.add("hide");$("#albPaso1").classList.remove("hide");setMsg($("#albMsg"),"")};
 $("#albSubir").onclick=async()=>{if(!puede($("#albMsg")))return;if(!db||albBusy)return;albBusy=true;pintaAlb();setMsg($("#albMsg"),"Subiendo al stock…");
- const lineas=[];
+ const lineas=[],subidas=[];
  try{for(const l of albLineas){if(!l.stockId||!(Number(l.cantidad)>0))continue;const b=aBase2(l.cantidad,l.unidad,l.cont,l.contU);if(!b.ok){setMsg($("#albMsg"),`«${l.texto}»: indica lo que trae cada ${l.unidad}.`,true);continue}let id=l.stockId;
    if(id==="__nuevo"){id=nid();await db.doc("stock/"+id).set({nombre:String(l.texto||"Producto nuevo").toUpperCase(),unidad:b.u,cantidad:0,minimo:0,proveedor:$("#albProv").value.trim(),actualizado:Date.now()});l.stockId=id}
    const snap=await db.doc("stock/"+id).get();const p=snap.exists?snap.data():prod(id);if(!p)continue;
    let q=b.q;if(p.unidad!==b.u){if(p.unidad==="ud"||b.u==="ud"){setMsg($("#albMsg"),`«${l.texto}»: el albarán viene en ${l.unidad} y el stock cuenta en ${p.unidad}. Corrige la unidad.`,true);continue}q=b.q}
-   const pb=esEnvase(l.unidad)?(Number(l.precio)>0&&b.q>0?(Number(l.precio)*(Number(String(l.cantidad).replace(",","."))||0))/b.q*(b.u==="ud"?1:1000):0):precioBase(l.precio,l.unidad);await db.doc("stock/"+id).update({...(pb?{precio:pb}:{}),cantidad:(Number(p.cantidad)||0)+q,actualizado:Date.now(),actualizadoPor:por(),proveedor:p.proveedor||$("#albProv").value.trim()});
+   const pb=esEnvase(l.unidad)?(Number(l.precio)>0&&b.q>0?(Number(l.precio)*(Number(String(l.cantidad).replace(",","."))||0))/b.q*(b.u==="ud"?1:1000):0):precioBase(l.precio,l.unidad);const pv=Number(p.precio)||0;if(pb&&pv>0&&pb>pv*1.01)subidas.push({stockId:id,nombre:p.nombre,antes:pv,ahora:pb,unidad:p.unidad});await db.doc("stock/"+id).update({...(pb?{precio:pb}:{}),cantidad:(Number(p.cantidad)||0)+q,actualizado:Date.now(),actualizadoPor:por(),proveedor:p.proveedor||$("#albProv").value.trim()});
    lineas.push({stockId:id,nombre:p.nombre,delta:q,unidad:p.unidad})}
   const aid=nid();
-  await db.doc("albaranes/"+aid).set({proveedor:$("#albProv").value.trim(),numero:$("#albNum").value.trim(),fecha:$("#albFecha").value,foto:albFotoId,lineas:albLineas.map(l=>({texto:l.texto,cantidad:Number(l.cantidad)||0,unidad:l.unidad,precio:Number(l.precio)||0,importe:(Number(l.cantidad)||0)*(Number(l.precio)||0),stockId:l.stockId||null})),importe:albLineas.reduce((s,l)=>s+(Number(l.cantidad)||0)*(Number(l.precio)||0),0),creado:Date.now(),por:por()});
+  await db.doc("albaranes/"+aid).set({proveedor:$("#albProv").value.trim(),numero:$("#albNum").value.trim(),fecha:$("#albFecha").value,foto:albFotoId,lineas:albLineas.map(l=>({texto:l.texto,cantidad:Number(l.cantidad)||0,unidad:l.unidad,precio:Number(l.precio)||0,importe:(Number(l.cantidad)||0)*(Number(l.precio)||0),stockId:l.stockId||null})),importe:albLineas.reduce((s,l)=>s+(Number(l.cantidad)||0)*(Number(l.precio)||0),0),subidas,creado:Date.now(),por:por()});
+  if(subidas.length){try{await db.doc("registro/"+nid()).set({texto:"Subida de precio en albarán de "+($("#albProv").value.trim()||"proveedor")+": "+subidas.map(s=>s.nombre+" +"+Math.round((s.ahora/s.antes-1)*100)+"%").join(", "),fecha:Date.now(),por:por()})}catch(e){}}
   await db.doc("movimientos/"+nid()).set({tipo:"albaran",ref:($("#albProv").value.trim()||"Proveedor")+($("#albNum").value.trim()?" · nº "+$("#albNum").value.trim():""),lineas,fecha:Date.now(),por:por()});
-  albBusy=false;albLineas=[];$("#albPaso2").classList.add("hide");$("#albPaso1").classList.remove("hide");setMsg($("#estado"),`Albarán subido: ${lineas.length} productos sumados al stock.`)}
+  albBusy=false;albLineas=[];$("#albPaso2").classList.add("hide");$("#albPaso1").classList.remove("hide");setMsg($("#estado"),`Albarán subido: ${lineas.length} productos sumados al stock.`);if(subidas.length)setTimeout(()=>pintaSubidas(subidas),800)}
  catch(x){albBusy=false;pintaAlb();setMsg($("#albMsg"),"No se ha podido subir todo. Revisa el stock antes de repetir.",true)}};
-function pintaAlbs(){$("#listaAlb").innerHTML=albs.slice(0,30).map(a=>`<div class="alb">${a.foto?`<a href="${window.AJOZ_BLOB}${(a.foto)}" target="_blank" rel="noopener"><img src="${window.AJOZ_BLOB}${(a.foto)}" alt="Albarán de ${esc(a.proveedor)}"></a>`:`<span class="tag">Sin foto</span>`}<div><b>${esc(a.proveedor||"Proveedor")}</b>${a.numero?" · nº "+esc(a.numero):""}<br><span class="s">${esc((a.lineas||[]).filter(l=>l.stockId).length)} productos · ${esc(a.fecha||"")}${a.por?" · subido por "+esc(a.por.nombre):""}</span></div><span class="s">${new Date(a.creado).toLocaleDateString("es-ES")}${yo?`<br><button type="button" class="ghost" data-albdel="${esc(a.id)}" style="margin-top:6px">${esAdm()?"Borrar":"Pedir borrar"}</button>`:""}</span></div>`).join("")||`<p class="empty">Todavía no se ha subido ningún albarán.</p>`}
+
+/* alerta de subida de precios */
+function pintaSubidas(sub){const B=$("#albSubidas");if(!B)return;if(!sub||!sub.length){B.classList.add("hide");return}
+ const ids=new Set(sub.map(s=>s.stockId));const afect=recetas.filter(r=>(r.ingredientes||[]).some(i=>ids.has(i.stockId)));const fp=(n,u)=>eu(u==="ud"?n:n*1000)+(u==="ud"?"/ud":u==="ml"?"/l":"/kg");
+ B.innerHTML=`<h2>⚠ Subida de precios</h2><p class="s">Han subido estos productos en el último albarán. Revisa los escandallos y el precio en carta.</p>
+ <table class="ingT"><thead><tr><th>Producto</th><th>Antes</th><th>Ahora</th><th>Subida</th></tr></thead><tbody>${sub.map(s=>`<tr><td>${esc(s.nombre)}</td><td>${fp(s.antes,s.unidad)}</td><td><b>${fp(s.ahora,s.unidad)}</b></td><td style="color:var(--warn)"><b>+${Math.round((s.ahora/s.antes-1)*1000)/10} %</b></td></tr>`).join("")}</tbody></table>
+ ${afect.length&&esAdm()?`<h3 style="margin-top:14px">Platos afectados</h3><table class="ingT"><thead><tr><th>Plato</th><th>Coste ración</th><th>PVP carta</th><th>Food cost</th><th>PVP recomendado</th></tr></thead><tbody>${afect.map(r=>{const e=escR(r);return `<tr><td>${esc(r.nombre)}</td><td>${eu(e.cr)}</td><td>${e.pvp?eu(e.pvp):"—"}</td><td${e.fc!==null&&e.fc>e.obj*100?' style="color:var(--warn)"':""}><b>${e.fc!==null?Math.round(e.fc*10)/10+" %":"—"}</b></td><td><b>${e.rec?eu(e.rec):"—"}</b></td></tr>`}).join("")}</tbody></table>`:afect.length?"":`<p class="s">Ningún escandallo usa estos productos.</p>`}
+ <div class="row" style="justify-content:center;margin-top:12px">${esAdm()?`<a class="btn pri" href="#escandallos">Cambiar PVP en Escandallos</a>`:""}${ajustes.hoja?`<a class="btn ghost" href="${esc(ajustes.hoja)}" target="_blank" rel="noopener">Abrir escandallo en Drive</a>`:""}<button type="button" class="ghost" id="subOk">Entendido</button></div>`;
+ B.classList.remove("hide");B.scrollIntoView({block:"start",behavior:"smooth"});$("#subOk").onclick=()=>B.classList.add("hide")}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sub]");if(!b)return;const a=albs.find(x=>x.id===b.dataset.sub);if(a)pintaSubidas(a.subidas)});
+function pintaAlbs(){$("#listaAlb").innerHTML=albs.slice(0,30).map(a=>`<div class="alb">${a.foto?`<a href="${window.AJOZ_BLOB}${(a.foto)}" target="_blank" rel="noopener"><img src="${window.AJOZ_BLOB}${(a.foto)}" alt="Albarán de ${esc(a.proveedor)}"></a>`:`<span class="tag">Sin foto</span>`}<div><b>${esc(a.proveedor||"Proveedor")}</b>${a.numero?" · nº "+esc(a.numero):""}${a.subidas&&a.subidas.length?` <button type="button" class="ghost" data-sub="${esc(a.id)}" style="color:var(--warn);font-size:12px;padding:2px 10px">⚠ Subida de precio</button>`:""}<br><span class="s">${esc((a.lineas||[]).filter(l=>l.stockId).length)} productos · ${esc(a.fecha||"")}${a.por?" · subido por "+esc(a.por.nombre):""}</span></div><span class="s">${new Date(a.creado).toLocaleDateString("es-ES")}${yo?`<br><button type="button" class="ghost" data-albdel="${esc(a.id)}" style="margin-top:6px">${esAdm()?"Borrar":"Pedir borrar"}</button>`:""}</span></div>`).join("")||`<p class="empty">Todavía no se ha subido ningún albarán.</p>`}
 
 /* Drive: escandallos */
 let HOJA="";const SALTA=["BASE DE DATOS","VINOS","RECETAS NUEVAS"];
@@ -1230,6 +1245,28 @@ $("#demoBorrar").onclick=async e=>{const b=e.currentTarget;if(!b.dataset.ok){b.d
  let n=0;try{for(const c of DEMO_COLS){const s=await new Promise((ok,ko)=>{let u=null,hecho=false;u=db.collection(c).onSnapshot(x=>{if(hecho)return;hecho=true;setTimeout(()=>{try{u&&u()}catch(e){}},0);ok(x)},ko)});for(const d of s.docs){const x=d.data()||{};if(d.id.startsWith("demo_")||x.demo||(x.stockId&&String(x.stockId).startsWith("demo_"))||(x.por&&/Demo$/.test(x.por))){await db.doc(c+"/"+d.id).delete();n++}}}
  setMsg($("#demoMsg"),"Datos de ejemplo borrados ("+n+").")}catch(x){setMsg($("#demoMsg"),"No se han podido borrar todos.",true)}};
 
+
+/* pedidos a proveedores */
+let proveedores=[];const pk=s=>norm(s||"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60)||"x";
+const telDe=n=>{const p=proveedores.find(x=>x.id===pk(n));return p&&p.tel||""};
+const provDe=nom=>{const s=stock.find(x=>norm(x.nombre)===norm(nom))||stock.find(x=>norm(x.nombre).includes(norm(nom))&&nom.length>3);return s&&(s.proveedor||"").trim()||""};
+function todosProv(){const S=new Map();proveedores.forEach(p=>S.set(p.id,p.nombre));stock.forEach(s=>{if(s.proveedor&&!S.has(pk(s.proveedor)))S.set(pk(s.proveedor),s.proveedor.trim())});albs.forEach(a=>{if(a.proveedor&&!S.has(pk(a.proveedor)))S.set(pk(a.proveedor),a.proveedor.trim())});return [...S.values()].sort((a,b)=>a.localeCompare(b,"es"))}
+function waNum(t){let d=String(t||"").replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);if(d.length===9)d="34"+d;return d}
+function pintaPedidos(){if(!$("#pedLista")||!esAdm())return;const ls=peticiones.filter(p=>p.estado==="pendiente");const G={};
+ ls.forEach(p=>{const pv=p.proveedor||provDe(p.producto)||"Sin proveedor";(G[pv]=G[pv]||[]).push(p)});
+ const ks=Object.keys(G).sort((a,b)=>a==="Sin proveedor"?1:b==="Sin proveedor"?-1:a.localeCompare(b,"es"));const ops=todosProv();
+ $("#pedLista").innerHTML=ks.length?ks.map(k=>{const g=G[k],t=telDe(k),sin=k==="Sin proveedor";
+  return `<div class="rq" style="margin:10px 0"><b>${esc(k)}</b>${sin?"":` <span class="s">${t?esc(t):"sin teléfono"}</span>`}
+  <ul style="margin:8px 0;padding-left:18px">${g.map(p=>`<li>${esc(p.producto)} — ${esc(String(p.cantidad))} ${esc(p.unidad)} <span class="s">(${esc(p.cuando)})</span>${sin?` <select data-pprov="${esc(p.id)}" style="font-size:12px;min-height:0;padding:2px"><option value="">¿Proveedor?</option>${ops.map(o=>`<option>${esc(o)}</option>`).join("")}</select>`:""}</li>`).join("")}</ul>
+  ${sin?"":`<div class="row">${t?`<a class="btn pri" target="_blank" rel="noopener" href="https://wa.me/${waNum(t)}?text=${encodeURIComponent(pedTexto(k,g))}">WhatsApp</a><a class="btn ghost" href="tel:${esc(t.replace(/\s/g,""))}">Llamar</a>`:`<input type="tel" data-ptel="${esc(k)}" placeholder="Teléfono de ${esc(k)}" style="flex:1"><button type="button" class="ghost" data-ptelok="${esc(k)}">Guardar</button>`}<button type="button" class="ghost" data-pmark="${esc(k)}">Marcar como pedido</button></div>`}</div>`}).join(""):`<p class="s">No hay nada pendiente de pedir.</p>`;
+ $("#provLista").innerHTML=ops.length?`<table class="ingT"><tbody>${ops.map(o=>`<tr><td>${esc(o)}</td><td><input type="tel" data-ptel="${esc(o)}" value="${esc(telDe(o))}" placeholder="Teléfono"></td><td><button type="button" class="ghost" data-ptelok="${esc(o)}">Guardar</button></td></tr>`).join("")}</tbody></table>`:`<p class="s">Aún no hay proveedores. Salen solos al subir albaranes, o añádelos aquí.</p>`}
+function pedTexto(k,g){return `Hola, ${k}. Pedido de ${empresa&&empresa.comercial||"nuestro restaurante"}:\n${g.map(p=>`- ${p.producto}: ${p.cantidad} ${p.unidad}`).join("\n")}\nGracias.`}
+async function guardaTel(n,t){if(!db||!esAdm())return;try{await db.doc("proveedores/"+pk(n)).set({nombre:n,tel:t.trim(),actualizado:Date.now()})}catch(e){setMsg($("#provMsg"),"No se ha podido guardar el teléfono.",true)}}
+document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("[data-ptelok],[data-pmark],#provAdd");if(!t||!db||!esAdm())return;
+ if(t.id==="provAdd"){const n=$("#provN").value.trim();if(!n)return;await guardaTel(n,$("#provT").value);$("#provN").value="";$("#provT").value="";return}
+ if(t.dataset.ptelok){const n=t.dataset.ptelok;const i=[...document.querySelectorAll("[data-ptel]")].find(x=>x.dataset.ptel===n&&x.closest(t.closest("#provLista")?"#provLista":"#pedLista"));if(i)await guardaTel(n,i.value);return}
+ if(t.dataset.pmark){const k=t.dataset.pmark;for(const p of peticiones.filter(p=>p.estado==="pendiente"&&(p.proveedor||provDe(p.producto))===k))try{await db.doc("peticiones/"+p.id).update({estado:"pedido",proveedor:k,f_pedido:Date.now(),pedidoPor:por()})}catch(x){}}});
+document.addEventListener("change",async e=>{const s=e.target.closest&&e.target.closest("[data-pprov]");if(!s||!db||!s.value)return;try{await db.doc("peticiones/"+s.dataset.pprov).update({proveedor:s.value})}catch(x){}});
 /* peticiones por partidas */
 let peticiones=[],petF="pendiente";const partidas=()=>ajustes.partidas&&ajustes.partidas.length?ajustes.partidas:AJ0.partidas;
 const PEST={pendiente:"Pendiente",pedido:"Pedido",recibido:"Recibido"};
@@ -1239,6 +1276,7 @@ function pintaPet(){const sel=$("#petPartida"),v=sel.value||localStorage.getItem
  const ls=peticiones.filter(p=>p.estado===petF);
  $("#petLista2").innerHTML=ls.length?partidas().concat([...new Set(ls.map(p=>p.partida))].filter(x=>!partidas().includes(x))).map(pt=>{const g=ls.filter(p=>p.partida===pt);if(!g.length)return"";
   return `<h2 style="margin-top:18px">${esc(pt)}</h2><table><tbody>${g.map(p=>`<tr><td><b>${esc(p.producto)}</b><br><span class="s">${esc(String(p.cantidad))} ${esc(p.unidad)} · ${esc(p.cuando)}${p.nota?" · "+esc(p.nota):""} · ${esc(p.por&&p.por.nombre||"")}</span></td><td style="text-align:end;white-space:nowrap">${esAdm()?(p.estado==="pendiente"?`<button type="button" data-pe="pedido:${esc(p.id)}">Pedido</button>`:p.estado==="pedido"?`<button type="button" data-pe="recibido:${esc(p.id)}">Recibido</button>`:"")+` <button type="button" class="ghost" data-pe="borrar:${esc(p.id)}" aria-label="Borrar">✕</button>`:`<span class="tag">${PEST[p.estado]}</span>`}</td></tr>`).join("")}</tbody></table>`}).join(""):'<p class="s" style="text-align:center">No hay peticiones.</p>';
+ try{pintaPedidos()}catch(e){}
  const n=peticiones.filter(p=>p.estado==="pendiente").length,nv=document.querySelector('nav a[href="#peticiones"]');if(nv)nv.textContent="Peticiones"+(n&&esAdm()?" ("+n+")":"")}
 $("#petFiltro").addEventListener("click",e=>{const b=e.target.closest("[data-pf]");if(b){petF=b.dataset.pf;pintaPet()}});
 $("#petPartida").addEventListener("change",e=>localStorage.setItem("mc_partida",e.target.value));
@@ -1476,6 +1514,7 @@ pintaTodo();pintaAlbs();
  db.collection("stock").onSnapshot(s=>{stock=s.docs.map(d=>({id:d.id,...d.data()}));pintaStock();if(location.hash==="#escandallos")try{pintaEsc()}catch(e){}pintaDetalle();opcionesMerma();if(!albBusy)pintaAlb()},()=>{});
  db.collection("movimientos").orderBy("fecha","desc").limit(60).onSnapshot(s=>{movs=s.docs.map(d=>d.data());pintaMovs()},()=>{});
  db.collection("albaranes").orderBy("creado","desc").limit(30).onSnapshot(s=>{albs=s.docs.map(d=>({...d.data(),id:d.id}));pintaAlbs();try{pintaStock()}catch(e){}},()=>{});
+db.collection("proveedores").onSnapshot(s=>{proveedores=s.docs.map(d=>({id:d.id,...d.data()}));try{pintaPedidos()}catch(e){}},()=>{});
  db.collection("peticiones").orderBy("fecha","desc").limit(300).onSnapshot(s=>{peticiones=s.docs.map(d=>({id:d.id,...d.data()}));pintaPet()},()=>{});
  db.collection("mermas").orderBy("fecha","desc").limit(200).onSnapshot(s=>{mermasTodas=s.docs.map(d=>({id:d.id,...d.data()}));const i0=iniMes();mermas=mermasTodas.filter(m=>m.fecha>=i0&&(m.estado||"autorizada")==="autorizada");pintaMermas()},()=>{});
  db.collection("albaranes").where("creado",">=",iniMes()).onSnapshot(s=>{comprasMes=s.docs.reduce((t,d)=>t+(+d.data().importe||0),0);pintaMermas()},()=>{});
