@@ -419,7 +419,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
   <div class="pFecha" id="pFecha"></div>
   <span class="pW"><img class="pAjo" src="pulpo.png" alt="Pulpo de AJOZ que controla la cocina"></span>
   <figure class="frase" id="fraseLogin"><blockquote></blockquote><figcaption></figcaption></figure>
-  <p class="msg" id="lMsg" role="status">Conectando…</p>
+  <p id="lAviso" class="s" role="status" style="font-size:13px;color:#0009;margin:18px 0 0"></p><p class="msg" id="lMsg" role="status">Conectando…</p>
   <div id="lPaso1"></div>
   <div id="lPaso2" class="hide"><h2 id="lNombre"></h2><p>Introduce tu clave <span class="s">(también con el teclado)</span></p><div class="pinv" id="pinv" aria-live="polite"></div>
     <div class="pad"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="del" aria-label="Borrar">⌫</button><button type="button" data-k="0">0</button><button type="button" data-k="ok" class="pri" aria-label="Entrar">OK</button></div>
@@ -1365,7 +1365,7 @@ function entrar(p){if(p.rol==="admin"&&!puedeSerAdm(p.nombre)&&!personal.some(x=
  yo=p;document.body.classList.toggle("usr",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#login").classList.add("hide");$("#quien").textContent=p.nombre+" · "+(p.cargo||ROL[p.rol]||"")+(p.area?" · "+(ROL[p.area]||p.area):"")+(p.tipo?" · "+ROL[p.tipo]:"");$("#navEquipo").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#pulpoBtn").classList.remove("hide");if(dLocal()&&!dentro(p.id)&&!["admin","chef","operadora"].includes(p.rol))fichar("entrada");setTimeout(pintaFich,400);setTimeout(autoDrive,3000);$("#navEsc").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#navCalc").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#navAjustes").classList.toggle("hide",!esAdm());
  db.doc("personal/"+p.id).update({ultimo:Date.now()}).catch(()=>{});if(modoAlta){modoAlta=false;}ruta();toque();pintaPend();pintaAviso();try{pintaSols();pintaStock();pintaAlbs()}catch(e){}
  }
-function toque(){clearTimeout(tInact);if(yo)tInact=setTimeout(()=>{if(document.querySelector("dialog[open]"))return toque();abrirLogin();setMsg($("#lMsg"),"Sesión cerrada por inactividad. ¿Quién eres?")},5*60*1000)}
+function toque(){clearTimeout(tInact);if(yo)tInact=setTimeout(()=>{if(document.querySelector("dialog[open]"))return toque();abrirLogin();$("#lAviso").textContent="Sesión cerrada por inactividad."},5*60*1000)}
 ["pointerdown","keydown"].forEach(ev=>addEventListener(ev,toque,{passive:true}));
 $("#salir").onclick=()=>abrirLogin();
 /* ---- Entradas y salidas: solo en el dispositivo del local ---- */
