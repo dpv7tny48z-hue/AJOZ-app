@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AJOZ · Oficina</title>
+<meta name="claude:search" content="Oficina de trabajo de la app de cocina AJOZ: un panel con menú lateral que reúne el estado de cada sección de la app, lo pendiente, las ideas y el historial de cambios. Se consulta para decidir qué trabajar a continuación. Estilo editorial azul sobre fondo claro, parecido a un cuaderno de proyecto.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&family=Rubik+Dirt&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9e9e4,#0d0f3a);--side:light-dark(#fff,#141766);--card:light-dark(#fff,#1f2242);--ink:light-dark(#0d0d0d,#eef);--az:light-dark(#1620a8,#e3fca6);--deep:#1620a8;--lima:#e3fca6;--line:light-dark(#00000018,#ffffff20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.6 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+.frame{max-width:1320px;margin:28px auto;background:var(--deep);border-radius:22px;padding:14px;box-shadow:0 30px 60px #0d127033}
+.bar{display:flex;gap:14px;align-items:center;color:#fff;font-size:11px;letter-spacing:.16em;padding:4px 10px 12px}
+.bar i{width:6px;height:6px;border-radius:9px;background:var(--lima);display:inline-block}
+.bar span:last-child{margin-left:auto;opacity:.7}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:80vh;background:var(--bg);border-radius:10px;overflow:hidden}
+aside{background:var(--side);padding:34px 26px;border-right:1px solid var(--line)}
+aside .logo{font:400 46px/1 "Rubik Dirt",sans-serif;color:var(--az)}aside .logo small{display:block;font:300 12px "Inter Tight";letter-spacing:.22em;color:var(--ink);margin-top:6px}aside .pul{width:92px;display:block;margin:0 0 10px}
+aside .sub{font-size:9.5px;letter-spacing:.22em;margin:8px 0 34px;opacity:.6}
+aside h4{font-size:9.5px;letter-spacing:.22em;margin:26px 0 8px;color:var(--az);font-weight:500}
+aside a{display:block;padding:5px 0 5px 12px;color:inherit;text-decoration:none;font:400 15px/1.3 "Inter Tight",sans-serif}
+aside nav>a:first-child{padding-left:0}
+aside a.on{font-weight:600;color:var(--az)}aside a.on::after{content:"";display:inline-block;width:46px;border-top:1px solid currentColor;margin-left:12px;vertical-align:middle}
+main{padding:40px clamp(18px,4vw,64px) 70px}
+.top{display:flex;justify-content:space-between;font-size:10.5px;letter-spacing:.14em;font-weight:300;color:var(--az);margin-bottom:22px}
+h1{font:600 clamp(36px,5.4vw,60px)/1.02 "Inter Tight",sans-serif;letter-spacing:-.04em;margin:0 0 18px;color:var(--ink)}
+h1 em{display:block;font-style:normal;font-weight:300;color:var(--az)}
+.lead{max-width:62ch;margin:0 0 30px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.card b{display:block;font:600 20px/1.2 "Inter Tight",sans-serif;margin:2px 0 6px}
+.est{display:inline-block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:300}
+.est::before{content:"●";margin-right:6px}
+.ok{color:#00a86b}.wip{color:#b7791f}.pen{color:#b3261e}
+ol.list,ul.list{padding:0;margin:0;list-style:none;border-top:1px solid var(--line)}
+.list li{padding:22px 4px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:56px minmax(0,1fr);gap:2px 18px}
+.list .n{font:400 40px/1 "Rubik Dirt",sans-serif;color:var(--az);grid-row:span 2}
+.list li>b{font:500 20px/1.3 "Inter Tight",sans-serif}
+.hist div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.hist span{font:600 15px "Inter Tight",sans-serif;color:var(--az)}
+.menuBtn{display:none}
+@media(max-width:800px){.frame{margin:0;border-radius:0;padding:8px}.wrap{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line);padding:18px}aside nav{display:none}aside.abierto nav{display:block}.menuBtn{display:block;float:right;font:inherit;background:none;border:1px solid var(--line);border-radius:99px;padding:8px 18px;min-height:44px;color:inherit}aside .sub{margin-bottom:0}}
+.hide{display:none}
+.prog{height:10px;background:var(--side);border:1px solid var(--line);border-radius:99px;overflow:hidden;max-width:520px}.prog div{height:100%;background:var(--az)}.filt button.on{background:var(--lima)!important;border-color:var(--azul,#1620a8)!important;color:#1620a8!important}
+.q{font-size:13px;opacity:.7}
+.filt{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}.filt button{font:inherit;font-size:14px;min-height:40px;padding:6px 16px;border-radius:99px;border:1px solid var(--line);background:var(--side);color:inherit;cursor:pointer}.filt button.on{background:var(--az);color:#fff;border-color:var(--az)}
+details.card summary{cursor:pointer;list-style:none}details.card summary::-webkit-details-marker{display:none}details.card[open]{grid-column:1/-1}
+details.card ul{margin:6px 0 10px;padding-left:20px}.falta li{color:#b3261e}
+.abrir{display:inline-block;margin-top:4px;color:var(--az);font-weight:600}
+.menuBtn{display:none}
+@media(max-width:800px){.wrap{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line);padding:16px}aside nav{display:none}aside.abierto nav{display:block}.menuBtn{display:block;float:right;font:inherit;background:none;border:1px solid var(--line);border-radius:99px;padding:8px 16px;min-height:44px;color:inherit}aside .sub{margin-bottom:0}}
+</style></head><body>
+<div id="login" class="loginBox"><img src="pulpo.png" alt="" style="width:120px"><div class="logo2">AJOZ</div><p class="q">OFICINA · SOLO ADMINISTRACIÓN</p>
+<form id="lf"><input id="le" type="email" autocomplete="username" placeholder="Correo de la empresa" required><input id="lp" type="password" autocomplete="current-password" placeholder="Contraseña" required><button type="submit">Entrar</button><p id="lm" class="q"></p></form></div>
+<style>.loginBox{max-width:360px;margin:12vh auto;text-align:center;padding:20px}.logo2{font:400 56px/1 "Rubik Dirt",sans-serif;color:#1620a8}.loginBox input,.loginBox button{display:block;width:100%;font:inherit;font-size:16px;min-height:48px;margin:10px 0;padding:0 16px;border-radius:99px;border:1px solid #0002;background:#fff;color:#0d0d0d}.loginBox button{background:#1620a8;color:#fff;border:0;font-weight:600;letter-spacing:.14em}.frame.hide{display:none}</style>
+<div class="frame hide" id="fr"><div class="bar"><i></i><span>EN CURSO</span><span>Revisión de la app sección por sección · Siguiente: Albaranes</span><span>AJOZ</span></div><div class="wrap">
+<aside id="side"><button class="menuBtn" id="mb" type="button">Menú</button><img class="pul" src="pulpo.png" alt=""><div class="logo">AJOZ<small>OFICINA</small></div><div class="sub">DE UNA COCINERA PARA COCINEROS</div>
+<nav id="nav"></nav></aside>
+<main id="main"></main>
+</div></div>
+<script src="../config.js"></script>
+<script type="module">
+import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const C=window.AJOZ_CONFIG,sb=createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
+const $=i=>document.getElementById(i);
+async function abrir(){const {data:{session}}=await sb.auth.getSession();if(!session)return;
+ const {data,error}=await sb.from("docs").select("data").eq("local",session.user.id).eq("col","oficina").eq("id","datos").maybeSingle();
+ if(error||!data){$("lm").textContent="Esta cuenta no tiene oficina.";await sb.auth.signOut();return}
+ const X=new Function(data.data.js)();$("login").remove();$("fr").classList.remove("hide");
+ const nav=$("nav"),main=$("main");
+
+nav.innerHTML=X.ROOMS.map(r=>(r.g?`<h4>${r.g}</h4>`:"")+r.items.map(([id,t])=>`<a href="#${id}" data-r="${id}">${t}</a>`).join("")).join("");
+function ruta(){const r=X.V[location.hash.slice(1)]?location.hash.slice(1):"inicio";main.innerHTML=X.V[r]();nav.querySelectorAll("a").forEach(a=>a.classList.toggle("on",a.dataset.r===r));document.getElementById("side").classList.remove("abierto");scrollTo(0,0)}
+addEventListener("hashchange",ruta);ruta();
+main.addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b){X.setFiltro(b.dataset.f);ruta()}});
+document.getElementById("mb").onclick=()=>document.getElementById("side").classList.toggle("abierto");
+}
+$("lf").onsubmit=async e=>{e.preventDefault();$("lm").textContent="Entrando…";const {error}=await sb.auth.signInWithPassword({email:$("le").value.trim(),password:$("lp").value});if(error){$("lm").textContent="Correo o contraseña incorrectos.";return}abrir()};
+abrir();
+</script>
+</body></html>
