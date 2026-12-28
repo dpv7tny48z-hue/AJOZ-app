@@ -69,11 +69,16 @@ async function abrir(){const {data:{session}}=await sb.auth.getSession();if(!ses
  const nav=$("nav"),main=$("main");
 
 nav.innerHTML=X.ROOMS.map(r=>(r.g?`<h4>${r.g}</h4>`:"")+r.items.map(([id,t])=>`<a href="#${id}" data-r="${id}">${t}</a>`).join("")).join("");
-function ruta(){const r=X.V[location.hash.slice(1)]?location.hash.slice(1):"inicio";main.innerHTML=X.V[r]();nav.querySelectorAll("a").forEach(a=>a.classList.toggle("on",a.dataset.r===r));document.getElementById("side").classList.remove("abierto");scrollTo(0,0)}
+function ruta(){const r=X.V[location.hash.slice(1)]?location.hash.slice(1):"inicio";main.innerHTML=X.V[r]();if(r==="pide")pintaPide();nav.querySelectorAll("a").forEach(a=>a.classList.toggle("on",a.dataset.r===r));document.getElementById("side").classList.remove("abierto");scrollTo(0,0)}
 addEventListener("hashchange",ruta);ruta();
 main.addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b){X.setFiltro(b.dataset.f);ruta()}});
 document.getElementById("mb").onclick=()=>document.getElementById("side").classList.toggle("abierto");
 }
+async function pintaPide(){const box=$("pideBox");if(!box)return;const {data:{session}}=await sb.auth.getSession();const uid=session.user.id;
+ const {data}=await sb.from("docs").select("id,data").eq("local",uid).eq("col","oficina_pide").order("id",{ascending:false});
+ const e=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ box.innerHTML=`<form id="pf" class="card" style="margin-bottom:22px"><textarea id="pt" rows="4" placeholder="Ej.: en Albaranes, que el botón de subir foto sea más grande" style="width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);color:inherit"></textarea><button type="submit" style="margin-top:10px;min-height:46px;padding:0 26px;border:0;border-radius:99px;background:#1620a8;color:#fff;font:600 14px 'Inter Tight';letter-spacing:.14em">DEJAR PEDIDO</button></form><ol class="list">${(data||[]).map((d,i)=>`<li><span class="n">${(data.length-i)}</span><b>${e(d.data.texto)}</b><span class="q">${e(new Date(+d.id).toLocaleString("es-ES",{dateStyle:"medium",timeStyle:"short"}))} · ${d.data.hecho?"✓ Hecho"+(d.data.nota?" · "+e(d.data.nota):""):"Pendiente"}</span></li>`).join("")||'<p class="q">Aún no hay pedidos.</p>'}</ol>`;
+ $("pf").onsubmit=async ev=>{ev.preventDefault();const t=$("pt").value.trim();if(!t)return;await sb.from("docs").insert({local:uid,col:"oficina_pide",id:String(Date.now()),data:{texto:t,hecho:false}});pintaPide()}}
 $("lf").onsubmit=async e=>{e.preventDefault();$("lm").textContent="Entrando…";const {error}=await sb.auth.signInWithPassword({email:$("le").value.trim(),password:$("lp").value});if(error){$("lm").textContent="Correo o contraseña incorrectos.";return}abrir()};
 abrir();
 </script>
