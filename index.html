@@ -469,7 +469,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
   </section>
 
   <section id="v-stock" class="hide">
-    <div class="top"><div><h1>Stock</h1><p>Lo que hay en la cocina ahora. Se descuenta al hacer recetas y se suma al subir albaranes.</p></div><div class="row"><input id="buscarStock" type="search" placeholder="Buscar producto" aria-label="Buscar producto" style="width:220px"><button class="pri soloAdm" id="nuevoProd" type="button">+ Producto</button></div></div>
+    <div class="top"><div><h1>Stock</h1><p>Lo que hay en la cocina ahora. Se descuenta al hacer recetas y se suma al subir albaranes.</p></div><div class="row"><input id="buscarStock" type="search" placeholder="Buscar producto" aria-label="Buscar producto" style="width:220px"><button class="pri soloAdm hide" id="nuevoProd" type="button">+ Producto</button></div></div>
     <div class="two" style="margin-bottom:16px"><label class="cam"><b>📷 Foto albarán</b><span>Se abre la cámara y se suma al stock.</span><input type="file" id="sAlbCam" accept="image/*" capture="environment"></label>
     <label class="cam"><b>📎 Subir albarán</b><span>Documentos descargados (PDF y otros archivos).</span><input type="file" id="sAlbFile"></label></div>
     <p class="msg bad hide" id="sAlarma" role="alert"></p><p class="msg bad hide" id="sMin" role="alert"></p><div class="hero" id="sHero" style="margin-bottom:20px"><div><div class="k">Dinero retenido en materia prima</div><div class="v" id="valStock">0 €</div></div><div><div class="k">Productos sin precio</div><div class="v" id="sinPrecio">0</div></div></div>
@@ -1234,7 +1234,7 @@ async function importarHoja(v,M){const g=(v.match(/docs\.google\.com\/spreadshee
  if(!id){setMsg(M,/^https:\/\//i.test(v)?"Aquí, dentro de Claude, solo se pueden enlazar hojas de Google Sheets. Desde la app web puedes enlazar también Excel online, OneDrive, Dropbox o un archivo Excel o CSV.":"Ese enlace no es válido. Copia el enlace completo, empezando por https://, y vuelve a pegarlo.",true);return}
  HOJA=id;try{await db.doc("config/ajustes").update({hoja:v})}catch(e){}
  if(!mcp){setMsg(M,"La conexión con el Drive no está disponible en este dispositivo.",true);return}
- conStock=await new Promise(ok=>{M.classList.remove("bad");M.innerHTML='¿Quieres meter también los ingredientes de los escandallos en el control de stock? <span class="row" style="justify-content:center;margin-top:8px"><button type="button" class="pri" data-cs="1">Sí, meterlos</button><button type="button" class="ghost" data-cs="0">No, solo las recetas</button></span>';M.querySelectorAll("[data-cs]").forEach(b=>b.onclick=()=>ok(b.dataset.cs==="1"))});
+ conStock=false;
  setMsg(M,"Trayendo recetas… puede tardar un poco.");await syncDrive(true);setMsg(M,$("#syncMsg").textContent||"Hecho.")}
 $("#ajImportar").onclick=()=>importarHoja($("#ajHoja").value.trim(),$("#ajImpMsg"));
 $("#rEnlazar").onclick=async()=>{const v=$("#rHoja").value.trim();await importarHoja(v,$("#rDriveMsg"));if(v){$("#rHoja").value="";$("#rDrive").open=false}};
