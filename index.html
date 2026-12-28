@@ -383,7 +383,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;padding:10px
 <script src="config.js"></script>
 <script>let __r;window.__ajozC=new Promise(r=>__r=r);window.__ajozListo=c=>__r(c);window.claude={use:n=>window.__ajozC.then(c=>c.use(n))};
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script>
-<script type="module" src="conexion.js?v=14"></script>
+<script type="module" src="conexion.js?v=15"></script>
 </head>
 <body>
 <button id="pulpoBtn" class="hide" type="button" aria-label="Abrir el ayudante"><img src="pulpo.png" alt="" style="width:70%;height:70%;object-fit:contain;display:block;margin:auto"></button>
@@ -1072,7 +1072,7 @@ Productos que ya tiene la cocina (usa estos nombres si coinciden): ${stock.map(p
     const obj=30,rec=porR?Math.round(porR/(obj/100)*1.10*100)/100:"";
     const bloque=[["",nombre.toUpperCase(),"",rac?rac+" PAX":"","","",obj+"%",fecha],["","INGREDIENTES","CANTIDAD","FORMATO","PRECIO","COSTE","","ALÉRGENOS"],...filas.map(f=>["",f.n,f.q,f.f,f.pr,f.co,"",""]),["","TOTAL RECETA",rac||"",rac?"PAX":"","",tot],["","","","","COSTE RACIÓN",porR],["","","","","PVP RECOMENDADO",rec],["","","","","PVP",""],["","PASOS",String(j.pasos||"").replace(/\n/g," · ")],["","NOTAS",String(j.notas||"")],[""],[""]];
     await mcp.callTool("Google Sheets","append_values",{spreadsheetId:HOJA,range:"'RECETAS NUEVAS'!A1",values:bloque});drive=" Guardada en el Drive, hoja RECETAS NUEVAS."}
-   catch(e){drive=" No se ha podido escribir en el Drive (revisa el permiso de Google Sheets)."}}
+   catch(e){drive=" "+(e&&e.ayuda?e.message:"No se ha podido escribir en el Drive (revisa el permiso de Google Sheets).")}}
   else drive=" El Drive no está conectado en este dispositivo.";
   secSel=sec;sel=id;try{pintaLista();pintaDetalle()}catch(e){}
   setMsg(M,`«${nombre}»: coste ${eu(total)}${rac?` · ${eu(total/rac)} por ración`:""}${sinPrecio?` · ${sinPrecio} ingredientes sin precio (súbelos con un albarán)`:""}.${drive}`)}
