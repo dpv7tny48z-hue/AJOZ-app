@@ -387,7 +387,7 @@ html,body{overflow-x:hidden;max-width:100%}main,section{max-width:100%;box-sizin
 <script src="config.js"></script>
 <script>let __r;window.__ajozC=new Promise(r=>__r=r);window.__ajozListo=c=>__r(c);window.claude={use:n=>window.__ajozC.then(c=>c.use(n))};
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script>
-<script type="module" src="conexion.js?v=16"></script>
+<script type="module" src="conexion.js?v=17"></script>
 </head>
 <body>
 <button id="pulpoBtn" class="hide" type="button" aria-label="Abrir el ayudante"><img src="pulpo.png" alt="" style="width:70%;height:70%;object-fit:contain;display:block;margin:auto"></button>
@@ -549,6 +549,10 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
   <section id="v-ajustes" class="hide">
     <div class="top"><div><h1>Ajustes</h1><p>Centro de control de la chef. Lo que cambies aquí se ve al momento en todos los móviles.</p></div></div>
     <div class="aj"><h2>Datos de la empresa</h2><p class="s">Los que se pusieron al dar de alta la empresa.</p><div class="empG"><label>Nombre comercial<input data-emp="comercial"></label><label>Razón social<input data-emp="razon"></label><label>CIF / NIF<input data-emp="cif"></label><label>Dirección<input data-emp="direccion"></label><label>C. P.<input data-emp="cp"></label><label>Población<input data-emp="ciudad"></label><label>Provincia<input data-emp="provincia"></label><label>País<input data-emp="pais"></label><label>Teléfono<input data-emp="telefono"></label><label>Correo<input data-emp="email"></label><label>Tipo de negocio<input data-emp="tipo"></label></div><button type="button" class="pri" id="empGuardar" style="margin-top:10px">Guardar datos de la empresa</button><p class="msg" id="empMsg"></p></div>
+    <div class="aj" id="ajCuenta"><h2>Cuenta de acceso de la empresa</h2><p class="s">El correo y la contraseña con los que la empresa entra en la app. Cámbialos cuando tengas el correo de empresa.</p><p class="s" id="cuEmail"></p>
+     <div class="empG"><label>Correo nuevo<input id="cuMail" type="email" autocomplete="email"></label><button class="ghost" id="cuMailOk" type="button">Cambiar correo</button></div>
+     <div class="empG" style="margin-top:10px"><label>Contraseña nueva (mínimo 8)<input id="cuPass" type="password" autocomplete="new-password"></label><label>Repítela<input id="cuPass2" type="password" autocomplete="new-password"></label><button class="ghost" id="cuPassOk" type="button">Cambiar contraseña</button></div>
+     <p class="msg" id="cuMsg" role="status"></p></div>
     <div class="aj"><h2>Nombre de la app</h2><p class="s">Por defecto AJOZ. El nombre de tu restaurante va en «Locales».</p><input id="ajNombre" maxlength="24"></div>
     <div class="aj"><h2>Hoja de escandallos (Google Drive)</h2><p class="s">Pega el enlace de tu hoja de Google. Las recetas nuevas por foto se guardan ahí, en una pestaña «RECETAS NUEVAS». Déjalo vacío si no usas Drive.</p><input id="ajHoja" placeholder="https://docs.google.com/spreadsheets/d/…"><button type="button" class="ghost" id="ajImportar" style="margin-top:10px">⇩ Importar recetas de esta hoja</button><p class="msg" id="ajImpMsg"></p></div>
     <div class="aj"><h2>Partidas</h2><p class="s">Una por línea. Salen en Peticiones.</p><textarea id="ajPartidas" style="min-height:100px"></textarea></div>
@@ -1567,6 +1571,14 @@ db.collection("proveedores").onSnapshot(s=>{proveedores=s.docs.map(d=>({id:d.id,
   css+=`@keyframes pata${i}{from{transform:rotate(-${A[i]}deg)}to{transform:rotate(${A[i]}deg)}}`}
  const c=new Image();c.src="pulpo.png";c.alt="";c.className="pCab";const mk="radial-gradient(ellipse 19% 26% at 50% 33%,#000 70%,transparent 100%)";c.style.cssText=`-webkit-mask:${mk};mask:${mk}`;w.appendChild(c);
  const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);w.classList.add("vivo")})();
+
+/* cuenta de acceso (solo en la web) */
+(function(){const $=s=>document.querySelector(s),C=()=>window.AJOZ_CUENTA,M=t=>{$("#cuMsg").textContent=t};
+ const pinta=async()=>{const c=C();$("#cuEmail").textContent=c?"Correo actual: "+(await c.email()):"Esto se cambia en la app web de cada empresa."};
+ setTimeout(pinta,800);
+ $("#cuMailOk").onclick=async()=>{const c=C();if(!c)return M("Esto se cambia en la app web.");const m=$("#cuMail").value.trim();if(!/^\S+@\S+\.\S+$/.test(m))return M("Escribe un correo válido.");M("Cambiando…");const e=await c.cambiarEmail(m);M(e?"No se ha podido: "+e:"Te hemos enviado un correo a "+m+". Abre el enlace para confirmarlo. Hasta entonces sigues entrando con el correo de antes.")};
+ $("#cuPassOk").onclick=async()=>{const c=C();if(!c)return M("Esto se cambia en la app web.");const a=$("#cuPass").value,b=$("#cuPass2").value;if(a.length<8)return M("La contraseña debe tener al menos 8 caracteres.");if(a!==b)return M("Las dos contraseñas no son iguales.");M("Cambiando…");const e=await c.cambiarClave(a);$("#cuPass").value=$("#cuPass2").value="";M(e?"No se ha podido: "+e:"✓ Contraseña cambiada. La próxima vez entra con la nueva.")};
+})();
 </script>
 </body>
 </html>

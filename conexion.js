@@ -141,6 +141,11 @@ async function entrar() {
     };
   });
 }
+window.AJOZ_CUENTA = {
+  email: async () => (await sb.auth.getUser()).data.user?.email || "",
+  cambiarEmail: async (m) => { const { error } = await sb.auth.updateUser({ email: m }, { emailRedirectTo: location.origin + location.pathname }); return error ? error.message : null; },
+  cambiarClave: async (p) => { const { error } = await sb.auth.updateUser({ password: p }); return error ? error.message : null; }
+};
 window.AJOZ_SALIR = async () => { await sb.auth.signOut(); location.reload(); };
 const listo = entrar();
 
