@@ -1089,9 +1089,9 @@ Productos que ya tiene la cocina (usa estos nombres si coinciden): ${stock.map(p
   const m=String(r&&r.text||"").match(/\{[\s\S]*\}/);if(!m)throw{code:"parse"};const j=JSON.parse(m[0]);
   const ingredientes=[],filas=[];let total=0,sinPrecio=0;
   for(const x of j.ingredientes||[]){const b=aBase(x.cantidad,x.unidad);if(!(b.q>0)&&!x.producto)continue;let id=casar(x.producto);
-   if(!id){id=nid();await db.doc("stock/"+id).set({nombre:String(x.producto||"Producto nuevo").toUpperCase(),unidad:b.u,cantidad:0,minimo:0,actualizado:Date.now(),actualizadoPor:por()})}
+   
    const p=prod(id)||{nombre:x.producto,unidad:b.u};const c=cu(p),coste=c!=null?c*b.q:null;if(coste==null)sinPrecio++;else total+=coste;
-   ingredientes.push({stockId:id,nombre:p.nombre,unidad:p.unidad||b.u,cantidad:b.q});
+   ingredientes.push({stockId:id||null,nombre:id?p.nombre:String(x.producto||"").toUpperCase(),unidad:p.unidad||b.u,cantidad:b.q});
    filas.push({n:p.nombre,q:p.unidad==="ud"?b.q:Math.round(b.q/10)/100,f:p.unidad==="ud"?"UD":p.unidad==="ml"?"L":"KG",pr:c!=null?Math.round((p.unidad==="ud"?c:c*1000)*100)/100:"",co:coste!=null?Math.round(coste*100)/100:""})}
   const rac=Number(j.raciones)||0,sec=SECS.includes(j.seccion)?j.seccion:SECS[0],nombre=String(j.nombre||"Receta nueva").trim();
   const id=nid();await db.doc("recetas/"+id).set({nombre,seccion:sec,nivel:1,categoria:"",rinde:rac?rac+" raciones":"",pasos:String(j.pasos||""),notas:String(j.notas||""),ingredientes,foto,coste:Math.round(total*100)/100,creada:Date.now(),editada:Date.now(),editadaPor:por(),origen:"foto"});
