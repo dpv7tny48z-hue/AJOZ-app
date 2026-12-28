@@ -1055,7 +1055,7 @@ async function fotoReceta(f0){const M=$("#rFotoMsg");if(!puedeMod(M))return;if(!
  setMsg(M,"Leyendo la receta y haciendo el escandallo… (unos segundos)");
  try{const img=await reducir(await aImagen(f0));let foto=null;if(assets){try{foto=(await assets.upload(img)).id}catch(e){}}
   const r=await sample([{role:"user",content:`Eres el ayudante de una cocina profesional. Lee esta receta (foto adjunta) y devuelve SOLO un JSON, sin texto antes ni después:
-{"nombre":"","seccion":"${SECS.join("|")}","raciones":0,"ingredientes":[{"producto":"","cantidad":0,"unidad":"g|kg|ml|l|ud"}],"pasos":"un paso por línea"}
+{"nombre":"","seccion":"${SECS.join("|")}","raciones":0,"ingredientes":[{"producto":"","cantidad":0,"unidad":"g|kg|ml|l|ud"}],"pasos":"un paso por línea, pasado a limpio","notas":"trucos, puntos clave, conservación, alérgenos o lo que ponga la receta además de los pasos"}
 Elige la sección que mejor encaje. No inventes ingredientes ni cantidades: si una cantidad no se lee, pon 0.
 Productos que ya tiene la cocina (usa estos nombres si coinciden): ${stock.map(p=>p.nombre).join(", ")||"ninguno"}.`}],{images:[img],modelTier:"default",cache:false});
   const m=String(r&&r.text||"").match(/\{[\s\S]*\}/);if(!m)throw{code:"parse"};const j=JSON.parse(m[0]);
@@ -1064,12 +1064,14 @@ Productos que ya tiene la cocina (usa estos nombres si coinciden): ${stock.map(p
    if(!id){id=nid();await db.doc("stock/"+id).set({nombre:String(x.producto||"Producto nuevo").toUpperCase(),unidad:b.u,cantidad:0,minimo:0,actualizado:Date.now(),actualizadoPor:por()})}
    const p=prod(id)||{nombre:x.producto,unidad:b.u};const c=cu(p),coste=c!=null?c*b.q:null;if(coste==null)sinPrecio++;else total+=coste;
    ingredientes.push({stockId:id,nombre:p.nombre,unidad:p.unidad||b.u,cantidad:b.q});
-   filas.push([p.nombre,Number(x.cantidad)||0,String(x.unidad||b.u),c!=null?(p.unidad==="ud"?c:c*1000):"",coste!=null?Math.round(coste*100)/100:""])}
+   filas.push({n:p.nombre,q:p.unidad==="ud"?b.q:Math.round(b.q/10)/100,f:p.unidad==="ud"?"UD":p.unidad==="ml"?"L":"KG",pr:c!=null?Math.round((p.unidad==="ud"?c:c*1000)*100)/100:"",co:coste!=null?Math.round(coste*100)/100:""})}
   const rac=Number(j.raciones)||0,sec=SECS.includes(j.seccion)?j.seccion:SECS[0],nombre=String(j.nombre||"Receta nueva").trim();
-  const id=nid();await db.doc("recetas/"+id).set({nombre,seccion:sec,nivel:1,categoria:"",rinde:rac?rac+" raciones":"",pasos:String(j.pasos||""),notas:"",ingredientes,foto,coste:Math.round(total*100)/100,creada:Date.now(),editada:Date.now(),editadaPor:por(),origen:"foto"});
+  const id=nid();await db.doc("recetas/"+id).set({nombre,seccion:sec,nivel:1,categoria:"",rinde:rac?rac+" raciones":"",pasos:String(j.pasos||""),notas:String(j.notas||""),ingredientes,foto,coste:Math.round(total*100)/100,creada:Date.now(),editada:Date.now(),editadaPor:por(),origen:"foto"});
   let drive="";
   if(mcp&&HOJA){try{const fecha=new Date().toLocaleDateString("es-ES"),tot=Math.round(total*100)/100,porR=rac?Math.round(total/rac*100)/100:"";
-    await mcp.callTool("Google Sheets","append_values",{spreadsheetId:HOJA,range:"'RECETAS NUEVAS'!A1",values:filas.map((f,i)=>[fecha,nombre,sec,rac||"",...f,i===0?tot:"",i===0?porR:""])});drive=" Guardada en el Drive, hoja RECETAS NUEVAS."}
+    const obj=30,rec=porR?Math.round(porR/(obj/100)*1.10*100)/100:"";
+    const bloque=[["",nombre.toUpperCase(),"",rac?rac+" PAX":"","","",obj+"%",fecha],["","INGREDIENTES","CANTIDAD","FORMATO","PRECIO","COSTE","","ALÉRGENOS"],...filas.map(f=>["",f.n,f.q,f.f,f.pr,f.co,"",""]),["","TOTAL RECETA",rac||"",rac?"PAX":"","",tot],["","","","","COSTE RACIÓN",porR],["","","","","PVP RECOMENDADO",rec],["","","","","PVP",""],["","PASOS",String(j.pasos||"").replace(/\n/g," · ")],["","NOTAS",String(j.notas||"")],[""],[""]];
+    await mcp.callTool("Google Sheets","append_values",{spreadsheetId:HOJA,range:"'RECETAS NUEVAS'!A1",values:bloque});drive=" Guardada en el Drive, hoja RECETAS NUEVAS."}
    catch(e){drive=" No se ha podido escribir en el Drive (revisa el permiso de Google Sheets)."}}
   else drive=" El Drive no está conectado en este dispositivo.";
   secSel=sec;sel=id;try{pintaLista();pintaDetalle()}catch(e){}
