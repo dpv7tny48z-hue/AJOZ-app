@@ -383,7 +383,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;padding:10px
 <script src="config.js"></script>
 <script>let __r;window.__ajozC=new Promise(r=>__r=r);window.__ajozListo=c=>__r(c);window.claude={use:n=>window.__ajozC.then(c=>c.use(n))};
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script>
-<script type="module" src="conexion.js?v=15"></script>
+<script type="module" src="conexion.js?v=16"></script>
 </head>
 <body>
 <button id="pulpoBtn" class="hide" type="button" aria-label="Abrir el ayudante"><img src="pulpo.png" alt="" style="width:70%;height:70%;object-fit:contain;display:block;margin:auto"></button>
@@ -521,7 +521,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
   </section>
 
   <section id="v-escandallos" class="hide">
-    <div class="top"><div><h1>Escandallos</h1><p>Coste, PVP, food cost y margen de cada receta. Solo lo ve la administración.</p></div><div class="row"><input id="eBuscar" type="search" placeholder="Buscar receta" aria-label="Buscar receta"><select id="eOrden" aria-label="Ordenar"><option value="nombre">Por nombre</option><option value="fc">Food cost más alto</option><option value="margen">Menos margen</option></select></div></div>
+    <div class="top"><div><h1>Escandallos</h1><p>Coste, PVP, food cost y margen de cada receta. Solo lo ve la administración.</p></div><div class="row"><button class="ghost" id="eXlsx" type="button">⇩ Descargar escandallos en Excel</button><input id="eBuscar" type="search" placeholder="Buscar receta" aria-label="Buscar receta"><select id="eOrden" aria-label="Ordenar"><option value="nombre">Por nombre</option><option value="fc">Food cost más alto</option><option value="margen">Menos margen</option></select></div></div>
     <div class="cGrid" id="eTot"></div>
     <p class="s" id="eAviso"></p>
     <div id="eLista"></div>
@@ -757,6 +757,30 @@ async function pintaDias(){if(!db||!esAdm())return;const [a,b]=cRango();const d0
  for(const x of ven){if(x.dia>d1)continue;const o=k(x.dia);o.v+=(+x.caja||+x.venta||0)/1.10;o.cs+=+x.coste||0}
  const ds=Object.keys(D).sort().reverse();let tc=0,tv=0;ds.forEach(x=>{tc+=D[x].c;tv+=D[x].v});const pc=(c,v)=>v>0?Math.round(c/v*1000)/10+" %":"—";
  $("#vDias").innerHTML=ds.length?`<p class="s">Ventas sin IVA. % = compras ÷ ventas. Food cost = coste de lo vendido ÷ ventas.</p><table class="ingT"><thead><tr><th>Día</th><th>Compras</th><th>Ventas</th><th>% compras</th><th>Food cost</th></tr></thead><tbody>${ds.map(x=>{const o=D[x];return `<tr><td>${new Date(x+"T12:00").toLocaleDateString("es-ES",{weekday:"short",day:"numeric",month:"short"})}</td><td>${eu(o.c)}</td><td>${o.v?eu(o.v):"—"}</td><td><b>${pc(o.c,o.v)}</b></td><td>${pc(o.cs,o.v)}</td></tr>`}).join("")}<tr><td><b>Mes</b></td><td><b>${eu(tc)}</b></td><td><b>${eu(tv)}</b></td><td><b>${pc(tc,tv)}</b></td><td></td></tr></tbody></table>`:`<p class="s">Todavía no hay compras ni ventas este mes.</p>`}
+
+/* descarga de escandallos en Excel, con fórmulas, en el formato de recuadro */
+$("#eXlsx").onclick=async()=>{const B=$("#eXlsx"),t0=B.textContent;B.disabled=true;B.textContent="Preparando…";
+ try{const X=await import(CDN+"xlsx@0.18.5/+esm");const wb=X.utils.book_new();const G={};
+  recetas.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,"es")).forEach(r=>{const s=(r.seccion||r.categoria||"SIN SECCIÓN").toUpperCase().replace(/[\\\/?*\[\]:]/g," ").slice(0,31);(G[s]=G[s]||[]).push(r)});
+  for(const [sec,rs] of Object.entries(G)){const A=[];
+   for(const r of rs){const rac=Math.max(1,parseFloat(String(r.rinde||"").replace(",","."))||1),obj=(+r.objetivo||30)/100,top=A.length+1;
+    A.push(["",r.nombre.toUpperCase(),"",rac,"PAX","",obj,""]);A.push(["","INGREDIENTES","CANTIDAD","FORMATO","PRECIO","COSTE","","ALÉRGENOS"]);const i0=A.length+1;
+    for(const i of r.ingredientes||[]){const p=prod(i.stockId)||stock.find(s=>norm(s.nombre)===norm(i.nombre||""));const u=(p&&p.unidad)||i.unidad||"g",c=p?cu(p):null,ud=u==="ud",q=+i.cantidad||0,n=A.length+1;
+     A.push(["",i.nombre||(p&&p.nombre)||"",ud?q:Math.round(q)/1000,ud?"UD":u==="ml"?"L":"KG",c!=null?Math.round((ud?c:c*1000)*10000)/10000:"","="+`IF(E${n}="","",C${n}*E${n})`,"",i.alergenos||""])}
+    const i1=A.length,tr=A.length+1;A.push(["","TOTAL RECETA","="+`D${top}`,"PAX","","="+`SUM(F${i0}:F${Math.max(i0,i1)})`]);
+    const cr=A.length+1;A.push(["","","","","COSTE RACIÓN","="+`F${tr}/D${top}`]);
+    A.push(["","","","","PVP RECOMENDADO","="+`IF(G${top}>0,F${cr}/G${top}*1.1,"")`]);
+    const pv=A.length+1;A.push(["","","","","PVP",+r.pvp||""]);
+    A.push(["","","","","FOOD COST","="+`IF(F${pv}>0,F${cr}/(F${pv}/1.1),"")`]);
+    if(r.pasos)A.push(["","PASOS",String(r.pasos).replace(/\n+/g," · ")]);if(r.notas)A.push(["","NOTAS",String(r.notas)]);A.push([]);A.push([])}
+   const ws=X.utils.aoa_to_sheet(A);ws["!cols"]=[{wch:2},{wch:34},{wch:10},{wch:9},{wch:16},{wch:11},{wch:7},{wch:22}];
+   for(const k in ws){if(k[0]==="!")continue;if(typeof ws[k].v==="string"&&ws[k].v[0]==="="){ws[k]={t:"n",v:0,f:ws[k].v.slice(1)}}const col=k.replace(/\d+/g,"");if(col==="G"&&typeof ws[k].v==="number"&&ws[k].v<=1)ws[k].z="0%";if(col==="E"||col==="F")ws[k].z="#,##0.00 €"}
+   X.utils.book_append_sheet(wb,ws,sec)}
+  const out=X.write(wb,{type:"array",bookType:"xlsx"}),blob=new Blob([out],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),fn=`escandallos-${new Date().toISOString().slice(0,10)}.xlsx`;
+  try{await window.claude.use("downloads").save({filename:fn,data:blob})}catch(e){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;a.click()}
+  setMsg($("#eAviso"),"Descargado. Ábrelo con Excel, Numbers o súbelo a tu Drive/Dropbox: las fórmulas se recalculan solas.")}
+ catch(e){setMsg($("#eAviso"),"No se ha podido preparar el Excel. Revisa que tienes internet y vuelve a intentarlo.",true)}
+ B.disabled=false;B.textContent=t0};
 async function pintaCalculos(){if(!db||!yo||!esAdm())return;pintaVentas();pintaDias();if(!$("#cMes").value)$("#cMes").value=new Date().toISOString().slice(0,7);
  const [a,b]=cRango(),en=x=>{const f=+x||0;return f>=a&&f<b};
  let alb=[],mov=[],mer=[];
@@ -1073,7 +1097,7 @@ Productos que ya tiene la cocina (usa estos nombres si coinciden): ${stock.map(p
     const bloque=[["",nombre.toUpperCase(),"",rac?rac+" PAX":"","","",obj+"%",fecha],["","INGREDIENTES","CANTIDAD","FORMATO","PRECIO","COSTE","","ALÉRGENOS"],...filas.map(f=>["",f.n,f.q,f.f,f.pr,f.co,"",""]),["","TOTAL RECETA",rac||"",rac?"PAX":"","",tot],["","","","","COSTE RACIÓN",porR],["","","","","PVP RECOMENDADO",rec],["","","","","PVP",""],["","PASOS",String(j.pasos||"").replace(/\n/g," · ")],["","NOTAS",String(j.notas||"")],[""],[""]];
     await mcp.callTool("Google Sheets","append_values",{spreadsheetId:HOJA,range:"'RECETAS NUEVAS'!A1",values:bloque});drive=" Guardada en el Drive, hoja RECETAS NUEVAS."}
    catch(e){drive=" "+(e&&e.ayuda?e.message:"No se ha podido escribir en el Drive (revisa el permiso de Google Sheets).")}}
-  else drive=" El Drive no está conectado en este dispositivo.";
+  else drive=ajustes.hoja?" Tu hoja no es de Google, así que no se escribe sola: en Escandallos pulsa «⇩ Descargar escandallos en Excel» y súbelo a tu carpeta.":" Para tenerla también en una hoja, en Escandallos pulsa «⇩ Descargar escandallos en Excel».";
   secSel=sec;sel=id;try{pintaLista();pintaDetalle()}catch(e){}
   setMsg(M,`«${nombre}»: coste ${eu(total)}${rac?` · ${eu(total/rac)} por ración`:""}${sinPrecio?` · ${sinPrecio} ingredientes sin precio (súbelos con un albarán)`:""}.${drive}`)}
  catch(x){setMsg(M,x&&x.ayuda?x.message:x&&x.code==="not_granted"?"Hace falta tu permiso para leer la foto. Repite y acepta.":"No se ha podido leer la receta. Repite la foto con más luz.",true)}}

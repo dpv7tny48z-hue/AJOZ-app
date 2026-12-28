@@ -260,7 +260,7 @@ const mcp = {
       const tab = String(a.range || "").replace(/^'(.*)'!.*$/, "$1").replace(/''/g, "'") || "RECETAS NUEVAS";
       const { data, error } = await sb.functions.invoke("escribir", { body: { hoja: a.spreadsheetId, pestana: tab, values: a.values } });
       if (error) { let c = {}; try { c = await error.context.json() } catch (_) {}
-        throw Object.assign(new Error(c.error === "sin_permiso" ? `Para que la receta se escriba sola en tu hoja, compártela como Editor con este correo: ${c.email}. En Google Sheets: «Compartir» → pega el correo → «Editor» → «Enviar».` : c.error === "solo_google" ? "La receta está guardada en la app. Solo se puede escribir sola en hojas de Google Sheets." : "La receta está guardada en la app. La escritura en tu hoja no está disponible en este momento."), { ayuda: true }); }
+        throw Object.assign(new Error(c.error === "sin_permiso" ? `Para que la receta se escriba sola en tu hoja, compártela como Editor con este correo: ${c.email}. En Google Sheets: «Compartir» → pega el correo → «Editor» → «Enviar».` : c.error === "solo_google" ? "Tu hoja no es de Google, así que no se escribe sola. Para tenerla al día: en Escandallos pulsa «⇩ Descargar escandallos en Excel» y súbelo a tu carpeta." : "La escritura automática en tu hoja aún no está activada. Mientras, en Escandallos pulsa «⇩ Descargar escandallos en Excel»."), { ayuda: true }); }
       return { payload: data };
     }
     throw new Error("No disponible en esta versión");
