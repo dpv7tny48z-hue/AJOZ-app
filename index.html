@@ -471,6 +471,9 @@ section,section *:not(input[type=checkbox]),nav,nav *,header *:not(#pulpoBtn){bo
 b.marca,.marca{font-family:"Barlow Condensed",sans-serif!important;font-weight:800!important;letter-spacing:0!important}
 
 
+html{--hoja:#f3eee6}body{background:color-mix(in srgb,var(--hoja) 30%,#f3eee6)!important;transition:background .3s}
+main>section:not(.hide){border-top:10px solid var(--hoja)!important}
+.soloAdm a[href="#ajustes"]{color:#1b1b1b!important}
 /* ===== botones píldora (estilo obsidian, colores AJOZ) ===== */
 body label.cam,body .two label.cam,body .tres label.cam{border-radius:999px!important;border:1px solid rgba(27,27,27,.25)!important;background:linear-gradient(100deg,#f7f3ec,#e6ded2)!important;color:#1b1b1b!important;box-shadow:0 10px 22px -10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.6)!important;letter-spacing:.08em!important;padding:14px 22px!important;min-height:0!important}
 label.cam:active{transform:translateY(1px)}
@@ -837,7 +840,7 @@ function setMsg(el,t,bad){if(bad&&/^No se ha(n)? podido (guardar|borrar|enviar|r
 /* rutas */
 const SECCOL={recetas:"#c8452d",stock:"#5e7d5b",albaranes:"#3d5a9e",mermas:"#7a5a44",peticiones:"#c97a1e",produccion:"#4f7f86",equipo:"#2f292a",escandallos:"#a8842c",calculos:"#9c4a62",ajustes:"#5b5a6e"};let secAct="";
 function ruta(){const h=location.hash.slice(1)||"recetas";const ok=["recetas","stock","albaranes","mermas","peticiones","produccion"].concat(yo&&esAdm()?["equipo","escandallos","calculos","ajustes"]:[]);const v=ok.includes(h)?h:"recetas";{const e=document.getElementById("apartado");if(e)e.textContent=v==="equipo"?"equipo y control":v==="calculos"?"cálculos":v==="peticiones"?"pedidos":v==="produccion"?"calendario de producción":v;}if(v==="calculos")pintaCalculos();if(v==="produccion")pintaProd();if(v==="escandallos")pintaEsc();
- secAct=v;["recetas","stock","albaranes","mermas","peticiones","produccion","equipo","escandallos","calculos","ajustes"].forEach(x=>$("#v-"+x).classList.toggle("hide",x!==v));
+ secAct=v;try{const C=["#cd422d","#ccae4d","#f6f1e2","#efcaca","#2f292a","#88a3a9"],as=[...document.querySelectorAll("#menu>a")],k=as.findIndex(a=>a.getAttribute("href")==="#"+v);document.documentElement.style.setProperty("--hoja",k<0?"#f3eee6":C[(k+1)%6])}catch(e){};["recetas","stock","albaranes","mermas","peticiones","produccion","equipo","escandallos","calculos","ajustes"].forEach(x=>$("#v-"+x).classList.toggle("hide",x!==v));
  document.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"))}
 
 /* ---- Cálculos: stock + compras + mermas + producción ---- */
