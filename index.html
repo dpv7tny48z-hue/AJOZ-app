@@ -463,6 +463,10 @@ html body #login #lMsg.btnEq,html body #login .btnEq{border:0!important;outline:
 html body #login .pTop,html body #login .pTop select,html body #login #lMsg.btnEq,html body #login .btnEq,html body #login #lAviso{background:transparent!important;color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.7),0 0 12px rgba(0,0,0,.45)!important}html body #login .pTop select option{color:#1b1b1b;text-shadow:none}html body #login .btnEq{border:1px solid rgba(255,255,255,.7)!important}html body #login .frase blockquote,html body #login .frase figcaption,html body #login .pFecha{color:#fff!important}
 #login{filter:saturate(.82) contrast(.96)}
 html body #menu.abierto>a.on,html body #menu.abierto>a[aria-current]{box-shadow:inset 6px 0 0 #1b1b1b!important;opacity:1!important}
+.reTot{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:6px 0 16px}.reT{border:1px solid #1b1b1b;padding:10px 14px;display:flex;flex-direction:column;text-align:center}.reT b{font-family:"Barlow Condensed",sans-serif!important;font-weight:700!important;font-size:34px!important}.reT.lleno{border-color:#c43d2a;color:#c43d2a}
+.reForm label{display:block;margin:8px 0}.reChk{display:flex!important;gap:8px;align-items:center}.reChk input{width:auto!important}
+.reH{margin:18px 0 6px!important;font-size:24px!important}.reL{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:12px 0;border-bottom:1px solid #0002}.reI{flex:1 1 220px;display:flex;flex-direction:column}.reI small{opacity:.75;font-size:14px}.reB{display:flex;flex-wrap:wrap;gap:6px}html body:not(#_1):not(#_2):not(#_3) .reB button,html body:not(#_1):not(#_2):not(#_3) .reB .btn{font-size:14px!important;min-height:34px!important;padding:4px 14px!important}
+.reL.est-cancelada .reI,.reL.est-noshow .reI{opacity:.45;text-decoration:line-through}.reL.est-sentada .reI b{color:#3f6b3c}
 /* ===== estilo D · cartel minimalista ===== */
 :root{--fondo:#f3eee6!important;--tinta:#1b1b1b!important;--lima:#ecb68e!important;--azul:#1b1b1b!important;--em:#5f7f5c!important}
 html,body{background:#f3eee6!important;color:#1b1b1b!important}
@@ -537,6 +541,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
     <a href="#mermas" data-d="Lo que se pierde">Mermas</a>
     <a href="#peticiones" data-d="Lo que falta">Pedidos</a>
     <a href="#produccion" data-d="Tareas por zona y por día">Calendario de producción</a>
+    <a href="#reservas" data-d="Mesas y cubiertos">Reservas</a>
     <a href="#equipo" data-d="Personas y fichajes" id="navEquipo" class="hide">Equipo y control</a>
     <a href="#escandallos" data-d="Coste de cada plato" id="navEsc" class="hide">Escandallos</a>
     <a href="#calculos" data-d="Ventas y compras" id="navCalc" class="hide">Cálculos</a>
@@ -615,6 +620,22 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
     <form id="prForm" class="rq"><input id="prTexto" list="prRecetas" placeholder="Nueva tarea o receta (ej.: repasar copas)" required maxlength="120"><datalist id="prRecetas"></datalist>
      <div id="prMas" class="hide"><p class="prEt">Prioridad</p><div class="prPrios" role="radiogroup" aria-label="Prioridad"><button type="button" data-pp="1" class="p1">Alta</button><button type="button" data-pp="2" class="p2 on">Media</button><button type="button" data-pp="3" class="p3">Baja</button></div><input type="hidden" id="prPrio" value="2"><div class="row"><select id="prRep" aria-label="Repetir"><option value="">Solo este día</option><option value="diaria">Todos los días</option><option value="semanal">Cada semana este día</option></select><button class="pri" type="submit">Añadir</button></div></div><p class="msg" id="prMsg" role="status"></p></form>
     <div id="prLista"></div>
+  </section>
+  <section id="v-reservas" class="hide">
+    <div class="top"><div><h1>Reservas</h1><p>Las mesas de cada día, por turno. Los cubiertos previstos ayudan a planificar producción y pedidos.</p></div></div>
+    <div class="prMesCab"><button type="button" class="ghost" id="reAnt" aria-label="Día anterior">‹</button><h3 id="reDiaNom"></h3><button type="button" class="ghost" id="reSig" aria-label="Día siguiente">›</button></div>
+    <div class="row" style="justify-content:center;margin-bottom:10px"><input type="date" id="reDia" aria-label="Día" style="max-width:200px"><button type="button" class="ghost" id="reHoy">Hoy</button></div>
+    <div id="reTot" class="reTot"></div>
+    <details class="eqS" id="reNueva"><summary>Nueva reserva</summary><div class="eqB">
+     <form id="reForm" class="reForm">
+      <label>Nombre<input id="reNom" required placeholder="Nombre de quien reserva"></label>
+      <label>Teléfono<input id="reTel" inputmode="tel" placeholder="Ej.: 600 000 000"></label>
+      <div class="row"><label style="flex:1">Turno<select id="reTurno"></select></label><label style="flex:1">Hora<input type="time" id="reHora"></label><label style="flex:1">Personas<input id="rePax" inputmode="numeric" value="2"></label></div>
+      <label>Notas<input id="reNotas" placeholder="Alergias, celebración, mesa preferida…"></label>
+      <label class="reChk"><input type="checkbox" id="reSenal"> Pedir señal (pago por adelantado). Se marca como pagada a mano hasta que conectemos el banco.</label>
+      <button class="pri">Guardar reserva</button><p class="msg" id="reMsg" role="status"></p>
+     </form></div></details>
+    <div id="reLista"></div>
   </section>
 
   <section id="v-peticiones" class="hide">
@@ -698,6 +719,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
     <div class="aj" id="ajPartBox"><h2>Partidas de Pedidos</h2><p class="s">Escribe una partida por línea (ej.: Cuarto frío, Pastelería, Sala, Cafetería) y pulsa «Guardar». Son las que se eligen al hacer un pedido.</p><textarea id="ajPartidas" style="min-height:100px"></textarea><label style="display:block;margin-top:12px">Hora límite de pedidos<input type="time" id="ajHoraLim"></label><p class="s">Lo que se pida después de esa hora queda marcado «fuera de hora» y va al pedido del día siguiente. Déjalo vacío si no hay hora límite.</p></div>
     <div class="aj"><h2>Frases de la portada</h2><p class="s">Una por línea. Pon el autor después de « — ». Ejemplo: Cada minuto cuenta — The Bear</p><textarea id="ajFrases"></textarea></div>
     <div class="aj"><h2>Locales</h2><p class="s">Uno por línea.</p><textarea id="ajLocales" style="min-height:80px"></textarea></div>
+    <div class="aj"><h2>Reservas</h2><p class="s">Turnos, uno por línea (ej.: Comida, Cena). Y cuántos cubiertos caben en cada turno.</p><textarea id="ajTurnos" style="min-height:70px"></textarea><label style="display:block;margin-top:10px">Cubiertos máximos por turno<input id="ajAforo" inputmode="numeric" placeholder="Ej.: 60"></label></div>
     <div class="aj"><h2>Zonas de trabajo</h2><p class="s">Una por línea (cocina, sala, cafetería…).</p><textarea id="ajZonas" style="min-height:80px"></textarea></div>
     <div class="aj"><h2>Secciones de recetas</h2><p class="s">Una por línea. Si quitas una sección, sus recetas pasan a «Sin sección».</p><textarea id="ajSecs" style="min-height:120px"></textarea></div>
     <div class="aj"><h2>Color de la marca</h2><div class="colores" id="ajColores"></div><label style="margin-top:10px">Otro color<input type="color" id="ajColor" style="width:80px;min-height:44px"></label></div>
@@ -860,8 +882,8 @@ function setMsg(el,t,bad){if(bad&&/^No se ha(n)? podido (guardar|borrar|enviar|r
 
 /* rutas */
 const SECCOL={recetas:"#c8452d",stock:"#5e7d5b",albaranes:"#3d5a9e",mermas:"#7a5a44",peticiones:"#c97a1e",produccion:"#4f7f86",equipo:"#2f292a",escandallos:"#a8842c",calculos:"#9c4a62",ajustes:"#5b5a6e"};let secAct="";
-function ruta(){const h=location.hash.slice(1)||"recetas";const ok=["recetas","stock","albaranes","mermas","peticiones","produccion"].concat(yo&&esAdm()?["equipo","escandallos","calculos","ajustes"]:[]);const v=ok.includes(h)?h:"recetas";{const e=document.getElementById("apartado");if(e)e.textContent=v==="equipo"?"equipo y control":v==="calculos"?"cálculos":v==="peticiones"?"pedidos":v==="produccion"?"calendario de producción":v;}if(v==="calculos")pintaCalculos();if(v==="produccion")pintaProd();if(v==="escandallos")pintaEsc();
- secAct=v;try{const C=["#c8b898","#c9a65b","#6f8b6f","#2f4d8f","#f0c3bb","#e05a2b","#2f2f2f","#efe4d0","#b9d8d3"],as=[...document.querySelectorAll("#menu>a")],k=as.findIndex(a=>a.getAttribute("href")==="#"+v);document.documentElement.style.setProperty("--hoja",k<0?"#f3eee6":C[(k+1)%9])}catch(e){};["recetas","stock","albaranes","mermas","peticiones","produccion","equipo","escandallos","calculos","ajustes"].forEach(x=>$("#v-"+x).classList.toggle("hide",x!==v));
+function ruta(){const h=location.hash.slice(1)||"recetas";const ok=["recetas","stock","albaranes","mermas","peticiones","produccion","reservas"].concat(yo&&esAdm()?["equipo","escandallos","calculos","ajustes"]:[]);const v=ok.includes(h)?h:"recetas";{const e=document.getElementById("apartado");if(e)e.textContent=v==="equipo"?"equipo y control":v==="calculos"?"cálculos":v==="peticiones"?"pedidos":v==="produccion"?"calendario de producción":v==="reservas"?"reservas":v;}if(v==="calculos")pintaCalculos();if(v==="produccion")pintaProd();if(v==="reservas")pintaRes();if(v==="escandallos")pintaEsc();
+ secAct=v;try{const C=["#c8b898","#c9a65b","#6f8b6f","#2f4d8f","#f0c3bb","#e05a2b","#2f2f2f","#efe4d0","#b9d8d3"],as=[...document.querySelectorAll("#menu>a")],k=as.findIndex(a=>a.getAttribute("href")==="#"+v);document.documentElement.style.setProperty("--hoja",k<0?"#f3eee6":C[(k+1)%9])}catch(e){};["recetas","stock","albaranes","mermas","peticiones","produccion","reservas","equipo","escandallos","calculos","ajustes"].forEach(x=>$("#v-"+x).classList.toggle("hide",x!==v));
  document.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"))}
 
 /* ---- Cálculos: stock + compras + mermas + producción ---- */
@@ -1510,21 +1532,42 @@ function pintaLimite(){const el=$("#petLimite");if(!el)return;const l=ajustes.ho
 setInterval(()=>{try{pintaLimite()}catch(e){}},60000);
 
 try{const l0=localStorage.getItem("ajoz_logo"),pl=document.getElementById("logoPortada");if(l0&&pl){pl.src=l0;pl.classList.remove("hide")}}catch(e){}
+
+/* reservas */
+let resL=[],reDia="";
+const turnos=()=>(ajustes.turnos&&ajustes.turnos.length?ajustes.turnos:["Comida","Cena"]);
+const RES_EST={confirmada:"Confirmada",sentada:"Sentada",noshow:"No vino",cancelada:"Cancelada"};
+function pintaRes(){const L=$("#reLista");if(!L)return;if(!reDia)reDia=fISO(new Date());$("#reDia").value=reDia;
+ const d=new Date(reDia+"T12:00");$("#reDiaNom").textContent=d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"}).toUpperCase();
+ const sel=$("#reTurno"),v=sel.value;sel.innerHTML=turnos().map(t=>`<option>${esc(t)}</option>`).join("");if(turnos().includes(v))sel.value=v;
+ const del=resL.filter(r=>r.dia===reDia),af=+ajustes.aforo||0;
+ $("#reTot").innerHTML=turnos().map(t=>{const x=del.filter(r=>r.turno===t&&r.estado!=="cancelada"),pax=x.reduce((s,r)=>s+(+r.pax||0),0);return `<div class="reT${af&&pax>af?" lleno":""}"><small>${esc(t)}</small><b>${pax}${af?` / ${af}`:""}</b><small>${x.length} reserva${x.length==1?"":"s"}</small></div>`}).join("");
+ L.innerHTML=turnos().map(t=>{const x=del.filter(r=>r.turno===t).sort((a,b)=>String(a.hora||"").localeCompare(String(b.hora||"")));if(!x.length)return "";
+  return `<h3 class="reH">${esc(t)}</h3>`+x.map(r=>{const tel=String(r.tel||"").replace(/\D/g,""),wa=tel?`https://wa.me/${tel.length===9?"34"+tel:tel}?text=${encodeURIComponent(`Hola ${r.nombre}, te confirmamos tu reserva para ${r.pax} el ${d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"})}${r.hora?" a las "+r.hora:""}. ¡Te esperamos!`)}`:"";
+   return `<div class="reL est-${esc(r.estado||"confirmada")}"><div class="reI"><b>${esc(r.hora||"--:--")} · ${esc(r.nombre)} · ${+r.pax||0} pax</b><small>${r.tel?esc(r.tel)+" · ":""}${esc(RES_EST[r.estado||"confirmada"]||"")}${r.senal?" · señal "+(r.senal==="pagada"?"pagada":"pendiente"):""}${r.notas?" · "+esc(r.notas):""}</small></div>
+   <div class="reB">${Object.entries(RES_EST).map(([k,n])=>`<button type="button" class="${(r.estado||"confirmada")===k?"pri":"ghost"}" data-rest="${esc(r.id)}:${k}">${n}</button>`).join("")}${r.senal?`<button type="button" class="${r.senal==="pagada"?"pri":"ghost"}" data-rpag="${esc(r.id)}">${r.senal==="pagada"?"Señal pagada ✓":"Marcar señal pagada"}</button>`:""}${wa?`<a class="btn ghost" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>`:""}${esAdm()||(r.por&&yo&&r.por.id===yo.id)?`<button type="button" class="ghost" data-rdel="${esc(r.id)}" aria-label="Borrar reserva">✕</button>`:""}</div></div>`}).join("")}).join("")||'<p class="s">No hay reservas este día.</p>'}
+$("#reForm").addEventListener("submit",async e=>{e.preventDefault();if(!db||!yo)return;const pax=parseInt($("#rePax").value,10);if(!(pax>0))return setMsg($("#reMsg"),"Pon cuántas personas.",true);
+ try{await db.doc("reservas/"+nid()).set({dia:reDia,turno:$("#reTurno").value,hora:$("#reHora").value,nombre:$("#reNom").value.trim(),tel:$("#reTel").value.trim(),pax,notas:$("#reNotas").value.trim(),senal:$("#reSenal").checked?"pendiente":"",estado:"confirmada",creado:Date.now(),por:por()});
+ ["#reNom","#reTel","#reNotas","#reHora"].forEach(s=>$(s).value="");$("#rePax").value="2";$("#reSenal").checked=false;setMsg($("#reMsg"),"Reserva guardada.")}catch(x){setMsg($("#reMsg"),"No se ha podido guardar.",true)}});
+$("#reLista").addEventListener("click",async e=>{const b=e.target.closest("[data-rest],[data-rdel],[data-rpag]");if(!b||!db)return;if(b.dataset.rpag){const r=resL.find(x=>x.id===b.dataset.rpag);try{await db.doc("reservas/"+r.id).update({senal:r.senal==="pagada"?"pendiente":"pagada",pagoPor:por(),pagoFecha:Date.now()})}catch(x){}return}
+ try{if(b.dataset.rdel){if(confirm("¿Borrar esta reserva?"))await db.doc("reservas/"+b.dataset.rdel).delete()}else{const [id,k]=b.dataset.rest.split(":");await db.doc("reservas/"+id).update({estado:k,cambio:Date.now(),cambioPor:por()})}}catch(x){}});
+const reMover=n=>{const d=new Date((reDia||fISO(new Date()))+"T12:00");d.setDate(d.getDate()+n);reDia=fISO(d);pintaRes()};
+$("#reAnt").onclick=()=>reMover(-1);$("#reSig").onclick=()=>reMover(1);$("#reHoy").onclick=()=>{reDia=fISO(new Date());pintaRes()};$("#reDia").onchange=e=>{if(e.target.value){reDia=e.target.value;pintaRes()}};
 function pintaAjustes(){pintaLogo();if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#v-ajustes"))return;
  $("#ajNombre").value=ajustes.nombre||AJ0.nombre;$("#ajPartidas").value=partidas().join("\n");$("#ajHoraLim").value=ajustes.horaLimite||"";$("#ajHoja").value=ajustes.hoja||"";$("#ajFrases").value=FRASES_LOGIN.map(f=>f[1]?f[0]+" — "+f[1]:f[0]).join("\n");$("#ajLocales").value=[...$("#pLocal").options].map(o=>o.value).join("\n");
- $("#ajZonas").value=[...$("#pArea").options].map(o=>o.value).join("\n");$("#ajSecs").value=SECS.join("\n");$("#ajColor").value=getComputedStyle(document.documentElement).getPropertyValue("--azul").trim()||AJ0.color;
+ $("#ajTurnos").value=turnos().join("\n");$("#ajAforo").value=ajustes.aforo||"";$("#ajZonas").value=[...$("#pArea").options].map(o=>o.value).join("\n");$("#ajSecs").value=SECS.join("\n");$("#ajColor").value=getComputedStyle(document.documentElement).getPropertyValue("--azul").trim()||AJ0.color;
  $("#ajColores").innerHTML=["#c8452d","#2f292a","#88a3a9","#6f8a6c","#78614d","#ccae4d","#3d5a9e","#1620a8"].map(c=>`<button type="button" data-col="${c}" style="background:${c}!important" aria-label="Color ${c}"></button>`).join("")}
 $("#ajColores").addEventListener("click",e=>{const b=e.target.closest("[data-col]");if(b){$("#ajColor").value=b.dataset.col;document.documentElement.style.setProperty("--azul",b.dataset.col)}});
 $("#ajColor").addEventListener("input",e=>document.documentElement.style.setProperty("--azul",e.target.value));
 $("#ajGuardar").onclick=async()=>{if(!db||!esAdm()){setMsg($("#ajMsg"),"Solo la chef puede guardar ajustes.",true);return}
- const d={partidas:lin($("#ajPartidas").value),horaLimite:$("#ajHoraLim").value||"",nombre:$("#ajNombre").value.trim()||AJ0.nombre,hoja:$("#ajHoja").value.trim(),frases:lin($("#ajFrases").value).map(l=>{const i=l.lastIndexOf(" — ");return i>0?{t:l.slice(0,i).trim(),a:l.slice(i+3).trim()}:{t:l,a:""}}),locales:lin($("#ajLocales").value),zonas:lin($("#ajZonas").value),secciones:lin($("#ajSecs").value),color:$("#ajColor").value,editado:Date.now(),editadoPor:por()};
+ const d={partidas:lin($("#ajPartidas").value),turnos:lin($("#ajTurnos").value),aforo:+$("#ajAforo").value||0,horaLimite:$("#ajHoraLim").value||"",nombre:$("#ajNombre").value.trim()||AJ0.nombre,hoja:$("#ajHoja").value.trim(),frases:lin($("#ajFrases").value).map(l=>{const i=l.lastIndexOf(" — ");return i>0?{t:l.slice(0,i).trim(),a:l.slice(i+3).trim()}:{t:l,a:""}}),locales:lin($("#ajLocales").value),zonas:lin($("#ajZonas").value),secciones:lin($("#ajSecs").value),color:$("#ajColor").value,editado:Date.now(),editadoPor:por()};
  try{await db.doc("config/ajustes").set(d);setMsg($("#ajMsg"),"Ajustes guardados. Ya se ven en todos los móviles.")}catch(x){setMsg($("#ajMsg"),"No se han podido guardar.",true)}};
 $("#ajReset").onclick=async e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok="1";b.textContent="¿Seguro? Pulsa otra vez";return}b.dataset.ok="";b.textContent="Volver a lo original";if(!db||!esAdm())return;try{await db.doc("config/ajustes").set({reset:Date.now()});setMsg($("#ajMsg"),"Ajustes originales recuperados.")}catch(x){}};
 $("#secNotasTx").addEventListener("change",async e=>{const s=secSel;if(!s||s==="*"||!db||!esAdm())return;try{await db.doc("config/notasSecciones").set({...secNotas,[s]:e.target.value});setMsg($("#secNotasMsg"),"Notas guardadas.")}catch(x){setMsg($("#secNotasMsg"),"No se han podido guardar.",true)}});
 
 
 /* datos de ejemplo (operadora) */
-const DEMO_COLS=["produccion","peticiones","stock","recetas","personal","mermas","albaranes","movimientos","solicitudes","avisos"];
+const DEMO_COLS=["reservas","produccion","peticiones","stock","recetas","personal","mermas","albaranes","movimientos","solicitudes","avisos"];
 $("#demoCargar").onclick=async()=>{if(!db||!esAdm())return;const t=Date.now();const S=[["Harina de trigo","g",8000,5000,25000,0.9],["Mantequilla","g",1500,2000,8000,9.5],["Huevos","ud",36,24,120,0.22],["Leche entera","ml",6000,4000,20000,1.1],["Azúcar","g",3000,2000,10000,1.2],["Café en grano","g",2500,1000,6000,18],["Jamón ibérico","g",4200,1000,3000,62],["Queso manchego","g",2000,1000,5000,21]];
  const ids={};try{for(const [n,u,c,mi,ma,pr] of S){const id="demo_"+nid();ids[n]=id;await db.doc("stock/"+id).set({nombre:n,unidad:u,cantidad:c,minimo:mi,maximo:ma,precio:pr,proveedor:"Proveedor demo",actualizado:t,demo:true})}
  const ing=(n,q)=>({stockId:ids[n],nombre:n,unidad:S.find(x=>x[0]===n)[1],cantidad:q});
@@ -1809,6 +1852,7 @@ pintaTodo();pintaAlbs();
  db.collection("movimientos").orderBy("fecha","desc").limit(60).onSnapshot(s=>{movs=s.docs.map(d=>d.data());pintaMovs()},()=>{});
  db.collection("albaranes").orderBy("creado","desc").limit(30).onSnapshot(s=>{albs=s.docs.map(d=>({...d.data(),id:d.id}));pintaAlbs();try{pintaStock()}catch(e){}},()=>{});
 db.collection("proveedores").onSnapshot(s=>{proveedores=s.docs.map(d=>({id:d.id,...d.data()}));try{pintaPedidos()}catch(e){}},()=>{});
+ db.collection("reservas").onSnapshot(s=>{resL=s.docs.map(d=>({id:d.id,...d.data()}));pintaRes()},()=>{});
  db.collection("produccion").onSnapshot(s=>{prodT=s.docs.map(d=>({id:d.id,...d.data()}));pintaProd()},()=>{});
  db.collection("peticiones").orderBy("fecha","desc").limit(300).onSnapshot(s=>{peticiones=s.docs.map(d=>({id:d.id,...d.data()}));pintaPet()},()=>{});
  db.collection("mermas").orderBy("fecha","desc").limit(200).onSnapshot(s=>{mermasTodas=s.docs.map(d=>({id:d.id,...d.data()}));const i0=iniMes();mermas=mermasTodas.filter(m=>m.fecha>=i0&&(m.estado||"autorizada")==="autorizada");pintaMermas()},()=>{});
