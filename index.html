@@ -560,7 +560,6 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
     <a href="#mermas" data-d="Lo que se pierde">Mermas</a>
     <a href="#peticiones" data-d="Lo que falta">Pedidos</a>
     <a href="#produccion" data-d="Tareas por zona y por día">Calendario de producción</a>
-    <a href="#reservas" data-d="Mesas y cubiertos">Reservas</a>
     <a href="#equipo" data-d="Personas y fichajes" id="navEquipo" class="hide">Equipo y control</a>
     <a href="#escandallos" data-d="Coste de cada plato" id="navEsc" class="hide">Escandallos</a>
     <a href="#calculos" data-d="Ventas y compras" id="navCalc" class="hide">Cálculos</a>
@@ -940,7 +939,7 @@ function setMsg(el,t,bad){if(bad&&/^No se ha(n)? podido (guardar|borrar|enviar|r
 
 /* rutas */
 const SECCOL={recetas:"#c8452d",stock:"#5e7d5b",albaranes:"#3d5a9e",mermas:"#7a5a44",peticiones:"#c97a1e",produccion:"#4f7f86",equipo:"#2f292a",escandallos:"#a8842c",calculos:"#9c4a62",ajustes:"#5b5a6e"};let secAct="";
-function ruta(){const h=location.hash.slice(1)||"recetas";const ok=["recetas","stock","albaranes","mermas","peticiones","produccion","reservas"].concat(yo&&esAdm()?["equipo","escandallos","calculos","ajustes"]:[]);const v=ok.includes(h)?h:"recetas";{const e=document.getElementById("apartado");if(e)e.textContent=v==="equipo"?"equipo y control":v==="calculos"?"cálculos":v==="peticiones"?"pedidos":v==="produccion"?"calendario de producción":v==="reservas"?"reservas":v;}if(v==="calculos")pintaCalculos();if(v==="produccion")pintaProd();if(v==="reservas")pintaRes();if(v==="escandallos")pintaEsc();
+function ruta(){const h=location.hash.slice(1)||"recetas";const ok=["recetas","stock","albaranes","mermas","peticiones","produccion"].concat(yo&&esAdm()?["equipo","escandallos","calculos","ajustes"]:[]);const v=ok.includes(h)?h:"recetas";{const e=document.getElementById("apartado");if(e)e.textContent=v==="equipo"?"equipo y control":v==="calculos"?"cálculos":v==="peticiones"?"pedidos":v==="produccion"?"calendario de producción":v==="reservas"?"reservas":v;}if(v==="calculos")pintaCalculos();if(v==="produccion")pintaProd();if(v==="reservas")pintaRes();if(v==="escandallos")pintaEsc();
  secAct=v;try{const C=["#c8b898","#c9a65b","#6f8b6f","#2f4d8f","#f0c3bb","#e05a2b","#2f2f2f","#efe4d0","#b9d8d3"],as=[...document.querySelectorAll("#menu>a")],k=as.findIndex(a=>a.getAttribute("href")==="#"+v);document.documentElement.style.setProperty("--hoja",k<0?"#f3eee6":C[(k+1)%9])}catch(e){};["recetas","stock","albaranes","mermas","peticiones","produccion","reservas","equipo","escandallos","calculos","ajustes"].forEach(x=>$("#v-"+x).classList.toggle("hide",x!==v));
  document.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"))}
 
@@ -1652,10 +1651,10 @@ $("#saGuardar").onclick=async()=>{if(!db)return;try{await db.doc("sala/plano").s
 $(".reTabs").addEventListener("click",e=>{const b=e.target.closest("[data-ret]");if(!b)return;document.querySelectorAll(".reTabs button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".rePan").forEach(p=>p.classList.toggle("hide",p.dataset.rep!==b.dataset.ret));if(b.dataset.ret==="nueva")pintaSalaRes();});
 
 /* ajustes por pestañas */
-(()=>{const T=[["general","General",""],["recetas","Recetas","recetas"],["peticiones","Pedidos","peticiones"],["produccion","Producción","produccion"],["reservas","Reservas","reservas"],["escandallos","Escandallos","escandallos"]];
- const ORD=["recetas","stock","albaranes","mermas","peticiones","produccion","reservas","equipo","escandallos","calculos","ajustes"],C=["#c8b898","#c9a65b","#6f8b6f","#2f4d8f","#f0c3bb","#e05a2b","#2f2f2f","#efe4d0","#b9d8d3"],OSC=new Set(["#6f8b6f","#2f4d8f","#e05a2b","#2f2f2f"]);
+(()=>{const T=[["general","General",""],["recetas","Recetas","recetas"],["peticiones","Pedidos","peticiones"],["produccion","Producción","produccion"],["escandallos","Escandallos","escandallos"]];
+ const ORD=["recetas","stock","albaranes","mermas","peticiones","produccion","equipo","escandallos","calculos","ajustes"],C=["#c8b898","#c9a65b","#6f8b6f","#2f4d8f","#f0c3bb","#e05a2b","#2f2f2f","#efe4d0","#b9d8d3"],OSC=new Set(["#6f8b6f","#2f4d8f","#e05a2b","#2f2f2f"]);
  const col=s=>s?C[(ORD.indexOf(s)+1)%9]:"#1b1b1b";
- const MAP={"Secciones de recetas":"recetas","Partidas de Pedidos":"peticiones","Zonas de trabajo":"produccion","Reservas":"reservas","Plano de la sala":"reservas","Reservas desde la web":"reservas","Hoja de escandallos (Google Drive)":"escandallos"};
+ const MAP={"Secciones de recetas":"recetas","Partidas de Pedidos":"peticiones","Zonas de trabajo":"produccion","Reservas":"oculto","Plano de la sala":"oculto","Reservas desde la web":"oculto","Hoja de escandallos (Google Drive)":"escandallos"};
  const S=$("#v-ajustes");S.querySelectorAll(":scope>.aj").forEach(b=>{const t=(b.querySelector("h2")||{}).textContent||"";b.dataset.ajt=MAP[t.trim()]||"general"});
  const bar=$("#ajTabs");bar.innerHTML=T.map(([k,n,s])=>{const c=col(s);return `<button type="button" data-ajk="${k}" style="--c:${c};--t:${OSC.has(c)||!s?"#f6f1e2":"#1b1b1b"}">${n}</button>`}).join("");
  const abre=k=>{bar.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.ajk===k));S.querySelectorAll(":scope>.aj").forEach(b=>b.classList.toggle("ajOff",b.dataset.ajt!==k));if(k==="reservas")pintaSalaEd()};
