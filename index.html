@@ -376,6 +376,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;padding:10px
 #lPaso1 .people{display:flex!important;flex-wrap:wrap;justify-content:center;gap:10px;max-width:720px!important}#lPaso1 .people>button{flex:0 1 200px}
 #lMsg.btnEq:not(:empty){font-family:"Inter Tight",sans-serif!important;font-size:14px!important;font-weight:600!important;letter-spacing:.2em!important;padding:12px 34px!important;overflow:hidden;vertical-align:middle}
 html,body{overflow-x:hidden;max-width:100%}main,section{max-width:100%;box-sizing:border-box}.two.tres>*{min-width:0!important;box-sizing:border-box}.two.tres .cam b{white-space:normal}#secTabs{max-width:100%}
+#logoEmp{height:34px;max-width:120px;object-fit:contain;margin-left:10px;vertical-align:middle}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -400,7 +401,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
 
 <header>
   <div class="ticker" aria-hidden="true"><span>recetas · stock · albaranes · mermas · equipo · control de cocina · recetas · stock · albaranes · mermas · equipo · control de cocina · </span><span>recetas · stock · albaranes · mermas · equipo · control de cocina · recetas · stock · albaranes · mermas · equipo · control de cocina · </span></div>
-  <b class="marca" data-n="AJOZ">AJOZ</b><span id="apartado" aria-live="polite"></span>
+  <b class="marca" data-n="AJOZ">AJOZ</b><img id="logoEmp" class="hide" alt="Logo de la empresa"><span id="apartado" aria-live="polite"></span>
   <div class="barra"><span id="quienTxt"></span><button type="button" id="menuBtn" class="hamb" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button></div>
   <nav aria-label="Secciones" id="menu">
     <button type="button" id="menuX" class="menux" aria-label="Cerrar menú">✕</button>
@@ -553,6 +554,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
      <div class="empG"><label>Correo nuevo<input id="cuMail" type="email" autocomplete="email"></label><button class="ghost" id="cuMailOk" type="button">Cambiar correo</button></div>
      <div class="empG" style="margin-top:10px"><label>Contraseña nueva (mínimo 8)<input id="cuPass" type="password" autocomplete="new-password"></label><label>Repítela<input id="cuPass2" type="password" autocomplete="new-password"></label><button class="ghost" id="cuPassOk" type="button">Cambiar contraseña</button></div>
      <p class="msg" id="cuMsg" role="status"></p></div>
+    <div class="aj"><h2>Logo de la empresa</h2><p class="s">Sale arriba en la app, en todos los móviles del equipo. Mejor en PNG con fondo transparente.</p><div class="row" style="align-items:center;gap:14px"><img id="ajLogoVer" alt="" style="max-height:64px;max-width:160px;display:none"><label class="btn ghost" style="cursor:pointer">Subir logo<input id="ajLogo" type="file" accept="image/*" style="display:none"></label><button class="ghost" id="ajLogoQuitar" type="button">Quitar logo</button></div><p class="msg" id="logoMsg" role="status"></p></div>
     <div class="aj"><h2>Nombre de la app</h2><p class="s">Por defecto AJOZ. El nombre de tu restaurante va en «Locales».</p><input id="ajNombre" maxlength="24"></div>
     <div class="aj"><h2>Hoja de escandallos (Google Drive)</h2><p class="s">Pega el enlace de tu hoja de Google. Las recetas nuevas por foto se guardan ahí, en una pestaña «RECETAS NUEVAS». Déjalo vacío si no usas Drive.</p><input id="ajHoja" placeholder="https://docs.google.com/spreadsheets/d/…"><button type="button" class="ghost" id="ajImportar" style="margin-top:10px">⇩ Importar recetas de esta hoja</button><p class="msg" id="ajImpMsg"></p></div>
     <div class="aj"><h2>Partidas</h2><p class="s">Una por línea. Salen en Peticiones.</p><textarea id="ajPartidas" style="min-height:100px"></textarea></div>
@@ -1253,7 +1255,24 @@ function aplicaAjustes(){if(!FR0)FR0=FRASES_LOGIN.slice();
  {const n=(ajustes.nombre||AJ0.nombre).toUpperCase();document.querySelectorAll("#lTit,header b.marca").forEach(e=>{e.textContent=n;e.dataset.n=n});document.title=n+" · Control de cocina";{const s=$("#rEnlSub");if(s)s.textContent=ajustes.hoja?"✓ Enlazados · toca para cambiar el enlace":"Pega el enlace de tu hoja: Google, Excel, OneDrive, Dropbox…"};try{pintaPuestos()}catch(e){}HOJA=((ajustes.hoja||"").match(/[-\w]{25,}/)||[""])[0];}
  document.documentElement.style.setProperty("--azul",/^#[0-9a-f]{6}$/i.test(ajustes.color||"")?ajustes.color:AJ0.color);
  try{pintaLista()}catch(e){}try{pintaPet()}catch(e){}pintaAjustes()}
-function pintaAjustes(){if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#v-ajustes"))return;
+
+/* cuenta de acceso (solo en la web) */
+(function(){const C=()=>window.AJOZ_CUENTA,M=t=>{$("#cuMsg").textContent=t};
+ const pinta=async()=>{const c=C();$("#cuEmail").textContent=c?"Correo actual: "+(await c.email()):"Esto se cambia en la app web de cada empresa."};
+ setTimeout(pinta,800);
+ $("#cuMailOk").onclick=async()=>{const c=C();if(!c)return M("Esto se cambia en la app web.");const m=$("#cuMail").value.trim();if(!/^\S+@\S+\.\S+$/.test(m))return M("Escribe un correo válido.");M("Cambiando…");const e=await c.cambiarEmail(m);M(e?"No se ha podido: "+e:"Te hemos enviado un correo a "+m+". Abre el enlace para confirmarlo. Hasta entonces sigues entrando con el correo de antes.")};
+ $("#cuPassOk").onclick=async()=>{const c=C();if(!c)return M("Esto se cambia en la app web.");const a=$("#cuPass").value,b=$("#cuPass2").value;if(a.length<8)return M("La contraseña debe tener al menos 8 caracteres.");if(a!==b)return M("Las dos contraseñas no son iguales.");M("Cambiando…");const e=await c.cambiarClave(a);$("#cuPass").value=$("#cuPass2").value="";M(e?"No se ha podido: "+e:"✓ Contraseña cambiada. La próxima vez entra con la nueva.")};
+})();
+
+/* logo de la empresa */
+(function(){const M=(t,b)=>{const m=$("#logoMsg");m.textContent=t;m.classList.toggle("bad",!!b)};
+ $("#ajLogo").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(!esAdm())return M("Solo la administración puede cambiar el logo.",true);M("Subiendo…");
+  try{const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=URL.createObjectURL(f)});const s=Math.min(1,400/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  await db.doc("config/ajustes").update({logo:c.toDataURL("image/png")});M("✓ Logo guardado. Ya sale en la app.")}catch(x){M("No se ha podido subir. Prueba con otra imagen (PNG o JPG).",true)}};
+ $("#ajLogoQuitar").onclick=async()=>{if(!esAdm())return;try{await db.doc("config/ajustes").update({logo:""});M("Logo quitado.")}catch(x){M("No se ha podido quitar.",true)}};
+})();
+function pintaLogo(){const l=ajustes.logo||"",i=$("#logoEmp"),v=$("#ajLogoVer");if(i){i.src=l;i.classList.toggle("hide",!l)}if(v){v.src=l;v.style.display=l?"":"none"}}
+function pintaAjustes(){pintaLogo();if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#v-ajustes"))return;
  $("#ajNombre").value=ajustes.nombre||AJ0.nombre;$("#ajPartidas").value=partidas().join("\n");$("#ajHoja").value=ajustes.hoja||"";$("#ajFrases").value=FRASES_LOGIN.map(f=>f[1]?f[0]+" — "+f[1]:f[0]).join("\n");$("#ajLocales").value=[...$("#pLocal").options].map(o=>o.value).join("\n");
  $("#ajZonas").value=[...$("#pArea").options].map(o=>o.value).join("\n");$("#ajSecs").value=SECS.join("\n");$("#ajColor").value=getComputedStyle(document.documentElement).getPropertyValue("--azul").trim()||AJ0.color;
  $("#ajColores").innerHTML=["#1620a8","#0e1577","#c8202a","#1f6b3a","#0d0d0d","#e05a1c"].map(c=>`<button type="button" data-col="${c}" style="background:${c}!important" aria-label="Color ${c}"></button>`).join("")}
@@ -1571,14 +1590,6 @@ db.collection("proveedores").onSnapshot(s=>{proveedores=s.docs.map(d=>({id:d.id,
   css+=`@keyframes pata${i}{from{transform:rotate(-${A[i]}deg)}to{transform:rotate(${A[i]}deg)}}`}
  const c=new Image();c.src="pulpo.png";c.alt="";c.className="pCab";const mk="radial-gradient(ellipse 19% 26% at 50% 33%,#000 70%,transparent 100%)";c.style.cssText=`-webkit-mask:${mk};mask:${mk}`;w.appendChild(c);
  const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);w.classList.add("vivo")})();
-
-/* cuenta de acceso (solo en la web) */
-(function(){const $=s=>document.querySelector(s),C=()=>window.AJOZ_CUENTA,M=t=>{$("#cuMsg").textContent=t};
- const pinta=async()=>{const c=C();$("#cuEmail").textContent=c?"Correo actual: "+(await c.email()):"Esto se cambia en la app web de cada empresa."};
- setTimeout(pinta,800);
- $("#cuMailOk").onclick=async()=>{const c=C();if(!c)return M("Esto se cambia en la app web.");const m=$("#cuMail").value.trim();if(!/^\S+@\S+\.\S+$/.test(m))return M("Escribe un correo válido.");M("Cambiando…");const e=await c.cambiarEmail(m);M(e?"No se ha podido: "+e:"Te hemos enviado un correo a "+m+". Abre el enlace para confirmarlo. Hasta entonces sigues entrando con el correo de antes.")};
- $("#cuPassOk").onclick=async()=>{const c=C();if(!c)return M("Esto se cambia en la app web.");const a=$("#cuPass").value,b=$("#cuPass2").value;if(a.length<8)return M("La contraseña debe tener al menos 8 caracteres.");if(a!==b)return M("Las dos contraseñas no son iguales.");M("Cambiando…");const e=await c.cambiarClave(a);$("#cuPass").value=$("#cuPass2").value="";M(e?"No se ha podido: "+e:"✓ Contraseña cambiada. La próxima vez entra con la nueva.")};
-})();
 </script>
 </body>
 </html>
