@@ -332,7 +332,7 @@ main h1{margin:8px 0 12px!important}
 #secTabs{gap:6px!important;margin:6px 0!important}
 #v-recetas hr,#v-recetas .sep{margin:10px 0!important}
 .cGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 16px}.cK{border:1px solid var(--linea,#ccc);border-radius:14px;padding:14px;text-align:center}.cK b{display:block;font-size:1.5rem;margin-top:4px}.cK small{opacity:.7}.cBar{display:flex;align-items:center;gap:10px;margin:6px 0}.cBar span:first-child{width:min(150px,30%);flex:none}.cBar em{font-size:.9em}.cBar i{display:block;height:12px;border-radius:6px;background:var(--azul,#c8452d)}.cBar em{font-style:normal;white-space:nowrap}
-#pulpoBtn{position:fixed;right:18px;bottom:18px;z-index:60;width:58px;height:58px;border-radius:50%;font-size:28px;padding:0;background:var(--azul,#c8452d);color:#fff;border:0;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+#pulpoBtn{position:fixed;right:18px;bottom:18px;z-index:10000;width:58px;height:58px;border-radius:50%;font-size:28px;padding:0;background:var(--azul,#c8452d);color:#fff;border:0;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
 #pulpoChat{position:fixed;right:18px;bottom:88px;z-index:61;width:min(400px,calc(100vw - 24px));height:min(600px,calc(100vh - 120px));display:flex;flex-direction:column;background:var(--fondo,#eae8e3);border:1px solid #0003;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);overflow:hidden}
 #pulpoChat.hide{display:none}.pcHead{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--azul,#c8452d);color:#fff}.pcHead button{background:none;border:0;color:#fff;font-size:18px;cursor:pointer;padding:4px 8px;min-height:0}
 #pulpoLog{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}.pcM{max-width:88%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;line-height:1.4;font-size:.95rem;text-align:left}.pcM.yo{align-self:flex-end;background:var(--azul,#c8452d);color:#fff}.pcM.el{align-self:flex-start;background:#fff;color:#111}
@@ -385,6 +385,7 @@ html,body{overflow-x:hidden;max-width:100%}main,section{max-width:100%;box-sizin
 #prSemana button{border-radius:14px!important;border:1px solid #0002!important;background:#fffaf0!important;color:var(--tinta)!important;min-height:64px!important;padding:6px 2px!important}#prSemana button.on{background:var(--azul)!important;color:#fff!important;border-color:var(--azul)!important}#prSemana button.on small{color:#fff!important}#prSemana button.hoy:not(.on){border:2px solid var(--azul)!important}
 #prAnt,#prSig{min-width:40px!important;padding:0!important}#prForm .row button.pri{background:var(--azul)!important;color:#fff!important;border-color:var(--azul)!important}
 .prT b{text-transform:none!important;font-size:15px!important;letter-spacing:0!important}.prT small{text-transform:none!important;letter-spacing:0!important;font-weight:400!important}.prT [data-prx]{min-height:36px!important;width:36px!important;padding:0!important;border:0!important;background:transparent!important;opacity:.5}
+nav a[href="#recetas"]{border-left:6px solid #c8452d!important}nav a[href="#stock"]{border-left:6px solid #5e7d5b!important}nav a[href="#albaranes"]{border-left:6px solid #3d5a9e!important}nav a[href="#mermas"]{border-left:6px solid #7a5a44!important}nav a[href="#peticiones"]{border-left:6px solid #c97a1e!important}nav a[href="#produccion"]{border-left:6px solid #4f7f86!important}nav a[href="#equipo"]{border-left:6px solid #2f292a!important}nav a[href="#escandallos"]{border-left:6px solid #a8842c!important}nav a[href="#calculos"]{border-left:6px solid #9c4a62!important}nav a[href="#ajustes"]{border-left:6px solid #5b5a6e!important}nav a{padding-left:12px!important}
 /* filtro vintage */
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:.07;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 </style>
@@ -741,8 +742,9 @@ function aBase2(q,u,cq,cu){q=Number(String(q).replace(",","."))||0;if(esEnvase(u
 function setMsg(el,t,bad){if(bad&&/^No se ha(n)? podido (guardar|borrar|enviar|registrar|crear|cargar)/.test(t||"")&&!/internet/.test(t))t+=" Revisa que tienes internet y vuelve a intentarlo. Si sigue pasando, cierra la app del todo y ábrela otra vez.";el.textContent=t||"";el.classList.toggle("bad",!!bad)}
 
 /* rutas */
+const SECCOL={recetas:"#c8452d",stock:"#5e7d5b",albaranes:"#3d5a9e",mermas:"#7a5a44",peticiones:"#c97a1e",produccion:"#4f7f86",equipo:"#2f292a",escandallos:"#a8842c",calculos:"#9c4a62",ajustes:"#5b5a6e"};let secAct="";
 function ruta(){const h=location.hash.slice(1)||"recetas";const ok=["recetas","stock","albaranes","mermas","peticiones","produccion"].concat(yo&&esAdm()?["equipo","escandallos","calculos","ajustes"]:[]);const v=ok.includes(h)?h:"recetas";{const e=document.getElementById("apartado");if(e)e.textContent=v==="equipo"?"equipo y control":v==="calculos"?"cálculos":v;}if(v==="calculos")pintaCalculos();if(v==="produccion")pintaProd();if(v==="escandallos")pintaEsc();
- ["recetas","stock","albaranes","mermas","peticiones","produccion","equipo","escandallos","calculos","ajustes"].forEach(x=>$("#v-"+x).classList.toggle("hide",x!==v));
+ secAct=v;document.documentElement.style.setProperty("--azul",SECCOL[v]);["recetas","stock","albaranes","mermas","peticiones","produccion","equipo","escandallos","calculos","ajustes"].forEach(x=>$("#v-"+x).classList.toggle("hide",x!==v));
  document.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"))}
 
 /* ---- Cálculos: stock + compras + mermas + producción ---- */
@@ -1273,7 +1275,7 @@ function aplicaAjustes(){if(!FR0)FR0=FRASES_LOGIN.slice();
  opts($("#pArea"),ajustes.zonas&&ajustes.zonas.length?ajustes.zonas:AJ0.zonas,"mc_area");
  SECS=ajustes.secciones&&ajustes.secciones.length?ajustes.secciones:AJ0.secciones;if(!SECS.includes("Platos terminados"))SECS=["Platos terminados",...SECS];
  {const n=(ajustes.nombre||AJ0.nombre).toUpperCase();document.querySelectorAll("#lTit,header b.marca").forEach(e=>{e.textContent=n;e.dataset.n=n});document.title=n+" · Control de cocina";{const s=$("#rEnlSub");if(s)s.textContent=ajustes.hoja?"✓ Enlazados · toca para cambiar el enlace":"Pega el enlace de tu hoja: Google, Excel, OneDrive, Dropbox…"};try{pintaPuestos()}catch(e){}HOJA=((ajustes.hoja||"").match(/[-\w]{25,}/)||[""])[0];}
- document.documentElement.style.setProperty("--azul",/^#[0-9a-f]{6}$/i.test(ajustes.color||"")?ajustes.color:AJ0.color);
+ document.documentElement.style.setProperty("--azul",SECCOL[secAct]||(/^#[0-9a-f]{6}$/i.test(ajustes.color||"")?ajustes.color:AJ0.color));
  try{pintaLista()}catch(e){}try{pintaPet()}catch(e){}pintaAjustes()}
 
 /* cuenta de acceso (solo en la web) */
