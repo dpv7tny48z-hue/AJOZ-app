@@ -299,7 +299,7 @@ nav#menu{inset:0 0 0 auto!important;width:min(320px,82vw)!important;justify-cont
 nav#menu a{min-height:54px!important;font-size:22px!important;justify-content:flex-start!important;padding-inline:22px!important}
 nav#menu button:not(.menux){margin:16px 22px!important;font-size:13px}
 body.menuOn::after{content:"";position:fixed;inset:0;z-index:59;background:#0d0d0d55}
-@media(prefers-reduced-motion:no-preference){nav#menu.abierto{animation:entra .22s ease-out}@keyframes entra{from{transform:translateX(100%)}}}
+@media(prefers-reduced-motion:no-preference){nav#menu.abierto{animation:entra .22s ease-out}@keyframes entraD{from{transform:translateX(100%)}to{transform:none}}@keyframes entra{from{transform:translateX(100%)}}}
 /* menú: color al pasar el ratón */
 nav#menu a{transition:background .15s,color .15s}
 @media(hover:hover){nav#menu a:hover,nav#menu a:focus-visible{background:var(--azul)!important;color:var(--lima)!important;-webkit-text-fill-color:var(--lima)}}
@@ -387,8 +387,8 @@ html,body{overflow-x:hidden;max-width:100%}main,section{max-width:100%;box-sizin
 .prT b{text-transform:none!important;font-size:15px!important;letter-spacing:0!important}.prT small{text-transform:none!important;letter-spacing:0!important;font-weight:400!important}.prT [data-prx]{min-height:36px!important;width:36px!important;padding:0!important;border:0!important;background:transparent!important;opacity:.5}
 
 /* menú en fichas vintage */
-nav#menu.abierto{position:fixed!important;inset:0!important;z-index:10001!important;width:100vw!important;max-width:none!important;height:100dvh!important;display:grid!important;grid-template-columns:1fr!important;grid-auto-rows:minmax(92px,auto)!important;align-content:start!important;gap:0!important;padding:0!important;margin:0!important;background:#2f292a!important;overflow:auto!important;animation:entra .22s ease-out}
-nav#menu.abierto>a{position:relative;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;padding:22px 18px!important;margin:0!important;border:0!important;text-decoration:none!important;font-family:"Barlow Condensed",sans-serif!important;font-weight:800!important;font-size:clamp(22px,6vw,34px)!important;line-height:.95!important;text-transform:uppercase!important;letter-spacing:.02em!important;color:#cd422d!important;background:#f6f1e2!important;overflow:hidden}
+nav#menu.abierto{position:fixed!important;inset:0 0 0 auto!important;left:auto!important;z-index:10001!important;width:min(340px,78vw)!important;max-width:78vw!important;height:100dvh!important;box-shadow:-12px 0 30px #0004!important;display:grid!important;grid-template-columns:1fr!important;grid-auto-rows:minmax(92px,auto)!important;align-content:start!important;gap:0!important;padding:0!important;margin:0!important;background:#2f292a!important;overflow:auto!important;animation:entraD .25s ease-out!important}
+nav#menu.abierto>a{position:relative;display:flex!important;min-height:84px!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;padding:22px 18px!important;margin:0!important;border:0!important;text-decoration:none!important;font-family:"Barlow Condensed",sans-serif!important;font-weight:800!important;font-size:clamp(20px,5vw,28px)!important;line-height:.95!important;text-transform:uppercase!important;letter-spacing:.02em!important;color:#cd422d!important;background:#f6f1e2!important;overflow:hidden}
 nav#menu.abierto>a::after{content:attr(data-d);display:block;margin-top:6px;font-family:Newsreader,serif!important;font-weight:400!important;font-size:14px!important;text-transform:none!important;letter-spacing:0!important;color:#2f292a;opacity:.85}
 nav#menu.abierto>a::before{content:"";position:absolute;top:-22px;left:50%;width:44px;height:44px;margin-left:-22px;border-radius:50%!important;background:inherit;filter:brightness(.88)}
 nav#menu.abierto>a:nth-of-type(6n+1){background:#ccae4d!important}
@@ -398,9 +398,9 @@ nav#menu.abierto>a:nth-of-type(6n+4){background:#2f292a!important;color:#cd422d!
 nav#menu.abierto>a:nth-of-type(6n+4)::after{color:#f6f1e2}
 nav#menu.abierto>a:nth-of-type(6n+5){background:#88a3a9!important}
 nav#menu.abierto>a:nth-of-type(6n){background:#cd422d!important;color:#f6f1e2!important}
-nav#menu.abierto>a[aria-current]{box-shadow:inset 0 0 0 4px #2f292a!important;color:#cd422d!important;opacity:1!important}nav#menu.abierto>a[aria-current]::after{color:#2f292a!important;opacity:.85!important}
+html body nav#menu.abierto>a[aria-current],html body nav#menu.abierto>a[aria-current=page]{-webkit-text-fill-color:#cd422d!important;filter:none!important;box-shadow:inset 0 0 0 4px #2f292a!important;color:#cd422d!important;opacity:1!important}nav#menu.abierto>a[aria-current]::after{color:#2f292a!important;opacity:.85!important}
 nav#menu.abierto>a.hide{display:none!important}
-nav#menu.abierto #menuX{position:fixed!important;top:12px;right:12px;z-index:10002;width:44px;height:44px;border-radius:50%!important;background:#2f292a!important;color:#f6f1e2!important;border:0!important}
+nav#menu.abierto #menuX{position:fixed!important;top:12px;right:calc(min(340px,78vw) + 10px);z-index:10002;width:44px;height:44px;border-radius:50%!important;background:#2f292a!important;color:#f6f1e2!important;border:0!important}
 nav#menu.abierto #menuSalir{grid-column:1/-1;min-height:64px;background:#2f292a!important;color:#f6f1e2!important;border:0!important;font-family:"Barlow Condensed",sans-serif!important;font-weight:700!important;text-transform:uppercase!important;letter-spacing:.1em!important;font-size:18px!important}
 /* ===== estilo D · cartel minimalista ===== */
 :root{--fondo:#f3eee6!important;--tinta:#1b1b1b!important;--lima:#ecb68e!important;--azul:#1b1b1b!important;--em:#5f7f5c!important}
@@ -458,7 +458,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
     <a href="#albaranes" data-d="Entradas de proveedor">Albaranes</a>
     <a href="#mermas" data-d="Lo que se pierde">Mermas</a>
     <a href="#peticiones" data-d="Lo que falta">Peticiones</a>
-    <a href="#produccion" data-d="Tareas del día">Producción</a>
+    <a href="#produccion" data-d="Tareas por zona y por día">Calendario de producción</a>
     <a href="#equipo" data-d="Personas y fichajes" id="navEquipo" class="hide">Equipo y control</a>
     <a href="#escandallos" data-d="Coste de cada plato" id="navEsc" class="hide">Escandallos</a>
     <a href="#calculos" data-d="Ventas y compras" id="navCalc" class="hide">Cálculos</a>
@@ -531,7 +531,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
   </section>
 
   <section id="v-produccion" class="hide">
-    <div class="top"><div><h1>Producción</h1><p>Lo que hay que hacer cada día en cada zona, por prioridad. Cuando se hace, se tacha.</p></div></div>
+    <div class="top"><div><h1>Calendario de producción</h1><p>Lo que hay que hacer cada día en cada zona, por prioridad. Cuando se hace, se tacha.</p></div></div>
     <div class="prTabs" id="prTabs" role="tablist"></div>
     <div class="prDias"><button type="button" class="ghost" id="prAnt" aria-label="Semana anterior">‹</button><div id="prSemana"></div><button type="button" class="ghost" id="prSig" aria-label="Semana siguiente">›</button></div>
     <form id="prForm" class="rq"><input id="prTexto" list="prRecetas" placeholder="Nueva tarea o receta (ej.: repasar copas)" required maxlength="120"><datalist id="prRecetas"></datalist>
