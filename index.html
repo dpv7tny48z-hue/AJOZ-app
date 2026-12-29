@@ -480,6 +480,7 @@ html body #menu.abierto>a.on,html body #menu.abierto>a[aria-current]{box-shadow:
 .leyL,.leyO,.leyS{display:inline-block;padding:0 8px;margin-right:4px;font-size:13px}.leyL{background:#cfe6c8}.leyO{background:#ccc}.leyS{background:#1b1b1b;color:#f3eee6}
 details.reL{display:block;padding:0;border-bottom:1px solid #0002}details.reL>summary{list-style:none;cursor:pointer;padding:12px 0}details.reL>summary::-webkit-details-marker{display:none}details.reL>summary b::after{content:" ▾";opacity:.4;font-size:12px}details.reL[open]>summary b::after{content:" ▴"}details.reL .reB{padding:0 0 14px}
 .ajTabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8) .ajTabs button{background:var(--c)!important;color:var(--t)!important;border:1px solid #1b1b1b!important;opacity:.6;flex:1 1 30%}html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8) .ajTabs button.on{opacity:1;outline:3px solid #1b1b1b;outline-offset:2px}html body #v-ajustes>.aj.ajOff{display:none!important}
+.reCal{position:relative;display:inline-flex;align-items:center}html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8) #reCalBtn{background:none!important;border:0!important;box-shadow:none!important;padding:4px!important;min-height:0!important;color:#1b1b1b!important}#reDia{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;border:0;padding:0}#v-reservas .prMesCab{gap:6px}
 /* ===== estilo D · cartel minimalista ===== */
 :root{--fondo:#f3eee6!important;--tinta:#1b1b1b!important;--lima:#ecb68e!important;--azul:#1b1b1b!important;--em:#5f7f5c!important}
 html,body{background:#f3eee6!important;color:#1b1b1b!important}
@@ -639,9 +640,8 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
     <div class="reTabs" role="tablist"><button type="button" data-ret="dia" class="on">Día</button><button type="button" data-ret="nueva">Nueva reserva</button></div>
 
     <div class="rePan" data-rep="dia">
-     <div class="prMesCab"><button type="button" class="ghost" id="reAnt" aria-label="Día anterior">‹</button><h3 id="reDiaNom"></h3><button type="button" class="ghost" id="reSig" aria-label="Día siguiente">›</button></div>
-     <div class="reFila"><input type="date" id="reDia" aria-label="Elegir día"><button type="button" class="ghost" id="reHoy">Hoy</button></div>
-     <div id="reTot" class="reTot"></div>
+     <div class="prMesCab"><button type="button" class="ghost" id="reAnt" aria-label="Día anterior">‹</button><h3 id="reDiaNom"></h3><span class="reCal"><button type="button" id="reCalBtn" aria-label="Elegir día en el calendario"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button><input type="date" id="reDia" tabindex="-1" aria-hidden="true"><button type="button" id="reHoy" hidden></button></span><button type="button" class="ghost" id="reSig" aria-label="Día siguiente">›</button></div>
+          <div id="reTot" class="reTot"></div>
      <div id="reCocina" class="reCocina"></div>
      <div id="reLista"></div>
     </div>
@@ -1651,6 +1651,8 @@ $(".reTabs").addEventListener("click",e=>{const b=e.target.closest("[data-ret]")
  const bar=$("#ajTabs");bar.innerHTML=T.map(([k,n,s])=>{const c=col(s);return `<button type="button" data-ajk="${k}" style="--c:${c};--t:${OSC.has(c)||!s?"#f6f1e2":"#1b1b1b"}">${n}</button>`}).join("");
  const abre=k=>{bar.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.ajk===k));S.querySelectorAll(":scope>.aj").forEach(b=>b.classList.toggle("ajOff",b.dataset.ajt!==k));if(k==="reservas")pintaSalaEd()};
  bar.addEventListener("click",e=>{const b=e.target.closest("[data-ajk]");if(b)abre(b.dataset.ajk)});abre("general")})();
+
+$("#reCalBtn").onclick=()=>{const i=$("#reDia");try{i.showPicker()}catch(x){i.focus();i.click()}};
 function pintaAjustes(){pintaLogo();if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#v-ajustes"))return;
  $("#ajNombre").value=ajustes.nombre||AJ0.nombre;$("#ajPartidas").value=partidas().join("\n");$("#ajHoraLim").value=ajustes.horaLimite||"";$("#ajHoja").value=ajustes.hoja||"";$("#ajFrases").value=FRASES_LOGIN.map(f=>f[1]?f[0]+" — "+f[1]:f[0]).join("\n");$("#ajLocales").value=[...$("#pLocal").options].map(o=>o.value).join("\n");
  $("#ajTurnos").value=turnos().join("\n");$("#ajAforo").value=ajustes.aforo||"";$("#ajZonas").value=[...$("#pArea").options].map(o=>o.value).join("\n");$("#ajSecs").value=SECS.join("\n");$("#ajColor").value=getComputedStyle(document.documentElement).getPropertyValue("--azul").trim()||AJ0.color;
