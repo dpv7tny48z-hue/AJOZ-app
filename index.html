@@ -579,11 +579,11 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
     <div class="split">
       <div>
         <div class="row" style="margin-bottom:12px"><input id="buscar" type="search" placeholder="Buscar receta" aria-label="Buscar receta" style="flex:1"><button class="pri soloAdm" id="nuevaReceta" type="button">+ Receta</button></div>
-        <div class="two tres soloAdm" style="margin-bottom:12px"><label class="cam"><b>📷 Foto receta nueva</b><span>Hazle una foto a la receta escrita: se crea, se escandalla y va al Drive.</span><input type="file" id="rFotoCam" accept="image/*" capture="environment"></label>
-        <label class="cam"><b>📎 Subir receta</b><span>Cualquier foto o archivo: PDF, Word, Excel…</span><input type="file" id="rFotoFile"></label>
-        <button type="button" class="cam" id="rEnlBtn"><b>🔗 Enlazar escandallos</b><span id="rEnlSub">Pega el enlace de tu hoja: Google, Excel, OneDrive, Dropbox…</span></button></div>
+        <div class="two tres soloAdm" style="margin-bottom:12px"><label class="cam"><b>Foto receta nueva</b><span>Hazle una foto a la receta escrita: se crea, se escandalla y va al Drive.</span><input type="file" id="rFotoCam" accept="image/*" capture="environment"></label>
+        <label class="cam"><b>Subir receta</b><span>Cualquier foto o archivo: PDF, Word, Excel…</span><input type="file" id="rFotoFile"></label>
+        <button type="button" class="cam" id="rEnlBtn"><b>Enlazar escandallos</b><span id="rEnlSub">Pega el enlace de tu hoja: Google, Excel, OneDrive, Dropbox…</span></button></div>
         <p class="msg hide" id="rFotoMsg" role="status"></p>
-        <details class="soloAdm" id="rDrive" style="margin-bottom:6px"><summary id="rDriveSum" style="display:none">🔗 Enlazar escandallos ▾</summary><div class="row" style="margin-top:8px"><input id="rHoja" placeholder="Pega el enlace de tus escandallos (Google, Excel, OneDrive, Dropbox…)" aria-label="Enlace de los escandallos" style="flex:1"><button class="ghost" id="rEnlazar" type="button">🔗 Enlazar escandallos</button></div></details><p class="msg" id="rDriveMsg"></p><button class="hide" id="syncDrive" type="button"></button><p class="hide" id="syncMsg"></p>
+        <details class="soloAdm" id="rDrive" style="margin-bottom:6px"><summary id="rDriveSum" style="display:none">Enlazar escandallos ▾</summary><div class="row" style="margin-top:8px"><input id="rHoja" placeholder="Pega el enlace de tus escandallos (Google, Excel, OneDrive, Dropbox…)" aria-label="Enlace de los escandallos" style="flex:1"><button class="ghost" id="rEnlazar" type="button">Enlazar escandallos</button></div></details><p class="msg" id="rDriveMsg"></p><button class="hide" id="syncDrive" type="button"></button><p class="hide" id="syncMsg"></p>
         <div class="chips" id="secTabs" style="margin:0 0 12px"></div>
         <div class="soloAdm" style="margin:0 0 14px"><div class="row" style="justify-content:center"><button type="button" class="ghost" id="secAdd">+ Añadir sección</button><button type="button" class="ghost" id="secEdit">Modificar secciones</button></div>
         <div id="secEditBox" class="hide" style="margin-top:10px"><p class="s">Una sección por línea. Cambia el nombre, el orden o borra una línea.</p><textarea id="secEditTx" style="min-height:140px;text-align:center"></textarea><div class="row" style="justify-content:center"><button type="button" class="pri" id="secGuardar">Guardar secciones</button></div></div><p class="msg" id="secMsg" role="status"></p></div>
@@ -596,8 +596,8 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
 
   <section id="v-stock" class="hide">
     <div class="top"><div><h1>Stock</h1><p>Lo que hay en la cocina ahora. Se descuenta al hacer recetas y se suma al subir albaranes.</p></div><div class="row"><input id="buscarStock" type="search" placeholder="Buscar producto" aria-label="Buscar producto" style="width:220px"><button class="pri soloAdm hide" id="nuevoProd" type="button">+ Producto</button></div></div>
-    <div class="two" style="margin-bottom:16px"><label class="cam"><b>📷 Foto albarán</b><span>Se abre la cámara y se suma al stock.</span><input type="file" id="sAlbCam" accept="image/*" capture="environment"></label>
-    <label class="cam"><b>📎 Subir albarán</b><span>Documentos descargados (PDF y otros archivos).</span><input type="file" id="sAlbFile"></label></div>
+    <div class="two" style="margin-bottom:16px"><label class="cam"><b>Foto albarán</b><span>Se abre la cámara y se suma al stock.</span><input type="file" id="sAlbCam" accept="image/*" capture="environment"></label>
+    <label class="cam"><b>Subir albarán</b><span>Documentos descargados (PDF y otros archivos).</span><input type="file" id="sAlbFile"></label></div>
     <p class="msg bad hide" id="sAlarma" role="alert"></p><p class="msg bad hide" id="sMin" role="alert"></p><div class="hero" id="sHero" style="margin-bottom:20px"><div><div class="k">Dinero retenido en materia prima</div><div class="v" id="valStock">0 €</div></div><div><div class="k">Productos sin precio</div><div class="v" id="sinPrecio">0</div></div></div>
     <div class="scroll"><table class="stack"><thead><tr><th>Producto</th><th>Hay</th><th class="noAdm">Mínimo</th><th class="noAdm">Máximo</th><th class="soloAdmT">MIN / MAX</th><th>Precio</th><th>Valor</th><th>Proveedor</th><th></th></tr></thead><tbody id="tStock"></tbody></table></div>
     <p class="msg" id="stockMsg" role="status"></p>
@@ -644,7 +644,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
         <label>Motivo<select id="mMotivo"><option>Prueba</option><option>Caducado</option><option>Elaboración que no sale bien</option><option>Quemado o pasado de punto</option><option>Roto o caído</option><option>Devolución de cliente</option><option>Mal estado en recepción</option><option>Otro</option></select></label>
         <label>Nota<input id="mNota" placeholder="Opcional"></label>
       </div>
-      <label class="cam" id="mCam"><b>📷 Foto de la merma (obligatoria)</b><span id="mCamTxt">Toca aquí y haz una foto del producto o la preparación.</span><input type="file" id="mFoto" accept="image/*" capture="environment"></label>
+      <label class="cam" id="mCam"><b>Foto de la merma (obligatoria)</b><span id="mCamTxt">Toca aquí y haz una foto del producto o la preparación.</span><input type="file" id="mFoto" accept="image/*" capture="environment"></label>
       <img id="mPrev" class="foto hide" alt="Foto de la merma" style="max-height:220px">
       <p class="tag" style="justify-self:start">La merma queda apartada, sin tirar, hasta que la Chef la autorice.</p>
       <p class="msg" id="mMsg" role="status"></p>
@@ -672,7 +672,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
     <details class="eqS" open><summary>Ventas del día</summary><div class="eqB">
      <p class="s">Apunta lo vendido al cerrar, o sube el cierre del TPV y lo leo yo. Al guardar se descuenta del stock lo que lleva cada plato.</p>
      <div class="row"><label style="flex:1">Día<input type="date" id="vDia"></label><label style="flex:1">Total de caja (€)<input id="vCaja" inputmode="decimal" placeholder="0,00"></label></div>
-     <label class="cam" style="padding:14px;margin:10px 0"><b>📄 Subir cierre del TPV</b><span>Foto, PDF o captura del cierre de caja</span><input type="file" id="vTpv" accept="image/*,application/pdf"></label>
+     <label class="cam" style="padding:14px;margin:10px 0"><b>Subir cierre del TPV</b><span>Foto, PDF o captura del cierre de caja</span><input type="file" id="vTpv" accept="image/*,application/pdf"></label>
      <div id="vPlatos"></div>
      <p class="msg" id="vMsg" role="status"></p>
      <div class="row"><button class="pri" id="vGuardar" type="button">Guardar ventas y descontar stock</button></div>
@@ -738,8 +738,8 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
   <section id="v-albaranes" class="hide">
     <div class="top"><div><h1>Albaranes</h1><p>Cuando llega el proveedor: foto del albarán, revisar y subir al stock.</p></div></div>
     <div id="albPaso1">
-      <div class="two"><label class="cam" id="camBox"><b>📷 Hacer foto</b><span>Se abre la cámara.</span><input type="file" id="albIn" accept="image/*" capture="environment"></label>
-      <label class="cam" id="fileBox"><b>📎 Subir archivo</b><span>Foto, PDF o cualquier archivo del móvil, la tablet o el ordenador.</span><input type="file" id="albFile"></label></div>
+      <div class="two"><label class="cam" id="camBox"><b>Hacer foto</b><span>Se abre la cámara.</span><input type="file" id="albIn" accept="image/*" capture="environment"></label>
+      <label class="cam" id="fileBox"><b>Subir archivo</b><span>Foto, PDF o cualquier archivo del móvil, la tablet o el ordenador.</span><input type="file" id="albFile"></label></div>
     </div>
     <div id="albPaso2" class="hide">
       <div class="split">
@@ -961,7 +961,7 @@ async function pintaCalculos(){if(!db||!yo||!esAdm())return;pintaVentas();pintaD
  const tl=Object.entries(top).sort((x,y)=>y[1]-x[1]).slice(0,5);
  $("#cTopM").innerHTML=tl.length?tl.map(([n,v])=>`<div class="cBar"><span>${esc(n)}</span><em>${eu(v)}</em></div>`).join(""):"<p class='s'>Sin mermas este mes.</p>";
  const bajo=stock.filter(p=>+p.minimo>0&&(+p.cantidad||0)<=+p.minimo),sobre=stock.filter(p=>+p.maximo>0&&(+p.cantidad||0)>+p.maximo),sinP=stock.filter(p=>cu(p)===null);
- $("#cAvisos").innerHTML=`<p>🟢 Bajo mínimo: <b>${bajo.length}</b>${bajo.length?" — "+bajo.slice(0,8).map(p=>esc(p.nombre)).join(", "):""}</p><p>🔴 Sobrestock: <b>${sobre.length}</b>${sobre.length?" — "+sobre.slice(0,8).map(p=>esc(p.nombre)).join(", "):""}</p><p>Sin precio (no cuentan en el valor): <b>${sinP.length}</b></p>`;
+ $("#cAvisos").innerHTML=`<p>Bajo mínimo: <b>${bajo.length}</b>${bajo.length?" — "+bajo.slice(0,8).map(p=>esc(p.nombre)).join(", "):""}</p><p>Sobrestock: <b>${sobre.length}</b>${sobre.length?" — "+sobre.slice(0,8).map(p=>esc(p.nombre)).join(", "):""}</p><p>Sin precio (no cuentan en el valor): <b>${sinP.length}</b></p>`;
  cDatos={mes:$("#cMes").value,valor:r2(valor),compras:r2(compras),dest,merma:r2(merma),interno:r2(interno),usado:r2(usado),pct:r2(pct),top:tl,alb,mer}}
 $("#cMes").addEventListener("change",pintaCalculos);
 $("#cCsv").onclick=async()=>{if(!cDatos)return;const q=s=>'"'+String(s).replace(/"/g,'""')+'"',n=v=>String(Math.round((+v||0)*100)/100).replace(".",",");
@@ -1002,7 +1002,7 @@ PULPO:`;
  try{const r=await sample([{role:"user",content:prompt}],{modelTier:"default"});const t=String((r&&r.text)||"").trim()||"No he podido responder. Prueba otra vez.";w.textContent=t;pulpoHist.push({r:"u",t:q},{r:"a",t})}
  catch(e){w.textContent=e&&e.ayuda?e.message:e&&e.code==="not_granted"?"Necesito tu permiso para pensar. Pregunta otra vez y acepta.":"No he podido responder ahora. Prueba otra vez en un momento."}
  finally{pulpoBusy=false}}
-function pulpoAbrir(){$("#pulpoChat").classList.remove("hide");if(!$("#pulpoLog").children.length){pulpoMsg(`Hola${yo?" "+yo.nombre.split(" ")[0]:""} 👋 Soy Pulpo. Conozco tu stock, recetas, mermas y compras. ¿En qué te ayudo?`,"el");$("#pulpoSug").innerHTML="";PULPO_SUG.forEach(s=>{const b=document.createElement("button");b.type="button";b.className="ghost";b.textContent=s;b.onclick=()=>pulpoPreguntar(s);$("#pulpoSug").appendChild(b)})}setTimeout(()=>$("#pulpoIn").focus(),50)}
+function pulpoAbrir(){$("#pulpoChat").classList.remove("hide");if(!$("#pulpoLog").children.length){pulpoMsg(`Hola${yo?" "+yo.nombre.split(" ")[0]:""} Soy Pulpo. Conozco tu stock, recetas, mermas y compras. ¿En qué te ayudo?`,"el");$("#pulpoSug").innerHTML="";PULPO_SUG.forEach(s=>{const b=document.createElement("button");b.type="button";b.className="ghost";b.textContent=s;b.onclick=()=>pulpoPreguntar(s);$("#pulpoSug").appendChild(b)})}setTimeout(()=>$("#pulpoIn").focus(),50)}
 $("#pulpoBtn").onclick=()=>$("#pulpoChat").classList.contains("hide")?pulpoAbrir():$("#pulpoChat").classList.add("hide");
 $("#pulpoX").onclick=()=>$("#pulpoChat").classList.add("hide");
 $("#pulpoForm").onsubmit=e=>{e.preventDefault();const v=$("#pulpoIn").value;$("#pulpoIn").value="";pulpoPreguntar(v)};
@@ -1090,7 +1090,7 @@ function pintaDetalle(){const r=recetas.find(x=>x.id===sel);const d=$("#detalle"
  d.innerHTML=`<div class="top"><div><span class="lvl">${esc(secDe(r))} · Nivel ${r.nivel||1} · ${NIV[r.nivel||1]}</span><h1 style="margin-top:8px">${esc(r.nombre)}</h1><p>${esc(r.categoria||"")}${r.editadaPor&&esAdm()?` · <span class="s">Última edición: ${esc(r.editadaPor.nombre)}, ${new Date(r.editada).toLocaleDateString("es-ES")}</span>`:""}${r.rinde?" · 1 preparación = "+esc(r.rinde):""}</p></div><div class="row"><button class="ghost soloAdm" type="button" id="editR">Editar</button><button class="pri" type="button" id="cerrarR" aria-label="Volver a las recetas">← Volver</button></div></div>
  <div class="row soloAdm" style="justify-content:center;margin:6px 0"><label style="display:flex;gap:8px;align-items:center">Sección<select id="rSecSel">${SECS.map(s=>`<option${s===secDe(r)?" selected":""}>${esc(s)}</option>`).join("")}${SECS.includes(secDe(r))?"":`<option selected>${esc(secDe(r))}</option>`}<option value="__nueva">+ Nueva sección…</option></select></label><input id="rSecNueva" class="hide" placeholder="Nombre de la sección"><button type="button" class="ghost hide" id="rSecOk">Añadir</button></div>
  <div class="emp">${r.emplatado?`<a href="${window.AJOZ_BLOB}${(r.emplatado)}" target="_blank" rel="noopener"><img src="${window.AJOZ_BLOB}${(r.emplatado)}" alt="Emplatado de ${esc(r.nombre)}"></a>`:`<div class="empNo">Sin foto del emplatado</div>`}
-  <label class="ghost soloAdm empBtn">📷 ${r.emplatado?"Cambiar foto del emplatado":"Añadir foto del emplatado"}<input type="file" id="empFoto" accept="image/*,.heic,.heif,.pdf" hidden></label><p class="msg" id="empMsg" role="status"></p></div>
+  <label class="ghost soloAdm empBtn">${r.emplatado?"Cambiar foto del emplatado":"Añadir foto del emplatado"}<input type="file" id="empFoto" accept="image/*,.heic,.heif,.pdf" hidden></label><p class="msg" id="empMsg" role="status"></p></div>
  <div class="hero"><div><div class="k">¿Cuántas preparaciones vas a hacer?</div>
   <div class="mult" style="margin-top:8px;border-color:var(--emi)"><button type="button" id="menos" aria-label="Una menos" style="color:var(--emi)">−</button><output id="multOut" aria-live="polite" style="border-color:var(--emi)">${mf(mult)}</output><button type="button" id="mas" aria-label="Una más" style="color:var(--emi)">+</button></div>
   <div class="chips">${[1,2,3,4,5,6,8,10].map(n=>`<button type="button" data-m="${n}" aria-pressed="${n===mult}" style="border-color:var(--emi);color:var(--emi)${n===mult?";background:var(--emi);color:var(--em)":""}">${n}</button>`).join("")}</div></div>
@@ -1715,18 +1715,18 @@ $("#fMerma").addEventListener("submit",async e=>{e.preventDefault();if(!puede($(
  try{const up=await assets.upload(mFotoBlob);
   await db.doc("mermas/"+nid()).set({tipo:rec?"receta":"producto",ref,cantidad:n,unidad:rec?"prep.":(prod($("#mProd").value)||{}).unidad||"",motivo:$("#mMotivo").value,nota:$("#mNota").value.trim(),foto:up.id,coste,costeIncompleto:incompleto,lineas,estado:"pendiente",fecha:Date.now(),por:por()});
   e.target.reset();mFotoBlob=null;$("#mPrev").classList.add("hide");$("#mCamTxt").textContent="Toca aquí y haz una foto del producto o la preparación.";cantLabel();
-  setMsg($("#mMsg"),`Merma registrada (${eu(coste)}). Guárdala apartada y pulsa «🔔 Pedir autorización» en Pendientes.`)}
+  setMsg($("#mMsg"),`Merma registrada (${eu(coste)}). Guárdala apartada y pulsa «Pedir autorización» en Pendientes.`)}
  catch(x){setMsg($("#mMsg"),"No se ha podido registrar.",true)}});
 async function decidirMerma(id,dest){const ok=dest==="basura"||dest==="personal"||dest==="si";if(dest==="si")dest="basura";const m=mermasTodas.find(x=>x.id===id);if(!m||!esAdm()||m.estado!=="pendiente")return;
  try{if(ok){for(const l of m.lineas||[]){const snap=await db.doc("stock/"+l.stockId).get();if(!snap.exists)continue;await db.doc("stock/"+l.stockId).update({cantidad:(Number(snap.data().cantidad)||0)+l.delta,actualizado:Date.now(),actualizadoPor:por()})}
    {let coste=0;for(const l of m.lineas||[]){const p=prod(l.stockId);const c=p?cu(p):null;if(c!==null)coste+=Math.abs(l.delta)*c}coste=Math.round(coste*100)/100;
    await db.doc("movimientos/"+nid()).set(dest==="personal"?{tipo:"receta",destino:"personal",coste,ref:m.ref+" · Consumo personal (merma: "+m.motivo+")",lineas:m.lineas||[],fecha:Date.now(),por:por()}:{tipo:"merma",ref:m.ref+" · "+m.motivo+" · Basura",lineas:m.lineas||[],fecha:Date.now(),por:por()})}}
   await db.doc("mermas/"+id).update({estado:ok?"autorizada":"guardada",destino:ok?dest:null,decidido:Date.now(),decididoPor:por()});
-  if(m.por&&m.por.id)await db.doc("avisos/"+nid()).set({para:m.por.id,texto:(dest==="personal"?"🍽 CONSUMO PERSONAL: ":ok?"🗑 BASURA: ":"📦 GUARDAR: ")+m.ref+(ok?" — autorizado por ":" — no se tira, se guarda. Decide ")+(yo.nombre||"la Chef"),mermaId:id,leido:false,fecha:Date.now(),por:por()});
+  if(m.por&&m.por.id)await db.doc("avisos/"+nid()).set({para:m.por.id,texto:(dest==="personal"?"CONSUMO PERSONAL: ":ok?"BASURA: ":"GUARDAR: ")+m.ref+(ok?" — autorizado por ":" — no se tira, se guarda. Decide ")+(yo.nombre||"la Chef"),mermaId:id,leido:false,fecha:Date.now(),por:por()});
   await avisosLeidos(id,"adm")}
  catch(x){alert("No se ha podido guardar la decisión.")}}
 async function avisarChef(id){const m=mermasTodas.find(x=>x.id===id);if(!m||!db||!yo)return;
- try{await db.doc("avisos/"+nid()).set({para:"adm",texto:`🔔 ${yo.nombre} pide autorización para tirar: ${m.ref} (${m.motivo}, ${eu(m.coste)})`,mermaId:id,leido:false,fecha:Date.now(),por:por()});await db.doc("mermas/"+id).update({avisada:Date.now()})}catch(x){alert("No se ha podido avisar.")}}
+ try{await db.doc("avisos/"+nid()).set({para:"adm",texto:`${yo.nombre} pide autorización para tirar: ${m.ref} (${m.motivo}, ${eu(m.coste)})`,mermaId:id,leido:false,fecha:Date.now(),por:por()});await db.doc("mermas/"+id).update({avisada:Date.now()})}catch(x){alert("No se ha podido avisar.")}}
 async function avisosLeidos(mermaId,para){for(const a of avisos.filter(a=>a.mermaId===mermaId&&a.para===para&&!a.leido))await db.doc("avisos/"+a.id).update({leido:true}).catch(()=>{})}
 let avisos=[],avisoAct=null,ultSon=0;
 function misAvisos(){if(!yo)return[];return avisos.filter(a=>!a.leido&&(a.para===yo.id||((a.para==="chef"||a.para==="adm")&&esAdm())))}
@@ -1741,7 +1741,7 @@ function pintaPend(){const ps=mermasTodas.filter(m=>m.estado==="pendiente");$("#
  const nav=document.querySelector('nav a[href="#mermas"]');if(nav)nav.dataset.pend=ps.length;
  $("#mPend").innerHTML=ps.map(m=>`<div class="alb" style="grid-template-columns:120px 1fr auto">${m.foto?`<a href="${window.AJOZ_BLOB}${(m.foto)}" target="_blank" rel="noopener"><img src="${window.AJOZ_BLOB}${(m.foto)}" alt="Foto de ${esc(m.ref)}" style="width:120px;height:120px"></a>`:'<span class="tag">Sin foto</span>'}
   <div><b>${esc(m.ref)}</b> · ${m.tipo==="receta"?esc(m.cantidad)+" prep.":fmt(m.cantidad,m.unidad)}<br><span class="s">${esc(m.motivo)}${m.nota?" · "+esc(m.nota):""}<br>${esc(m.por&&m.por.nombre||"")} · ${new Date(m.fecha).toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})} · ${eu(m.coste)}</span></div>
-  <div style="display:grid;gap:8px">${esAdm()?`<button type="button" class="ghost" data-md="personal:${esc(m.id)}">🍽 Consumo personal</button><button type="button" class="pri" data-md="basura:${esc(m.id)}" style="background:var(--warn);border-color:var(--warn)">🗑 Basura</button>`:m.avisada?'<span class="tag">🔔 Autorización pedida · esperando</span>':`<button type="button" class="pri" data-av="${esc(m.id)}">🔔 Pedir autorización</button>`}</div></div>`).join("")||'<p class="empty">No hay mermas pendientes.</p>'}
+  <div style="display:grid;gap:8px">${esAdm()?`<button type="button" class="ghost" data-md="personal:${esc(m.id)}">Consumo personal</button><button type="button" class="pri" data-md="basura:${esc(m.id)}" style="background:var(--warn);border-color:var(--warn)">Basura</button>`:m.avisada?'<span class="tag">Autorización pedida · esperando</span>':`<button type="button" class="pri" data-av="${esc(m.id)}">Pedir autorización</button>`}</div></div>`).join("")||'<p class="empty">No hay mermas pendientes.</p>'}
 function pintaMermas(){pintaPend();const t=mermas.reduce((s,m)=>s+(+m.coste||0),0),pct=comprasMes?t/comprasMes*100:null;$("#mTotal").textContent=eu(t);$("#mNum").textContent=mermas.length;$("#mPct").textContent=pct!==null?pct.toFixed(1).replace(".",",")+" %":"—";
  const oE=limites.mermaEur>0&&t>limites.mermaEur,oP=limites.mermaPct>0&&pct!==null&&pct>limites.mermaPct;
  $("#mHero").classList.toggle("alarma",oE||oP);$("#mAlarma").classList.toggle("hide",!(oE||oP));
@@ -1770,7 +1770,7 @@ $("#fAj").addEventListener("submit",async e=>{e.preventDefault();if(!puede($("#a
  if(b.u!==ajP.unidad)return setMsg($("#ajMsg"),`Este producto se cuenta en ${ajP.unidad}. Revisa la unidad.`,true);
  const d=ajSig*b.q;
  if(ajSig<0&&!esAdm()){try{const sid=nid();await db.doc("solicitudes/"+sid).set({stockId:ajP.id,nombre:ajP.nombre,delta:d,unidad:ajP.unidad,motivo:$("#ajMot").value,porque:$("#ajPorq").value.trim(),estado:"pendiente",fecha:Date.now(),por:por()});
-   await db.doc("avisos/"+nid()).set({para:"adm",texto:`🔔 ${yo.nombre} pide quitar ${fmt(-d,ajP.unidad)} de ${ajP.nombre} (${$("#ajMot").value}: ${$("#ajPorq").value.trim()})`,solId:sid,leido:false,fecha:Date.now(),por:por()});
+   await db.doc("avisos/"+nid()).set({para:"adm",texto:`${yo.nombre} pide quitar ${fmt(-d,ajP.unidad)} de ${ajP.nombre} (${$("#ajMot").value}: ${$("#ajPorq").value.trim()})`,solId:sid,leido:false,fecha:Date.now(),por:por()});
    $("#dlgAj").close();setMsg($("#estado"),"Solicitud enviada. El stock se quitará cuando un administrador lo autorice.")}catch(x){setMsg($("#ajMsg"),"No se ha podido enviar.",true)}return}
  try{const snap=await db.doc("stock/"+ajP.id).get();const act=snap.exists?Number(snap.data().cantidad)||0:0;
   await db.doc("stock/"+ajP.id).update({cantidad:act+d,actualizado:Date.now(),actualizadoPor:por()});
