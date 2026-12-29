@@ -472,6 +472,14 @@ html body #menu.abierto>a.on,html body #menu.abierto>a[aria-current]{box-shadow:
 .saM{position:absolute;width:13%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px solid #1b1b1b;background:#f3eee6;cursor:pointer;user-select:none;line-height:1;font-size:13px}.saM b{font-family:"Barlow Condensed",sans-serif!important;font-size:16px!important}.saM small{font-size:11px;opacity:.7}
 .saM.f-r{border-radius:50%!important}.saM.f-l{width:22%;aspect-ratio:2/1}.saM.z-terraza{background:#e3efe0}.saM.lib{background:#cfe6c8}.saM.ocu{background:#bbb;opacity:.55;cursor:not-allowed}.saM.sel{background:#1b1b1b;color:#f3eee6}
 .reCocina:empty{display:none}.reCocina{border:1px solid #1b1b1b;padding:12px 16px;margin:8px 0 14px;font-size:15px;line-height:1.6}.reCocina .rojo{color:#c43d2a}.reTag.ok{border-color:#3f6b3c;color:#3f6b3c}.saM.sen{background:#1b1b1b;color:#f3eee6;opacity:.8}.reL.est-espera .reI{opacity:.8;font-style:italic}
+.reTabs{display:flex;gap:0;border-bottom:1px solid #1b1b1b;margin:0 0 18px}html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8) #v-reservas .reTabs button{flex:1;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;padding:10px 4px!important;font-size:16px!important;opacity:.55}html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8) #v-reservas .reTabs button.on{opacity:1;border-bottom:3px solid #1b1b1b!important;color:#1b1b1b!important}
+.reFila{display:flex;gap:10px;justify-content:center;align-items:center;margin:6px 0 14px}.reFila input{max-width:190px}
+#v-reservas fieldset{border:0;border-top:1px solid #1b1b1b33;margin:0 0 6px;padding:12px 0 6px}#v-reservas legend{font-family:"Barlow Condensed",sans-serif!important;text-transform:uppercase;letter-spacing:.06em;font-size:15px;padding-right:8px}
+.reG2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.reG3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 12px}.reChks{display:flex;flex-wrap:wrap;gap:4px 18px}.reChks .reChk,html body #v-reservas .reChk{margin:6px 0!important;padding:0!important;min-height:0!important;font-size:15px}
+.reGuardar{width:100%;margin-top:10px}
+.leyL,.leyO,.leyS{display:inline-block;padding:0 8px;margin-right:4px;font-size:13px}.leyL{background:#cfe6c8}.leyO{background:#ccc}.leyS{background:#1b1b1b;color:#f3eee6}
+details.reL{display:block;padding:0;border-bottom:1px solid #0002}details.reL>summary{list-style:none;cursor:pointer;padding:12px 0}details.reL>summary::-webkit-details-marker{display:none}details.reL>summary b::after{content:" ▾";opacity:.4;font-size:12px}details.reL[open]>summary b::after{content:" ▴"}details.reL .reB{padding:0 0 14px}
+.ajTabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8) .ajTabs button{background:var(--c)!important;color:var(--t)!important;border:1px solid #1b1b1b!important;opacity:.6;flex:1 1 30%}html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8) .ajTabs button.on{opacity:1;outline:3px solid #1b1b1b;outline-offset:2px}html body #v-ajustes>.aj.ajOff{display:none!important}
 /* ===== estilo D · cartel minimalista ===== */
 :root{--fondo:#f3eee6!important;--tinta:#1b1b1b!important;--lima:#ecb68e!important;--azul:#1b1b1b!important;--em:#5f7f5c!important}
 html,body{background:#f3eee6!important;color:#1b1b1b!important}
@@ -627,43 +635,47 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
     <div id="prLista"></div>
   </section>
   <section id="v-reservas" class="hide">
-    <div class="top"><div><h1>Reservas</h1><p>Las mesas de cada día, por turno. Los cubiertos previstos ayudan a planificar producción y pedidos.</p></div></div>
-    <div class="prMesCab"><button type="button" class="ghost" id="reAnt" aria-label="Día anterior">‹</button><h3 id="reDiaNom"></h3><button type="button" class="ghost" id="reSig" aria-label="Día siguiente">›</button></div>
-    <div class="row" style="justify-content:center;margin-bottom:10px"><input type="date" id="reDia" aria-label="Día" style="max-width:200px"><button type="button" class="ghost" id="reHoy">Hoy</button></div>
-    <div id="reTot" class="reTot"></div>
-    <details class="eqS" id="saEdit"><summary>Plano de la sala</summary><div class="eqB">
-     <p class="s">Crea el croquis según el plano del restaurante. Puedes poner de fondo una foto o dibujo del plano. Añade las mesas y arrástralas a su sitio.</p>
-     <div class="row"><label class="cam ghost">Foto del plano de fondo<input type="file" id="saFondo" accept="image/*" hidden></label><button type="button" class="ghost" id="saQuitaFondo">Quitar fondo</button></div>
-     <div class="row"><label style="flex:1">Mesa<input id="saNom" placeholder="Ej.: T1, M5"></label><label style="flex:1">Plazas<input id="saPla" inputmode="numeric" value="4"></label><label style="flex:1">Forma<select id="saFor"><option value="c">Cuadrada</option><option value="r">Redonda</option><option value="l">Alargada</option></select></label><label style="flex:1">Zona<select id="saZon"><option>Interior</option><option>Terraza</option><option>Zona tranquila</option></select></label></div>
-     <button type="button" class="pri" id="saAdd">Añadir mesa</button>
-     <p class="s">Arrastra las mesas para colocarlas. Toca una mesa para borrarla o cambiar sus plazas.</p>
-     <div class="saPlano" id="saPlanoEd"></div>
-     <button type="button" class="pri" id="saGuardar">Guardar plano</button><p class="msg" id="saMsg" role="status"></p>
-    </div></details>
-    <details class="eqS" id="reNueva"><summary>Nueva reserva</summary><div class="eqB">
+    <div class="top"><div><h1>Reservas</h1></div></div>
+    <div class="reTabs" role="tablist"><button type="button" data-ret="dia" class="on">Día</button><button type="button" data-ret="nueva">Nueva reserva</button></div>
+
+    <div class="rePan" data-rep="dia">
+     <div class="prMesCab"><button type="button" class="ghost" id="reAnt" aria-label="Día anterior">‹</button><h3 id="reDiaNom"></h3><button type="button" class="ghost" id="reSig" aria-label="Día siguiente">›</button></div>
+     <div class="reFila"><input type="date" id="reDia" aria-label="Elegir día"><button type="button" class="ghost" id="reHoy">Hoy</button></div>
+     <div id="reTot" class="reTot"></div>
+     <div id="reCocina" class="reCocina"></div>
+     <div id="reLista"></div>
+    </div>
+
+    <div class="rePan hide" data-rep="nueva">
      <form id="reForm" class="reForm">
-      <label>Nombre y apellido<input id="reNom" required placeholder="Nombre y apellido de quien reserva"></label>
-      <div class="row"><label style="flex:1">Teléfono<input id="reTel" inputmode="tel" required placeholder="600 000 000"></label><label style="flex:1">Repetir teléfono<input id="reTel2" inputmode="tel" required placeholder="Para verificar"></label></div>
-      <label>Correo electrónico (si quiere confirmación)<input id="reMail" type="email" placeholder="opcional"></label>
-      <div class="row"><label style="flex:1">Fecha<input type="date" id="reFecha" required></label><label style="flex:1">Turno<select id="reTurno"></select></label><label style="flex:1">Hora<input type="time" id="reHora" required></label></div>
-      <div class="row"><label style="flex:1">Comensales<input id="rePax" inputmode="numeric" value="2"></label><label style="flex:1">Niños<input id="reNinos" inputmode="numeric" value="0"></label><label style="flex:1">Tronas<input id="reTronas" inputmode="numeric" value="0"></label></div>
-      <label class="reChk"><input type="checkbox" id="reMenor6"> Hay niños menores de 6 años</label>
-      <label class="reChk"><input type="checkbox" id="reCoche"> Traen cochecito</label>
-      <label class="reChk"><input type="checkbox" id="reMovil"> Persona con movilidad reducida</label>
-      <label>Alergias, intolerancias o dietas especiales<input id="reAlerg" placeholder="Ej.: celíaco, sin lactosa, vegano… (vacío si no hay)"></label>
-      <label>Ocasión especial<select id="reOcas"><option value="">Ninguna</option><option>Cumpleaños</option><option>Aniversario</option><option>Cena de negocios</option><option>Otra</option></select></label>
-      <label>Preferencia de mesa<select id="reMesa"><option value="">Sin preferencia</option><option>Terraza</option><option>Interior</option><option>Zona tranquila</option></select></label>
-      <p class="s">Preferencia, sin prometer lo que no se pueda asegurar.</p>
-      <p class="s" style="margin-top:12px"><b>Elige la mesa en el croquis</b> (verde libre, gris ocupada en ese turno). Puedes elegir varias para juntar.</p>
-      <div class="saPlano" id="saPlano"></div><p class="s" id="saSel"></p>
-      <p class="reAviso" id="reAviso" role="status"></p>
-      <label>Otras notas<input id="reNotas" placeholder="Opcional"></label>
-      <label class="reChk"><input type="checkbox" id="reEspera"> Lista de espera (no hay mesa; se le avisa si se libera)</label>
-      <label class="reChk"><input type="checkbox" id="reSenal"> Pedir señal (pago por adelantado). Se marca como pagada a mano hasta que conectemos el banco.</label>
-      <button class="pri">Guardar reserva</button><p class="msg" id="reMsg" role="status"></p>
-     </form></div></details>
-    <div id="reCocina" class="reCocina"></div>
-    <div id="reLista"></div>
+      <fieldset><legend>1 · Cliente</legend>
+       <label>Nombre y apellido<input id="reNom" required placeholder="Nombre y apellido"></label>
+       <div class="reG2"><label>Teléfono<input id="reTel" inputmode="tel" required placeholder="600 000 000"></label><label>Repetir teléfono<input id="reTel2" inputmode="tel" required placeholder="Para verificar"></label></div>
+       <label>Correo (opcional, para confirmación)<input id="reMail" type="email"></label>
+      </fieldset>
+      <fieldset><legend>2 · Cuándo</legend>
+       <div class="reG3"><label>Fecha<input type="date" id="reFecha" required></label><label>Turno<select id="reTurno"></select></label><label>Hora<input type="time" id="reHora" required></label></div>
+      </fieldset>
+      <fieldset><legend>3 · Comensales</legend>
+       <div class="reG3"><label>Personas<input id="rePax" inputmode="numeric" value="2"></label><label>Niños<input id="reNinos" inputmode="numeric" value="0"></label><label>Tronas<input id="reTronas" inputmode="numeric" value="0"></label></div>
+       <div class="reChks"><label class="reChk"><input type="checkbox" id="reMenor6"> Niños menores de 6</label><label class="reChk"><input type="checkbox" id="reCoche"> Cochecito</label><label class="reChk"><input type="checkbox" id="reMovil"> Movilidad reducida</label></div>
+      </fieldset>
+      <fieldset><legend>4 · Mesa</legend>
+       <label>Preferencia (sin prometer)<select id="reMesa"><option value="">Sin preferencia</option><option>Terraza</option><option>Interior</option><option>Zona tranquila</option></select></label>
+       <p class="reAviso" id="reAviso" role="status"></p>
+       <p class="s">Toca la mesa: <span class="leyL">libre</span> <span class="leyO">ocupada</span> <span class="leyS">elegida</span></p>
+       <div class="saPlano" id="saPlano"></div><p class="s" id="saSel"></p>
+       <label class="reChk"><input type="checkbox" id="reEspera"> No hay mesa: lista de espera</label>
+      </fieldset>
+      <fieldset><legend>5 · Detalles</legend>
+       <label>Alergias o dietas<input id="reAlerg" placeholder="Vacío si no hay"></label>
+       <div class="reG2"><label>Ocasión<select id="reOcas"><option value="">Ninguna</option><option>Cumpleaños</option><option>Aniversario</option><option>Cena de negocios</option><option>Otra</option></select></label><label>Otras notas<input id="reNotas"></label></div>
+       <label class="reChk"><input type="checkbox" id="reSenal"> Pedir señal (se marca pagada a mano)</label>
+      </fieldset>
+      <button class="pri reGuardar">Guardar reserva</button><p class="msg" id="reMsg" role="status"></p>
+     </form>
+    </div>
+
   </section>
 
   <section id="v-peticiones" class="hide">
@@ -736,6 +748,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
   </section>
   <section id="v-ajustes" class="hide">
     <div class="top"><div><h1>Ajustes</h1><p>Centro de control de la chef. Lo que cambies aquí se ve al momento en todos los móviles.</p></div></div>
+    <div class="ajTabs" id="ajTabs"></div>
     <div class="aj"><h2>Datos de la empresa</h2><p class="s">Los que se pusieron al dar de alta la empresa.</p><div class="empG"><label>Nombre comercial<input data-emp="comercial"></label><label>Razón social<input data-emp="razon"></label><label>CIF / NIF<input data-emp="cif"></label><label>Dirección<input data-emp="direccion"></label><label>C. P.<input data-emp="cp"></label><label>Población<input data-emp="ciudad"></label><label>Provincia<input data-emp="provincia"></label><label>País<input data-emp="pais"></label><label>Teléfono<input data-emp="telefono"></label><label>Correo<input data-emp="email"></label><label>Tipo de negocio<input data-emp="tipo"></label></div><button type="button" class="pri" id="empGuardar" style="margin-top:10px">Guardar datos de la empresa</button><p class="msg" id="empMsg"></p></div>
     <div class="aj" id="ajCuenta"><h2>Cuenta de acceso de la empresa</h2><p class="s">El correo y la contraseña con los que la empresa entra en la app. Cámbialos cuando tengas el correo de empresa.</p><p class="s" id="cuEmail"></p>
      <div class="empG"><label>Correo nuevo<input id="cuMail" type="email" autocomplete="email"></label><button class="ghost" id="cuMailOk" type="button">Cambiar correo</button></div>
@@ -748,6 +761,16 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
     <div class="aj"><h2>Frases de la portada</h2><p class="s">Una por línea. Pon el autor después de « — ». Ejemplo: Cada minuto cuenta — The Bear</p><textarea id="ajFrases"></textarea></div>
     <div class="aj"><h2>Locales</h2><p class="s">Uno por línea.</p><textarea id="ajLocales" style="min-height:80px"></textarea></div>
     <div class="aj"><h2>Reservas</h2><p class="s">Turnos, uno por línea (ej.: Comida, Cena). Y cuántos cubiertos caben en cada turno.</p><textarea id="ajTurnos" style="min-height:70px"></textarea><label style="display:block;margin-top:10px">Cubiertos máximos por turno<input id="ajAforo" inputmode="numeric" placeholder="Ej.: 60"></label></div>
+    <div class="aj" id="ajPlano"><h2>Plano de la sala</h2>
+     <p class="s">Dibuja la sala según el plano del restaurante. Pon una foto del plano de fondo, añade las mesas y arrástralas a su sitio. Toca una mesa para cambiar plazas o borrarla.</p>
+     <div class="saPlano" id="saPlanoEd"></div>
+     <fieldset><legend>Añadir mesa</legend>
+      <div class="reG2"><label>Nombre<input id="saNom" placeholder="T1, M5…"></label><label>Plazas<input id="saPla" inputmode="numeric" value="4"></label><label>Forma<select id="saFor"><option value="c">Cuadrada</option><option value="r">Redonda</option><option value="l">Alargada</option></select></label><label>Zona<select id="saZon"><option>Interior</option><option>Terraza</option><option>Zona tranquila</option></select></label></div>
+      <button type="button" class="ghost" id="saAdd">Añadir mesa</button>
+     </fieldset>
+     <div class="reFila"><label class="cam ghost">Foto del plano<input type="file" id="saFondo" accept="image/*" hidden></label><button type="button" class="ghost" id="saQuitaFondo">Quitar foto</button></div>
+     <button type="button" class="pri reGuardar" id="saGuardar">Guardar plano</button><p class="msg" id="saMsg" role="status"></p>
+</div>
     <div class="aj"><h2>Zonas de trabajo</h2><p class="s">Una por línea (cocina, sala, cafetería…).</p><textarea id="ajZonas" style="min-height:80px"></textarea></div>
     <div class="aj"><h2>Secciones de recetas</h2><p class="s">Una por línea. Si quitas una sección, sus recetas pasan a «Sin sección».</p><textarea id="ajSecs" style="min-height:120px"></textarea></div>
     <div class="aj"><h2>Color de la marca</h2><div class="colores" id="ajColores"></div><label style="margin-top:10px">Otro color<input type="color" id="ajColor" style="width:80px;min-height:44px"></label></div>
@@ -1577,13 +1600,13 @@ function pintaRes(){const L=$("#reLista");if(!L)return;if(!reDia)reDia=fISO(new 
    const tq=String(r.tel||"").replace(/\D/g,"").slice(-9),hi=tq?resL.filter(x=>x.id!==r.id&&String(x.tel||"").replace(/\D/g,"").slice(-9)===tq&&x.dia<reDia):[],vis=hi.filter(x=>x.estado==="sentada").length,ns=hi.filter(x=>x.estado==="noshow").length,alH=[...new Set(hi.map(x=>x.alergias).filter(Boolean))].filter(a=>a!==r.alergias);
    const crm=(vis?`<span class="reTag">Cliente habitual · ${vis} visita${vis==1?"":"s"}</span>`:hi.length?"":`<span class="reTag">Primera vez</span>`)+(ns?`<span class="reTag rojo">Riesgo: ${ns} vez${ns==1?"":"es"} no vino</span>`:"")+(alH.length?`<span class="reTag rojo">Otras veces dijo: ${esc(alH.join(", "))}</span>`:"");
    const rec=tel?`https://wa.me/${tel.length===9?"34"+tel:tel}?text=${encodeURIComponent(r.estado==="espera"?`Hola ${r.nombre}, se ha liberado una mesa para ${r.pax} el ${d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"})}. ¿La quieres? Responde SÍ y te la guardamos.`:`Hola ${r.nombre}, te recordamos tu reserva para ${r.pax} el ${d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"})}${r.hora?" a las "+r.hora:""}. Responde SÍ para confirmarla o avísanos si no puedes venir. ¡Gracias!`)}`:"";
-   return `<div class="reL est-${esc(r.estado||"confirmada")}"><div class="reI"><b>${esc(r.hora||"--:--")} · ${esc(r.nombre)} · ${+r.pax||0} pax${r.mesasN?" · mesa "+esc(r.mesasN):""}</b><small>${r.tel?esc(r.tel)+" · ":""}${esc(RES_EST[r.estado||"confirmada"]||"")}${r.senal?" · señal "+(r.senal==="pagada"?"pagada":"pendiente"):""}${r.notas?" · "+esc(r.notas):""}</small>${[r.alergias?`<span class="reTag rojo">Alergias: ${esc(r.alergias)}</span>`:"",r.ocasion?`<span class="reTag">${esc(r.ocasion)}</span>`:"",r.mesa?`<span class="reTag">${esc(r.mesa)}</span>`:"",r.ninos?`<span class="reTag">${+r.ninos} niño${r.ninos==1?"":"s"}${r.menor6?" (menor de 6)":""}</span>`:"",r.tronas?`<span class="reTag">${+r.tronas} trona${r.tronas==1?"":"s"}</span>`:"",r.cochecito?`<span class="reTag">Cochecito → terraza</span>`:"",r.movilidad?`<span class="reTag">Movilidad reducida</span>`:"",r.mail?`<span class="reTag">${esc(r.mail)}</span>`:""].join("")+crm}${r.reconf?`<span class="reTag ok">Reconfirmada</span>`:""}</div>
-   <div class="reB">${Object.entries(RES_EST).map(([k,n])=>`<button type="button" class="${(r.estado||"confirmada")===k?"pri":"ghost"}" data-rest="${esc(r.id)}:${k}">${n}</button>`).join("")}${r.senal?`<button type="button" class="${r.senal==="pagada"?"pri":"ghost"}" data-rpag="${esc(r.id)}">${r.senal==="pagada"?"Señal pagada ✓":"Marcar señal pagada"}</button>`:""}${rec?`<a class="btn ghost" href="${rec}" target="_blank" rel="noopener">${r.estado==="espera"?"Avisar: hay mesa":"Recordar"}</a>`:""}${r.estado!=="espera"?`<button type="button" class="${r.reconf?"pri":"ghost"}" data-rrec="${esc(r.id)}">Reconfirmada</button>`:""}${wa&&r.estado!=="espera"?`<a class="btn ghost" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>`:""}${esAdm()||(r.por&&yo&&r.por.id===yo.id)?`<button type="button" class="ghost" data-rdel="${esc(r.id)}" aria-label="Borrar reserva">✕</button>`:""}</div></div>`}).join("")}).join("")||'<p class="s">No hay reservas este día.</p>'}
+   return `<details class="reL est-${esc(r.estado||"confirmada")}"><summary class="reI"><b>${esc(r.hora||"--:--")} · ${esc(r.nombre)} · ${+r.pax||0} pax${r.mesasN?" · mesa "+esc(r.mesasN):""}</b><small>${r.tel?esc(r.tel)+" · ":""}${esc(RES_EST[r.estado||"confirmada"]||"")}${r.senal?" · señal "+(r.senal==="pagada"?"pagada":"pendiente"):""}${r.notas?" · "+esc(r.notas):""}</small>${[r.alergias?`<span class="reTag rojo">Alergias: ${esc(r.alergias)}</span>`:"",r.ocasion?`<span class="reTag">${esc(r.ocasion)}</span>`:"",r.mesa?`<span class="reTag">${esc(r.mesa)}</span>`:"",r.ninos?`<span class="reTag">${+r.ninos} niño${r.ninos==1?"":"s"}${r.menor6?" (menor de 6)":""}</span>`:"",r.tronas?`<span class="reTag">${+r.tronas} trona${r.tronas==1?"":"s"}</span>`:"",r.cochecito?`<span class="reTag">Cochecito → terraza</span>`:"",r.movilidad?`<span class="reTag">Movilidad reducida</span>`:"",r.mail?`<span class="reTag">${esc(r.mail)}</span>`:""].join("")+crm}${r.reconf?`<span class="reTag ok">Reconfirmada</span>`:""}</summary>
+   <div class="reB">${Object.entries(RES_EST).map(([k,n])=>`<button type="button" class="${(r.estado||"confirmada")===k?"pri":"ghost"}" data-rest="${esc(r.id)}:${k}">${n}</button>`).join("")}${r.senal?`<button type="button" class="${r.senal==="pagada"?"pri":"ghost"}" data-rpag="${esc(r.id)}">${r.senal==="pagada"?"Señal pagada ✓":"Marcar señal pagada"}</button>`:""}${rec?`<a class="btn ghost" href="${rec}" target="_blank" rel="noopener">${r.estado==="espera"?"Avisar: hay mesa":"Recordar"}</a>`:""}${r.estado!=="espera"?`<button type="button" class="${r.reconf?"pri":"ghost"}" data-rrec="${esc(r.id)}">Reconfirmada</button>`:""}${wa&&r.estado!=="espera"?`<a class="btn ghost" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>`:""}${esAdm()||(r.por&&yo&&r.por.id===yo.id)?`<button type="button" class="ghost" data-rdel="${esc(r.id)}" aria-label="Borrar reserva">✕</button>`:""}</div></details>`}).join("")}).join("")||'<p class="s">No hay reservas este día.</p>'}
 $("#reForm").addEventListener("submit",async e=>{e.preventDefault();if(!db||!yo)return;const pax=parseInt($("#rePax").value,10);if(!(pax>0))return setMsg($("#reMsg"),"Pon cuántas personas.",true);
  const t1=$("#reTel").value.replace(/\D/g,""),t2=$("#reTel2").value.replace(/\D/g,"");if(t1!==t2)return setMsg($("#reMsg"),"Los dos teléfonos no coinciden. Repítelo.",true);
  const fe=$("#reFecha").value||reDia;
  try{await db.doc("reservas/"+nid()).set({dia:fe,turno:$("#reTurno").value,hora:$("#reHora").value,nombre:$("#reNom").value.trim(),tel:$("#reTel").value.trim(),mail:$("#reMail").value.trim(),pax,ninos:+$("#reNinos").value||0,tronas:+$("#reTronas").value||0,menor6:$("#reMenor6").checked,cochecito:$("#reCoche").checked,movilidad:$("#reMovil").checked,alergias:$("#reAlerg").value.trim(),mesas:[...saPick],mesasN:saPick.size?sala.mesas.filter(m=>saPick.has(m.id)).map(m=>m.n).join("+"):"",ocasion:$("#reOcas").value,mesa:$("#reMesa").value,notas:$("#reNotas").value.trim(),senal:$("#reSenal").checked?"pendiente":"",estado:$("#reEspera").checked?"espera":"confirmada",creado:Date.now(),por:por()});
- $("#reEspera").checked=false;["#reNom","#reTel","#reTel2","#reMail","#reNotas","#reHora","#reAlerg"].forEach(s=>$(s).value="");$("#rePax").value="2";$("#reNinos").value="0";$("#reTronas").value="0";["#reSenal","#reMenor6","#reCoche","#reMovil"].forEach(s=>$(s).checked=false);$("#reOcas").value="";$("#reMesa").value="";saPick.clear();reAvisa();reDia=fe;setMsg($("#reMsg"),"Reserva guardada.")}catch(x){setMsg($("#reMsg"),"No se ha podido guardar.",true)}});
+ $("#reEspera").checked=false;["#reNom","#reTel","#reTel2","#reMail","#reNotas","#reHora","#reAlerg"].forEach(s=>$(s).value="");$("#rePax").value="2";$("#reNinos").value="0";$("#reTronas").value="0";["#reSenal","#reMenor6","#reCoche","#reMovil"].forEach(s=>$(s).checked=false);$("#reOcas").value="";$("#reMesa").value="";saPick.clear();reAvisa();reDia=fe;setMsg($("#reMsg"),"Reserva guardada.");setTimeout(()=>{document.querySelector('[data-ret="dia"]').click();setMsg($("#reMsg"),"")},900)}catch(x){setMsg($("#reMsg"),"No se ha podido guardar.",true)}});
 $("#reLista").addEventListener("click",async e=>{const b=e.target.closest("[data-rest],[data-rdel],[data-rpag],[data-rrec]");if(!b||!db)return;if(b.dataset.rrec){const r=resL.find(x=>x.id===b.dataset.rrec);try{await db.doc("reservas/"+r.id).update({reconf:!r.reconf})}catch(x){}return}if(b.dataset.rpag){const r=resL.find(x=>x.id===b.dataset.rpag);try{await db.doc("reservas/"+r.id).update({senal:r.senal==="pagada"?"pendiente":"pagada",pagoPor:por(),pagoFecha:Date.now()})}catch(x){}return}
  try{if(b.dataset.rdel){if(confirm("¿Borrar esta reserva?"))await db.doc("reservas/"+b.dataset.rdel).delete()}else{const [id,k]=b.dataset.rest.split(":");await db.doc("reservas/"+id).update({estado:k,cambio:Date.now(),cambioPor:por()})}}catch(x){}});
 const reMover=n=>{const d=new Date((reDia||fISO(new Date()))+"T12:00");d.setDate(d.getDate()+n);reDia=fISO(d);pintaRes()};
@@ -1608,7 +1631,7 @@ function pintaSalaRes(){const P=$("#saPlano");if(!P)return;const fe=$("#reFecha"
  $("#saSel").textContent=sel.length?`Mesa ${sel.map(m=>m.n).join(" + ")} · ${pl} plazas${pax>pl?" · ¡faltan plazas para "+pax+"!":""}`:""}
 $("#saPlano").addEventListener("click",e=>{const t=e.target.closest("[data-sm]");if(!t||t.classList.contains("ocu"))return;const id=t.dataset.sm;saPick.has(id)?saPick.delete(id):saPick.add(id);pintaSalaRes()});
 ["#reFecha","#reTurno"].forEach(s=>$(s).addEventListener("change",()=>{saPick.clear();pintaSalaRes()}));$("#rePax").addEventListener("input",pintaSalaRes);
-$("#saAdd").onclick=()=>{const n=$("#saNom").value.trim()||("M"+(saEd.mesas.length+1));saEd.mesas.push({id:nid(),n,p:+$("#saPla").value||2,f:$("#saFor").value,z:$("#saZon").value,x:8+(saEd.mesas.length*12)%80,y:10+Math.floor(saEd.mesas.length/7)*16%80});saDirty=true;$("#saNom").value="";pintaSalaEd()};
+$("#saAdd").onclick=()=>{const n=$("#saNom").value.trim()||("M"+(saEd.mesas.length+1));saEd.mesas.push({id:nid(),n,p:+$("#saPla").value||2,f:$("#saFor").value,z:$("#saZon").value,x:4+(saEd.mesas.length%5)*19,y:6+Math.floor(saEd.mesas.length/5)%4*23});saDirty=true;$("#saNom").value="";pintaSalaEd()};
 (()=>{const E=$("#saPlanoEd");let drag=null,mv=false;
  E.addEventListener("pointerdown",e=>{const t=e.target.closest("[data-sm]");if(!t)return;drag=t;mv=false;t.setPointerCapture(e.pointerId);e.preventDefault()});
  E.addEventListener("pointermove",e=>{if(!drag)return;mv=true;const r=E.getBoundingClientRect(),x=Math.max(0,Math.min(94,(e.clientX-r.left)/r.width*100-3)),y=Math.max(0,Math.min(92,(e.clientY-r.top)/r.height*100-4));drag.style.left=x+"%";drag.style.top=y+"%";const m=saEd.mesas.find(q=>q.id===drag.dataset.sm);m.x=Math.round(x*10)/10;m.y=Math.round(y*10)/10;saDirty=true});
@@ -1616,6 +1639,18 @@ $("#saAdd").onclick=()=>{const n=$("#saNom").value.trim()||("M"+(saEd.mesas.leng
 $("#saFondo").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement("canvas"),k=Math.min(1,1000/im.width);c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);saEd.fondo=c.toDataURL("image/jpeg",.7);saDirty=true;pintaSalaEd();URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)};
 $("#saQuitaFondo").onclick=()=>{saEd.fondo="";saDirty=true;pintaSalaEd()};
 $("#saGuardar").onclick=async()=>{if(!db)return;try{await db.doc("sala/plano").set({mesas:saEd.mesas,fondo:saEd.fondo||"",actualizado:Date.now(),por:por()});saDirty=false;setMsg($("#saMsg"),"Plano guardado.")}catch(x){setMsg($("#saMsg"),"No se ha podido guardar.",true)}};
+
+$(".reTabs").addEventListener("click",e=>{const b=e.target.closest("[data-ret]");if(!b)return;document.querySelectorAll(".reTabs button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".rePan").forEach(p=>p.classList.toggle("hide",p.dataset.rep!==b.dataset.ret));if(b.dataset.ret==="nueva")pintaSalaRes();});
+
+/* ajustes por pestañas */
+(()=>{const T=[["general","General",""],["recetas","Recetas","recetas"],["peticiones","Pedidos","peticiones"],["produccion","Producción","produccion"],["reservas","Reservas","reservas"],["escandallos","Escandallos","escandallos"]];
+ const ORD=["recetas","stock","albaranes","mermas","peticiones","produccion","reservas","equipo","escandallos","calculos","ajustes"],C=["#c8b898","#c9a65b","#6f8b6f","#2f4d8f","#f0c3bb","#e05a2b","#2f2f2f","#efe4d0","#b9d8d3"],OSC=new Set(["#6f8b6f","#2f4d8f","#e05a2b","#2f2f2f"]);
+ const col=s=>s?C[(ORD.indexOf(s)+1)%9]:"#1b1b1b";
+ const MAP={"Secciones de recetas":"recetas","Partidas de Pedidos":"peticiones","Zonas de trabajo":"produccion","Reservas":"reservas","Plano de la sala":"reservas","Hoja de escandallos (Google Drive)":"escandallos"};
+ const S=$("#v-ajustes");S.querySelectorAll(":scope>.aj").forEach(b=>{const t=(b.querySelector("h2")||{}).textContent||"";b.dataset.ajt=MAP[t.trim()]||"general"});
+ const bar=$("#ajTabs");bar.innerHTML=T.map(([k,n,s])=>{const c=col(s);return `<button type="button" data-ajk="${k}" style="--c:${c};--t:${OSC.has(c)||!s?"#f6f1e2":"#1b1b1b"}">${n}</button>`}).join("");
+ const abre=k=>{bar.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.ajk===k));S.querySelectorAll(":scope>.aj").forEach(b=>b.classList.toggle("ajOff",b.dataset.ajt!==k));if(k==="reservas")pintaSalaEd()};
+ bar.addEventListener("click",e=>{const b=e.target.closest("[data-ajk]");if(b)abre(b.dataset.ajk)});abre("general")})();
 function pintaAjustes(){pintaLogo();if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#v-ajustes"))return;
  $("#ajNombre").value=ajustes.nombre||AJ0.nombre;$("#ajPartidas").value=partidas().join("\n");$("#ajHoraLim").value=ajustes.horaLimite||"";$("#ajHoja").value=ajustes.hoja||"";$("#ajFrases").value=FRASES_LOGIN.map(f=>f[1]?f[0]+" — "+f[1]:f[0]).join("\n");$("#ajLocales").value=[...$("#pLocal").options].map(o=>o.value).join("\n");
  $("#ajTurnos").value=turnos().join("\n");$("#ajAforo").value=ajustes.aforo||"";$("#ajZonas").value=[...$("#pArea").options].map(o=>o.value).join("\n");$("#ajSecs").value=SECS.join("\n");$("#ajColor").value=getComputedStyle(document.documentElement).getPropertyValue("--azul").trim()||AJ0.color;
