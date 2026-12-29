@@ -444,10 +444,12 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 .rotQ{display:flex;align-items:center;gap:6px}.rotQ input{width:80px!important}
 #rotBox{animation:none}#rotLista .rotL.cero{animation:titila 1.4s ease-in-out infinite}
 .frase blockquote,.frase figcaption{text-transform:uppercase!important;font-family:"Barlow Condensed",sans-serif!important;letter-spacing:.03em!important}.frase blockquote{font-weight:300!important}.frase figcaption{font-weight:400!important}
+.petLim:empty{display:none}.petLim{border:1px solid #1b1b1b;border-radius:999px!important;padding:10px 20px;margin:10px 0 14px;font-size:15px;background:linear-gradient(100deg,#f7f3ec,#e6ded2)}.petLim b{display:block;font-family:"Barlow Condensed",sans-serif!important;font-weight:700!important;text-transform:uppercase!important;letter-spacing:.06em!important}
+.petLim.urge{border-color:#d9543f;animation:titila 1.2s ease-in-out infinite}.petLim.cerr{background:#1b1b1b;color:#f3eee6}
 /* ===== estilo D · cartel minimalista ===== */
 :root{--fondo:#f3eee6!important;--tinta:#1b1b1b!important;--lima:#ecb68e!important;--azul:#1b1b1b!important;--em:#5f7f5c!important}
 html,body{background:#f3eee6!important;color:#1b1b1b!important}
-body,body *:not(.marca):not(h1):not(h2):not(h3):not(#pulpoBtn):not(#pulpoBtn *):not(#menu>a):not(#prTabs>button):not(.prPrios>button):not(#cDash *):not(.frase *):not(.cRes b){font-family:Newsreader,Georgia,serif!important;text-transform:none!important;letter-spacing:0!important;font-weight:400!important}
+body,body *:not(.marca):not(h1):not(h2):not(h3):not(#pulpoBtn):not(#pulpoBtn *):not(#menu>a):not(#prTabs>button):not(.prPrios>button):not(#cDash *):not(.frase *):not(.cRes b):not(.petLim b){font-family:Newsreader,Georgia,serif!important;text-transform:none!important;letter-spacing:0!important;font-weight:400!important}
 b,strong,th{font-weight:500!important}
 h1,h2,h3,.marca,section .top h1{font-family:"Barlow Condensed",sans-serif!important;font-weight:800!important;text-transform:uppercase!important;letter-spacing:.01em!important;color:#1b1b1b!important;background:none!important;-webkit-text-fill-color:#1b1b1b!important;filter:none!important}
 section .top h1{font-size:clamp(40px,9vw,72px)!important;line-height:.9!important;text-align:left!important}
@@ -592,7 +594,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
 
   <section id="v-peticiones" class="hide">
     <div class="top"><div><h1>Pedidos</h1><p>Cada partida pide lo que necesita. Administración lo marca como pedido y recibido.</p><p class="s soloAdm" style="margin-top:4px"><a href="#ajustes" onclick="setTimeout(()=>{const b=document.getElementById('ajPartBox');if(b)b.scrollIntoView({behavior:'smooth',block:'center'})},300)">✎ Crear o cambiar partidas en Ajustes</a></p></div></div>
-    <form id="petForm" style="display:grid;gap:12px;max-width:560px;margin:0 auto 24px">
+    <p id="petLimite" class="petLim" role="status"></p><form id="petForm" style="display:grid;gap:12px;max-width:560px;margin:0 auto 24px">
       <div class="two"><label>Partida<select id="petPartida"></select></label><label>Para<select id="petCuando"><option>Hoy</option><option>Mañana</option><option>Esta semana</option></select></label></div>
       <label>Producto<input id="petProd" list="petLista" required placeholder="Ej. Mantequilla"><datalist id="petLista"></datalist></label>
       <div class="two"><label>Cantidad<input id="petCant" inputmode="decimal" required></label><label>Unidad<select id="petUni"><option>kg</option><option>g</option><option>l</option><option>ud</option><option>caja</option><option>lata</option><option>paquete</option><option>docena</option></select></label></div>
@@ -668,7 +670,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
     <div class="aj"><h2>Logo de la empresa</h2><p class="s">Sale arriba en la app, en todos los móviles del equipo. Mejor en PNG con fondo transparente.</p><div class="row" style="align-items:center;gap:14px"><img id="ajLogoVer" alt="" style="max-height:64px;max-width:160px;display:none"><label class="btn ghost" style="cursor:pointer">Subir logo<input id="ajLogo" type="file" accept="image/*" style="display:none"></label><button class="ghost" id="ajLogoQuitar" type="button">Quitar logo</button></div><p class="msg" id="logoMsg" role="status"></p></div>
     <div class="aj"><h2>Nombre de la app</h2><p class="s">Por defecto AJOZ. El nombre de tu restaurante va en «Locales».</p><input id="ajNombre" maxlength="24"></div>
     <div class="aj"><h2>Hoja de escandallos (Google Drive)</h2><p class="s">Pega el enlace de tu hoja de Google. Las recetas nuevas por foto se guardan ahí, en una pestaña «RECETAS NUEVAS». Déjalo vacío si no usas Drive.</p><input id="ajHoja" placeholder="https://docs.google.com/spreadsheets/d/…"><button type="button" class="ghost" id="ajImportar" style="margin-top:10px">⇩ Importar recetas de esta hoja</button><p class="msg" id="ajImpMsg"></p></div>
-    <div class="aj" id="ajPartBox"><h2>Partidas de Pedidos</h2><p class="s">Escribe una partida por línea (ej.: Cuarto frío, Pastelería, Sala, Cafetería) y pulsa «Guardar». Son las que se eligen al hacer un pedido.</p><textarea id="ajPartidas" style="min-height:100px"></textarea></div>
+    <div class="aj" id="ajPartBox"><h2>Partidas de Pedidos</h2><p class="s">Escribe una partida por línea (ej.: Cuarto frío, Pastelería, Sala, Cafetería) y pulsa «Guardar». Son las que se eligen al hacer un pedido.</p><textarea id="ajPartidas" style="min-height:100px"></textarea><label style="display:block;margin-top:12px">Hora límite de pedidos<input type="time" id="ajHoraLim"></label><p class="s">Lo que se pida después de esa hora queda marcado «fuera de hora» y va al pedido del día siguiente. Déjalo vacío si no hay hora límite.</p></div>
     <div class="aj"><h2>Frases de la portada</h2><p class="s">Una por línea. Pon el autor después de « — ». Ejemplo: Cada minuto cuenta — The Bear</p><textarea id="ajFrases"></textarea></div>
     <div class="aj"><h2>Locales</h2><p class="s">Uno por línea.</p><textarea id="ajLocales" style="min-height:80px"></textarea></div>
     <div class="aj"><h2>Zonas de trabajo</h2><p class="s">Una por línea (cocina, sala, cafetería…).</p><textarea id="ajZonas" style="min-height:80px"></textarea></div>
@@ -1473,14 +1475,22 @@ async function rotAdd(id){const p=stock.find(x=>x.id===id);if(!p||!db||!yo)retur
  await db.doc("peticiones/"+nid()).set({partida:"Rotura de stock",producto:p.nombre,cantidad:c,unidad:p.unidad||"",cuando:"",nota:"Sugerido por rotura de stock",estado:"pendiente",proveedor:p.proveedor||"",fecha:Date.now(),por:por(),stockId:p.id})}
 $("#rotLista").addEventListener("click",async e=>{const b=e.target.closest("[data-rot],[data-rotall]");if(!b||!esAdm())return;b.disabled=true;
  try{if(b.dataset.rot)await rotAdd(b.dataset.rot);else for(const x of b.closest(".rotG").querySelectorAll("[data-rot]"))await rotAdd(x.dataset.rot)}catch(x){b.disabled=false}});
+
+/* hora límite de pedidos */
+function petFuera(){const l=ajustes.horaLimite;if(!l)return false;const n=new Date(),[H,M]=l.split(":").map(Number);return n.getHours()*60+n.getMinutes()>H*60+M}
+function pintaLimite(){const el=$("#petLimite");if(!el)return;const l=ajustes.horaLimite;if(!l){el.innerHTML="";el.className="petLim";return}
+ const n=new Date(),[H,M]=l.split(":").map(Number),f=H*60+M-(n.getHours()*60+n.getMinutes());
+ if(f>0){el.className="petLim"+(f<=30?" urge":"");el.innerHTML=`<b>Hora límite de pedidos: ${esc(l)}</b>Quedan ${f>=60?Math.floor(f/60)+" h ":""}${f%60} min para pedir hoy.`}
+ else{el.className="petLim cerr";el.innerHTML=`<b>Pedidos cerrados por hoy (límite ${esc(l)})</b>Lo que pidas ahora va al pedido de mañana.`}}
+setInterval(()=>{try{pintaLimite()}catch(e){}},60000);
 function pintaAjustes(){pintaLogo();if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#v-ajustes"))return;
- $("#ajNombre").value=ajustes.nombre||AJ0.nombre;$("#ajPartidas").value=partidas().join("\n");$("#ajHoja").value=ajustes.hoja||"";$("#ajFrases").value=FRASES_LOGIN.map(f=>f[1]?f[0]+" — "+f[1]:f[0]).join("\n");$("#ajLocales").value=[...$("#pLocal").options].map(o=>o.value).join("\n");
+ $("#ajNombre").value=ajustes.nombre||AJ0.nombre;$("#ajPartidas").value=partidas().join("\n");$("#ajHoraLim").value=ajustes.horaLimite||"";$("#ajHoja").value=ajustes.hoja||"";$("#ajFrases").value=FRASES_LOGIN.map(f=>f[1]?f[0]+" — "+f[1]:f[0]).join("\n");$("#ajLocales").value=[...$("#pLocal").options].map(o=>o.value).join("\n");
  $("#ajZonas").value=[...$("#pArea").options].map(o=>o.value).join("\n");$("#ajSecs").value=SECS.join("\n");$("#ajColor").value=getComputedStyle(document.documentElement).getPropertyValue("--azul").trim()||AJ0.color;
  $("#ajColores").innerHTML=["#c8452d","#2f292a","#88a3a9","#6f8a6c","#78614d","#ccae4d","#3d5a9e","#1620a8"].map(c=>`<button type="button" data-col="${c}" style="background:${c}!important" aria-label="Color ${c}"></button>`).join("")}
 $("#ajColores").addEventListener("click",e=>{const b=e.target.closest("[data-col]");if(b){$("#ajColor").value=b.dataset.col;document.documentElement.style.setProperty("--azul",b.dataset.col)}});
 $("#ajColor").addEventListener("input",e=>document.documentElement.style.setProperty("--azul",e.target.value));
 $("#ajGuardar").onclick=async()=>{if(!db||!esAdm()){setMsg($("#ajMsg"),"Solo la chef puede guardar ajustes.",true);return}
- const d={partidas:lin($("#ajPartidas").value),nombre:$("#ajNombre").value.trim()||AJ0.nombre,hoja:$("#ajHoja").value.trim(),frases:lin($("#ajFrases").value).map(l=>{const i=l.lastIndexOf(" — ");return i>0?{t:l.slice(0,i).trim(),a:l.slice(i+3).trim()}:{t:l,a:""}}),locales:lin($("#ajLocales").value),zonas:lin($("#ajZonas").value),secciones:lin($("#ajSecs").value),color:$("#ajColor").value,editado:Date.now(),editadoPor:por()};
+ const d={partidas:lin($("#ajPartidas").value),horaLimite:$("#ajHoraLim").value||"",nombre:$("#ajNombre").value.trim()||AJ0.nombre,hoja:$("#ajHoja").value.trim(),frases:lin($("#ajFrases").value).map(l=>{const i=l.lastIndexOf(" — ");return i>0?{t:l.slice(0,i).trim(),a:l.slice(i+3).trim()}:{t:l,a:""}}),locales:lin($("#ajLocales").value),zonas:lin($("#ajZonas").value),secciones:lin($("#ajSecs").value),color:$("#ajColor").value,editado:Date.now(),editadoPor:por()};
  try{await db.doc("config/ajustes").set(d);setMsg($("#ajMsg"),"Ajustes guardados. Ya se ven en todos los móviles.")}catch(x){setMsg($("#ajMsg"),"No se han podido guardar.",true)}};
 $("#ajReset").onclick=async e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok="1";b.textContent="¿Seguro? Pulsa otra vez";return}b.dataset.ok="";b.textContent="Volver a lo original";if(!db||!esAdm())return;try{await db.doc("config/ajustes").set({reset:Date.now()});setMsg($("#ajMsg"),"Ajustes originales recuperados.")}catch(x){}};
 $("#secNotasTx").addEventListener("change",async e=>{const s=secSel;if(!s||s==="*"||!db||!esAdm())return;try{await db.doc("config/notasSecciones").set({...secNotas,[s]:e.target.value});setMsg($("#secNotasMsg"),"Notas guardadas.")}catch(x){setMsg($("#secNotasMsg"),"No se han podido guardar.",true)}});
@@ -1526,20 +1536,20 @@ document.addEventListener("change",async e=>{const s=e.target.closest&&e.target.
 /* peticiones por partidas */
 let peticiones=[],petF="pendiente";const partidas=()=>ajustes.partidas&&ajustes.partidas.length?ajustes.partidas:AJ0.partidas;
 const PEST={pendiente:"Pendiente",pedido:"Pedido",recibido:"Recibido"};
-function pintaPet(){const sel=$("#petPartida"),v=sel.value||localStorage.getItem("mc_partida");sel.innerHTML=partidas().map(x=>`<option>${esc(x)}</option>`).join("");if(partidas().includes(v))sel.value=v;
+function pintaPet(){try{pintaLimite()}catch(e){}const sel=$("#petPartida"),v=sel.value||localStorage.getItem("mc_partida");sel.innerHTML=partidas().map(x=>`<option>${esc(x)}</option>`).join("");if(partidas().includes(v))sel.value=v;
  $("#petLista").innerHTML=(typeof stock!=="undefined"?stock:[]).map(s=>`<option value="${esc(s.nombre)}">`).join("");
  $("#petFiltro").innerHTML=["pendiente","pedido","recibido"].map(k=>`<button type="button" data-pf="${k}" class="${k===petF?"pri":"ghost"}">${PEST[k]} ${peticiones.filter(p=>p.estado===k).length}</button>`).join("");
  const ls=peticiones.filter(p=>p.estado===petF);
  $("#petLista2").innerHTML=ls.length?partidas().concat([...new Set(ls.map(p=>p.partida))].filter(x=>!partidas().includes(x))).map(pt=>{const g=ls.filter(p=>p.partida===pt);if(!g.length)return"";
-  return `<h2 style="margin-top:18px">${esc(pt)}</h2><table><tbody>${g.map(p=>`<tr><td><b>${esc(p.producto)}</b><br><span class="s">${esc(String(p.cantidad))} ${esc(p.unidad)} · ${esc(p.cuando)}${p.nota?" · "+esc(p.nota):""} · ${esc(p.por&&p.por.nombre||"")}</span></td><td style="text-align:end;white-space:nowrap">${esAdm()?(p.estado==="pendiente"?`<button type="button" data-pe="pedido:${esc(p.id)}">Pedido</button>`:p.estado==="pedido"?`<button type="button" data-pe="recibido:${esc(p.id)}">Recibido</button>`:"")+` <button type="button" class="ghost" data-pe="borrar:${esc(p.id)}" aria-label="Borrar">✕</button>`:`<span class="tag">${PEST[p.estado]}</span>`}</td></tr>`).join("")}</tbody></table>`}).join(""):'<p class="s" style="text-align:center">No hay peticiones.</p>';
+  return `<h2 style="margin-top:18px">${esc(pt)}</h2><table><tbody>${g.map(p=>`<tr><td><b>${esc(p.producto)}</b><br><span class="s">${esc(String(p.cantidad))} ${esc(p.unidad)} · ${esc(p.cuando)}${p.fueraHora?' · <b style="color:#c43d2a">fuera de hora</b>':""}${p.nota?" · "+esc(p.nota):""} · ${esc(p.por&&p.por.nombre||"")}</span></td><td style="text-align:end;white-space:nowrap">${esAdm()?(p.estado==="pendiente"?`<button type="button" data-pe="pedido:${esc(p.id)}">Pedido</button>`:p.estado==="pedido"?`<button type="button" data-pe="recibido:${esc(p.id)}">Recibido</button>`:"")+` <button type="button" class="ghost" data-pe="borrar:${esc(p.id)}" aria-label="Borrar">✕</button>`:`<span class="tag">${PEST[p.estado]}</span>`}</td></tr>`).join("")}</tbody></table>`}).join(""):'<p class="s" style="text-align:center">No hay peticiones.</p>';
  try{pintaPedidos()}catch(e){}
  try{pintaRotura()}catch(e){}
  const n=peticiones.filter(p=>p.estado==="pendiente").length,nv=document.querySelector('nav a[href="#peticiones"]');if(nv)nv.textContent="Pedidos"+(n&&esAdm()?" ("+n+")":"")}
 $("#petFiltro").addEventListener("click",e=>{const b=e.target.closest("[data-pf]");if(b){petF=b.dataset.pf;pintaPet()}});
 $("#petPartida").addEventListener("change",e=>localStorage.setItem("mc_partida",e.target.value));
 $("#petForm").addEventListener("submit",async e=>{e.preventDefault();if(!db||!yo)return;const c=parseFloat($("#petCant").value.replace(",","."));if(!(c>0))return setMsg($("#petMsg"),"Pon una cantidad.",true);
- try{await db.doc("peticiones/"+nid()).set({partida:$("#petPartida").value,producto:$("#petProd").value.trim(),cantidad:c,unidad:$("#petUni").value,cuando:$("#petCuando").value,nota:$("#petNota").value.trim(),estado:"pendiente",fecha:Date.now(),por:por()});
- $("#petProd").value="";$("#petCant").value="";$("#petNota").value="";setMsg($("#petMsg"),"Petición enviada.")}catch(x){setMsg($("#petMsg"),"No se ha podido enviar.",true)}});
+ try{await db.doc("peticiones/"+nid()).set({partida:$("#petPartida").value,producto:$("#petProd").value.trim(),cantidad:c,unidad:$("#petUni").value,cuando:$("#petCuando").value,nota:$("#petNota").value.trim(),estado:"pendiente",fecha:Date.now(),por:por(),...(petFuera()?{fueraHora:true,cuando:"Mañana"}:{})});
+ $("#petProd").value="";$("#petCant").value="";$("#petNota").value="";setMsg($("#petMsg"),petFuera()?"Enviado fuera de hora: va al pedido de mañana.":"Pedido enviado.")}catch(x){setMsg($("#petMsg"),"No se ha podido enviar.",true)}});
 $("#petLista2").addEventListener("click",async e=>{const b=e.target.closest("[data-pe]");if(!b||!db||!esAdm())return;const [a,id]=b.dataset.pe.split(":");
  try{if(a==="borrar")await db.doc("peticiones/"+id).delete();else await db.doc("peticiones/"+id).update({estado:a,["f_"+a]:Date.now(),[a+"Por"]:por()})}catch(x){}});
 
