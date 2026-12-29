@@ -448,7 +448,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 .petLim.urge{border-color:#d9543f;animation:titila 1.2s ease-in-out infinite}.petLim.cerr{background:#1b1b1b;color:#f3eee6}
 #logoPortada{display:block;max-width:min(200px,55vw);max-height:110px;object-fit:contain;margin:6px auto 10px}#logoPortada.hide{display:none}
 #login{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(#f3e8d2,#f3e8d2),linear-gradient(90deg,#c9a65b 0 11.11%,#6f8b6f 0 22.22%,#2f4d8f 0 33.33%,#f0c3bb 0 44.44%,#e05a2b 0 55.55%,#2f2f2f 0 66.66%,#efe4d0 0 77.77%,#b9d8d3 0 88.88%,#c8b898 0 100%)!important;background-size:240px 240px,100% 100%,100% 100%!important;background-blend-mode:multiply,multiply,normal!important}
-#login #lTit{color:#f3eee6!important;-webkit-text-stroke:2px #1b1b1b;text-shadow:0 6px 18px rgba(0,0,0,.35)}#login .pAjo,#login .pPata,#login .pCab{mix-blend-mode:normal!important;filter:contrast(1.5) saturate(1.3) brightness(.92) drop-shadow(0 0 .8px #fff) drop-shadow(0 0 .8px #fff) drop-shadow(0 0 1px rgba(255,255,255,.8))!important;opacity:1!important;image-rendering:-webkit-optimize-contrast}#login .pTop,#login .msg:not(:empty),#login #lAviso:not(:empty),#login .frase,#login .pFecha{background:rgba(243,238,230,.92);border-radius:999px!important;padding:6px 16px}#login .frase{border-radius:22px!important;padding:10px 18px}
+#login #lTit{color:#f3eee6!important;-webkit-text-stroke:2px #1b1b1b;text-shadow:0 6px 18px rgba(0,0,0,.35)}#login .pAjo,#login .pPata,#login .pCab{mix-blend-mode:normal!important;filter:contrast(1.1) saturate(1.1)!important;opacity:1!important;image-rendering:-webkit-optimize-contrast}#login .pTop,#login .msg:not(:empty),#login #lAviso:not(:empty),#login .frase,#login .pFecha{background:rgba(243,238,230,.92);border-radius:999px!important;padding:6px 16px}#login .frase{border-radius:22px!important;padding:10px 18px}
 #login>*{position:relative;z-index:1}
 #login .pFecha{border:0!important;border-radius:22px!important;background:rgba(243,238,230,.92)!important;box-shadow:none!important;text-transform:uppercase!important;font-family:"Barlow Condensed",sans-serif!important;font-weight:300!important;letter-spacing:.03em!important;padding:8px 18px!important}
 #login .pTop,#login .pTop select{text-transform:uppercase!important;font-family:"Barlow Condensed",sans-serif!important;font-weight:300!important;letter-spacing:.03em!important;font-size:16px!important}#login .pTop{border-radius:22px!important;padding:8px 18px!important}#login .pTop select{border:0!important;background:transparent!important;box-shadow:none!important;padding:0 4px!important;min-height:0!important}
@@ -543,7 +543,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
   <div class="pTop"><select id="pLocal" aria-label="Local en el que trabajas"><option>Mi restaurante</option></select> · Control de <select id="pArea" aria-label="Zona"><option>cocina</option><option>sala</option><option>cafetería</option></select></div>
   <img id="logoPortada" class="hide" alt="Logo del local"><h1 id="lTit" data-n="AJOZ">AJOZ</h1>
   <div class="pFecha" id="pFecha"></div>
-  <span class="pW"><img class="pAjo" src="pulpo.png" alt="Pulpo de AJOZ que controla la cocina"></span>
+  <span class="pW"><img class="pAjo" src="pulpo-nitido.png" alt="Pulpo de AJOZ que controla la cocina"></span>
   <figure class="frase" id="fraseLogin"><blockquote></blockquote><figcaption></figcaption></figure>
   <p id="lAviso" class="s" role="status" style="font-size:13px;color:#0009;margin:18px 0 0"></p><p class="msg" id="lMsg" role="status">Conectando…</p>
   <div id="lPaso1"></div>
@@ -1820,9 +1820,9 @@ db.collection("proveedores").onSnapshot(s=>{proveedores=s.docs.map(d=>({id:d.id,
 (function(){const w=document.querySelector(".pW");if(!w||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
  const D=[3.1,3.7,2.9,3.4,3.9,3.0,3.6,3.3],A=[1.6,1.3,1.8,1.4,1.2,1.7,1.4,1.5];let css="";
  for(let i=0;i<8;i++){const a=i*45-28.5,m=`conic-gradient(from ${a}deg at 50% 33%,transparent 0deg,#000 10deg,#000 47deg,transparent 57deg,transparent 360deg)`;
-  const im=new Image();im.src="pulpo.png";im.alt="";im.className="pPata";im.style.cssText=`-webkit-mask:${m};mask:${m};animation:pata${i} ${D[i]}s ease-in-out ${-i*.45}s infinite alternate`;w.appendChild(im);
+  const im=new Image();im.src="pulpo-nitido.png";im.alt="";im.className="pPata";im.style.cssText=`-webkit-mask:${m};mask:${m};animation:pata${i} ${D[i]}s ease-in-out ${-i*.45}s infinite alternate`;w.appendChild(im);
   css+=`@keyframes pata${i}{from{transform:rotate(-${A[i]}deg)}to{transform:rotate(${A[i]}deg)}}`}
- const c=new Image();c.src="pulpo.png";c.alt="";c.className="pCab";const mk="radial-gradient(ellipse 19% 26% at 50% 33%,#000 70%,transparent 100%)";c.style.cssText=`-webkit-mask:${mk};mask:${mk}`;w.appendChild(c);
+ const c=new Image();c.src="pulpo-nitido.png";c.alt="";c.className="pCab";const mk="radial-gradient(ellipse 19% 26% at 50% 33%,#000 70%,transparent 100%)";c.style.cssText=`-webkit-mask:${mk};mask:${mk}`;w.appendChild(c);
  const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);w.classList.add("vivo")})();
 </script>
 </body>
