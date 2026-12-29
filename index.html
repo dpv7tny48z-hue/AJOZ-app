@@ -591,7 +591,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
   </section>
 
   <section id="v-peticiones" class="hide">
-    <div class="top"><div><h1>Pedidos</h1><p>Cada partida pide lo que necesita. Administración lo marca como pedido y recibido.</p></div></div>
+    <div class="top"><div><h1>Pedidos</h1><p>Cada partida pide lo que necesita. Administración lo marca como pedido y recibido.</p><p class="s soloAdm" style="margin-top:4px"><a href="#ajustes" onclick="setTimeout(()=>{const b=document.getElementById('ajPartBox');if(b)b.scrollIntoView({behavior:'smooth',block:'center'})},300)">✎ Crear o cambiar partidas en Ajustes</a></p></div></div>
     <form id="petForm" style="display:grid;gap:12px;max-width:560px;margin:0 auto 24px">
       <div class="two"><label>Partida<select id="petPartida"></select></label><label>Para<select id="petCuando"><option>Hoy</option><option>Mañana</option><option>Esta semana</option></select></label></div>
       <label>Producto<input id="petProd" list="petLista" required placeholder="Ej. Mantequilla"><datalist id="petLista"></datalist></label>
@@ -668,7 +668,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
     <div class="aj"><h2>Logo de la empresa</h2><p class="s">Sale arriba en la app, en todos los móviles del equipo. Mejor en PNG con fondo transparente.</p><div class="row" style="align-items:center;gap:14px"><img id="ajLogoVer" alt="" style="max-height:64px;max-width:160px;display:none"><label class="btn ghost" style="cursor:pointer">Subir logo<input id="ajLogo" type="file" accept="image/*" style="display:none"></label><button class="ghost" id="ajLogoQuitar" type="button">Quitar logo</button></div><p class="msg" id="logoMsg" role="status"></p></div>
     <div class="aj"><h2>Nombre de la app</h2><p class="s">Por defecto AJOZ. El nombre de tu restaurante va en «Locales».</p><input id="ajNombre" maxlength="24"></div>
     <div class="aj"><h2>Hoja de escandallos (Google Drive)</h2><p class="s">Pega el enlace de tu hoja de Google. Las recetas nuevas por foto se guardan ahí, en una pestaña «RECETAS NUEVAS». Déjalo vacío si no usas Drive.</p><input id="ajHoja" placeholder="https://docs.google.com/spreadsheets/d/…"><button type="button" class="ghost" id="ajImportar" style="margin-top:10px">⇩ Importar recetas de esta hoja</button><p class="msg" id="ajImpMsg"></p></div>
-    <div class="aj"><h2>Partidas</h2><p class="s">Una por línea. Salen en Pedidos.</p><textarea id="ajPartidas" style="min-height:100px"></textarea></div>
+    <div class="aj" id="ajPartBox"><h2>Partidas de Pedidos</h2><p class="s">Escribe una partida por línea (ej.: Cuarto frío, Pastelería, Sala, Cafetería) y pulsa «Guardar». Son las que se eligen al hacer un pedido.</p><textarea id="ajPartidas" style="min-height:100px"></textarea></div>
     <div class="aj"><h2>Frases de la portada</h2><p class="s">Una por línea. Pon el autor después de « — ». Ejemplo: Cada minuto cuenta — The Bear</p><textarea id="ajFrases"></textarea></div>
     <div class="aj"><h2>Locales</h2><p class="s">Uno por línea.</p><textarea id="ajLocales" style="min-height:80px"></textarea></div>
     <div class="aj"><h2>Zonas de trabajo</h2><p class="s">Una por línea (cocina, sala, cafetería…).</p><textarea id="ajZonas" style="min-height:80px"></textarea></div>
