@@ -416,10 +416,15 @@ nav#menu.abierto #menuSalir{grid-column:1/-1;min-height:64px;background:#2f292a!
 body.oculta #velo{display:flex}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 @media print{body *{display:none!important}body::before{content:"Contenido protegido · AJOZ";display:block;font:20px Georgia;padding:40px}}
+
+.prMesCab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}.prMesCab h3{margin:0!important;font-size:28px!important}
+.prDs,#prSemana{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:4px!important}.prDs span{text-align:center;font-family:"Barlow Condensed",sans-serif!important;font-weight:700!important;font-size:14px!important}
+#prSemana{margin-bottom:14px}#prSemana button{min-height:52px!important;padding:4px 0!important;flex-direction:column!important}#prSemana b{font-size:17px!important}
+#prTabs button{text-transform:uppercase!important;font-family:"Barlow Condensed",sans-serif!important;font-weight:700!important;font-size:18px!important;letter-spacing:.04em!important}
 /* ===== estilo D · cartel minimalista ===== */
 :root{--fondo:#f3eee6!important;--tinta:#1b1b1b!important;--lima:#ecb68e!important;--azul:#1b1b1b!important;--em:#5f7f5c!important}
 html,body{background:#f3eee6!important;color:#1b1b1b!important}
-body,body *:not(.marca):not(h1):not(h2):not(h3):not(#pulpoBtn):not(#pulpoBtn *):not(#menu>a){font-family:Newsreader,Georgia,serif!important;text-transform:none!important;letter-spacing:0!important;font-weight:400!important}
+body,body *:not(.marca):not(h1):not(h2):not(h3):not(#pulpoBtn):not(#pulpoBtn *):not(#menu>a):not(#prTabs>button):not(.prPrios>button){font-family:Newsreader,Georgia,serif!important;text-transform:none!important;letter-spacing:0!important;font-weight:400!important}
 b,strong,th{font-weight:500!important}
 h1,h2,h3,.marca,section .top h1{font-family:"Barlow Condensed",sans-serif!important;font-weight:800!important;text-transform:uppercase!important;letter-spacing:.01em!important;color:#1b1b1b!important;background:none!important;-webkit-text-fill-color:#1b1b1b!important;filter:none!important}
 section .top h1{font-size:clamp(40px,9vw,72px)!important;line-height:.9!important;text-align:left!important}
@@ -547,7 +552,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
   <section id="v-produccion" class="hide">
     <div class="top"><div><h1>Calendario de producción</h1><p>Lo que hay que hacer cada día en cada zona, por prioridad. Cuando se hace, se tacha.</p></div></div>
     <div class="prTabs" id="prTabs" role="tablist"></div>
-    <div class="prDias"><button type="button" class="ghost" id="prAnt" aria-label="Semana anterior">‹</button><div id="prSemana"></div><button type="button" class="ghost" id="prSig" aria-label="Semana siguiente">›</button></div>
+    <div class="prMesCab"><button type="button" class="ghost" id="prAnt" aria-label="Mes anterior">‹</button><h3 id="prMesNom"></h3><button type="button" class="ghost" id="prSig" aria-label="Mes siguiente">›</button></div><div class="prDs"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div id="prSemana"></div>
     <form id="prForm" class="rq"><input id="prTexto" list="prRecetas" placeholder="Nueva tarea o receta (ej.: repasar copas)" required maxlength="120"><datalist id="prRecetas"></datalist>
      <div id="prMas" class="hide"><p class="prEt">Prioridad</p><div class="prPrios" role="radiogroup" aria-label="Prioridad"><button type="button" data-pp="1" class="p1">Alta</button><button type="button" data-pp="2" class="p2 on">Media</button><button type="button" data-pp="3" class="p3">Baja</button></div><input type="hidden" id="prPrio" value="2"><div class="row"><select id="prRep" aria-label="Repetir"><option value="">Solo este día</option><option value="diaria">Todos los días</option><option value="semanal">Cada semana este día</option></select><button class="pri" type="submit">Añadir</button></div></div><p class="msg" id="prMsg" role="status"></p></form>
     <div id="prLista"></div>
@@ -1353,17 +1358,19 @@ const prZonas=()=>ajustes.zonas&&ajustes.zonas.length?ajustes.zonas:AJ0.zonas;
 function prDelDia(dia){const dw=new Date(dia+"T12:00").getDay();return prodT.filter(t=>t.zona===prZona&&(t.dia===dia||t.repite==="diaria"&&t.desde<=dia&&!(t.quitado||[]).includes(dia)||t.repite==="semanal"&&t.diaSemana===dw&&t.desde<=dia&&!(t.quitado||[]).includes(dia)))}
 function pintaProd(){const zs=prZonas();if(!zs.includes(prZona))prZona=zs[0];
  if(!prDia){const d=new Date();prDia=fISO(d)}
- const d0=new Date(prDia+"T12:00");if(!prLunes){prLunes=new Date(d0);prLunes.setDate(d0.getDate()-((d0.getDay()+6)%7))}
+ const d0=new Date(prDia+"T12:00");if(!prLunes)prLunes=new Date(d0.getFullYear(),d0.getMonth(),1,12);
  $("#prTabs").innerHTML=zs.map(z=>`<button type="button" role="tab" aria-selected="${z===prZona}" class="${z===prZona?"on":""}" data-prz="${esc(z)}">${esc(z)}</button>`).join("");
  const hoy=fISO(new Date());
- $("#prSemana").innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=new Date(prLunes);d.setDate(prLunes.getDate()+i);const s=fISO(d),l=prDelDia(s),pend=l.filter(t=>!(t.hechos||{})[s]).length;return `<button type="button" data-prd="${s}" class="${s===prDia?"on":""}${s===hoy?" hoy":""}"><small>${d.toLocaleDateString("es-ES",{weekday:"short"})}</small><b>${d.getDate()}</b>${pend?`<i>${pend}</i>`:l.length?"<i class=ok>✓</i>":""}</button>`}).join("");
+ $("#prMesNom").textContent=prLunes.toLocaleDateString("es-ES",{month:"long",year:"numeric"}).toUpperCase();
+ const vac=(prLunes.getDay()+6)%7,nd=new Date(prLunes.getFullYear(),prLunes.getMonth()+1,0).getDate();
+ $("#prSemana").innerHTML="<span></span>".repeat(vac)+Array.from({length:nd},(_,i)=>{const d=new Date(prLunes.getFullYear(),prLunes.getMonth(),i+1,12);const s=fISO(d),l=prDelDia(s),pend=l.filter(t=>!(t.hechos||{})[s]).length;return `<button type="button" data-prd="${s}" class="${s===prDia?"on":""}${s===hoy?" hoy":""}"><b>${i+1}</b>${pend?`<i>${pend}</i>`:l.length?"<i class=ok>✓</i>":""}</button>`}).join("");
  $("#prRecetas").innerHTML=recetas.map(r=>`<option value="${esc(r.nombre||"")}">`).join("");
  const l=prDelDia(prDia).sort((a,b)=>(!!(a.hechos||{})[prDia])-(!!(b.hechos||{})[prDia])||(a.prioridad||2)-(b.prioridad||2)||(a.creado||0)-(b.creado||0));
  const P={1:"Alta",2:"Media",3:"Baja"};
  $("#prLista").innerHTML=l.length?l.map(t=>{const hh=(t.hechos||{})[prDia];return `<div class="prT p${t.prioridad||2}${hh?" hecho":""}"><label><input type="checkbox" data-prc="${esc(t.id)}" ${hh?"checked":""}><span><b>${esc(t.texto)}</b><small>${P[t.prioridad||2]}${t.repite==="diaria"?" · todos los días":t.repite==="semanal"?" · cada semana":""}${hh?" · hecho por "+esc(hh.nombre||"")+" a las "+new Date(hh.ts).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}):""}</small></span></label>${esAdm()||(t.por&&yo&&t.por.id===yo.id)?`<button type="button" class="ghost" data-prx="${esc(t.id)}" aria-label="Quitar">✕</button>`:""}</div>`}).join(""):`<p class="empty">No hay tareas en ${esc(prZona)} para este día. Añade la primera arriba.</p>`}
 $("#prTabs").addEventListener("click",e=>{const b=e.target.closest("[data-prz]");if(b){prZona=b.dataset.prz;try{localStorage.setItem("mc_prz",prZona)}catch(x){}pintaProd()}});
 $("#prSemana").addEventListener("click",e=>{const b=e.target.closest("[data-prd]");if(b){prDia=b.dataset.prd;pintaProd()}});
-$("#prAnt").onclick=()=>{prLunes.setDate(prLunes.getDate()-7);pintaProd()};$("#prSig").onclick=()=>{prLunes.setDate(prLunes.getDate()+7);pintaProd()};
+$("#prAnt").onclick=()=>{prLunes=new Date(prLunes.getFullYear(),prLunes.getMonth()-1,1,12);pintaProd()};$("#prSig").onclick=()=>{prLunes=new Date(prLunes.getFullYear(),prLunes.getMonth()+1,1,12);pintaProd()};
 
 $("#prTexto").addEventListener("input",()=>$("#prMas").classList.toggle("hide",!$("#prTexto").value.trim()));
 $("#prTexto").addEventListener("focus",()=>$("#prMas").classList.remove("hide"));
