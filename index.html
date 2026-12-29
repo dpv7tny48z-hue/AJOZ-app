@@ -467,6 +467,7 @@ html body #menu.abierto>a.on,html body #menu.abierto>a[aria-current]{box-shadow:
 .reForm label{display:block;margin:8px 0}.reChk{display:flex!important;gap:8px;align-items:center}.reChk input{width:auto!important}
 .reH{margin:18px 0 6px!important;font-size:24px!important}.reL{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:12px 0;border-bottom:1px solid #0002}.reI{flex:1 1 220px;display:flex;flex-direction:column}.reI small{opacity:.75;font-size:14px}.reB{display:flex;flex-wrap:wrap;gap:6px}html body:not(#_1):not(#_2):not(#_3) .reB button,html body:not(#_1):not(#_2):not(#_3) .reB .btn{font-size:14px!important;min-height:34px!important;padding:4px 14px!important}
 .reL.est-cancelada .reI,.reL.est-noshow .reI{opacity:.45;text-decoration:line-through}.reL.est-sentada .reI b{color:#3f6b3c}
+.reTag{display:inline-block;margin:4px 6px 0 0;padding:2px 10px;border:1px solid #1b1b1b55;border-radius:99px!important;font-size:13px}.reTag.rojo{border-color:#c43d2a;color:#c43d2a}.reAviso:empty{display:none}.reAviso{border-left:3px solid #b8741a;padding:6px 12px;color:#8a5512;font-size:15px}
 /* ===== estilo D · cartel minimalista ===== */
 :root{--fondo:#f3eee6!important;--tinta:#1b1b1b!important;--lima:#ecb68e!important;--azul:#1b1b1b!important;--em:#5f7f5c!important}
 html,body{background:#f3eee6!important;color:#1b1b1b!important}
@@ -628,10 +629,20 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
     <div id="reTot" class="reTot"></div>
     <details class="eqS" id="reNueva"><summary>Nueva reserva</summary><div class="eqB">
      <form id="reForm" class="reForm">
-      <label>Nombre<input id="reNom" required placeholder="Nombre de quien reserva"></label>
-      <label>Teléfono<input id="reTel" inputmode="tel" placeholder="Ej.: 600 000 000"></label>
-      <div class="row"><label style="flex:1">Turno<select id="reTurno"></select></label><label style="flex:1">Hora<input type="time" id="reHora"></label><label style="flex:1">Personas<input id="rePax" inputmode="numeric" value="2"></label></div>
-      <label>Notas<input id="reNotas" placeholder="Alergias, celebración, mesa preferida…"></label>
+      <label>Nombre y apellido<input id="reNom" required placeholder="Nombre y apellido de quien reserva"></label>
+      <div class="row"><label style="flex:1">Teléfono<input id="reTel" inputmode="tel" required placeholder="600 000 000"></label><label style="flex:1">Repetir teléfono<input id="reTel2" inputmode="tel" required placeholder="Para verificar"></label></div>
+      <label>Correo electrónico (si quiere confirmación)<input id="reMail" type="email" placeholder="opcional"></label>
+      <div class="row"><label style="flex:1">Fecha<input type="date" id="reFecha" required></label><label style="flex:1">Turno<select id="reTurno"></select></label><label style="flex:1">Hora<input type="time" id="reHora" required></label></div>
+      <div class="row"><label style="flex:1">Comensales<input id="rePax" inputmode="numeric" value="2"></label><label style="flex:1">Niños<input id="reNinos" inputmode="numeric" value="0"></label><label style="flex:1">Tronas<input id="reTronas" inputmode="numeric" value="0"></label></div>
+      <label class="reChk"><input type="checkbox" id="reMenor6"> Hay niños menores de 6 años</label>
+      <label class="reChk"><input type="checkbox" id="reCoche"> Traen cochecito</label>
+      <label class="reChk"><input type="checkbox" id="reMovil"> Persona con movilidad reducida</label>
+      <label>Alergias, intolerancias o dietas especiales<input id="reAlerg" placeholder="Ej.: celíaco, sin lactosa, vegano… (vacío si no hay)"></label>
+      <label>Ocasión especial<select id="reOcas"><option value="">Ninguna</option><option>Cumpleaños</option><option>Aniversario</option><option>Cena de negocios</option><option>Otra</option></select></label>
+      <label>Preferencia de mesa<select id="reMesa"><option value="">Sin preferencia</option><option>Terraza</option><option>Interior</option><option>Zona tranquila</option></select></label>
+      <p class="s">Preferencia, sin prometer lo que no se pueda asegurar.</p>
+      <p class="reAviso" id="reAviso" role="status"></p>
+      <label>Otras notas<input id="reNotas" placeholder="Opcional"></label>
       <label class="reChk"><input type="checkbox" id="reSenal"> Pedir señal (pago por adelantado). Se marca como pagada a mano hasta que conectemos el banco.</label>
       <button class="pri">Guardar reserva</button><p class="msg" id="reMsg" role="status"></p>
      </form></div></details>
@@ -1538,21 +1549,30 @@ let resL=[],reDia="";
 const turnos=()=>(ajustes.turnos&&ajustes.turnos.length?ajustes.turnos:["Comida","Cena"]);
 const RES_EST={confirmada:"Confirmada",sentada:"Sentada",noshow:"No vino",cancelada:"Cancelada"};
 function pintaRes(){const L=$("#reLista");if(!L)return;if(!reDia)reDia=fISO(new Date());$("#reDia").value=reDia;
- const d=new Date(reDia+"T12:00");$("#reDiaNom").textContent=d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"}).toUpperCase();
+ if(!$("#reFecha").value)$("#reFecha").value=reDia;const d=new Date(reDia+"T12:00");$("#reDiaNom").textContent=d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"}).toUpperCase();
  const sel=$("#reTurno"),v=sel.value;sel.innerHTML=turnos().map(t=>`<option>${esc(t)}</option>`).join("");if(turnos().includes(v))sel.value=v;
  const del=resL.filter(r=>r.dia===reDia),af=+ajustes.aforo||0;
  $("#reTot").innerHTML=turnos().map(t=>{const x=del.filter(r=>r.turno===t&&r.estado!=="cancelada"),pax=x.reduce((s,r)=>s+(+r.pax||0),0);return `<div class="reT${af&&pax>af?" lleno":""}"><small>${esc(t)}</small><b>${pax}${af?` / ${af}`:""}</b><small>${x.length} reserva${x.length==1?"":"s"}</small></div>`}).join("");
  L.innerHTML=turnos().map(t=>{const x=del.filter(r=>r.turno===t).sort((a,b)=>String(a.hora||"").localeCompare(String(b.hora||"")));if(!x.length)return "";
   return `<h3 class="reH">${esc(t)}</h3>`+x.map(r=>{const tel=String(r.tel||"").replace(/\D/g,""),wa=tel?`https://wa.me/${tel.length===9?"34"+tel:tel}?text=${encodeURIComponent(`Hola ${r.nombre}, te confirmamos tu reserva para ${r.pax} el ${d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"})}${r.hora?" a las "+r.hora:""}. ¡Te esperamos!`)}`:"";
-   return `<div class="reL est-${esc(r.estado||"confirmada")}"><div class="reI"><b>${esc(r.hora||"--:--")} · ${esc(r.nombre)} · ${+r.pax||0} pax</b><small>${r.tel?esc(r.tel)+" · ":""}${esc(RES_EST[r.estado||"confirmada"]||"")}${r.senal?" · señal "+(r.senal==="pagada"?"pagada":"pendiente"):""}${r.notas?" · "+esc(r.notas):""}</small></div>
+   return `<div class="reL est-${esc(r.estado||"confirmada")}"><div class="reI"><b>${esc(r.hora||"--:--")} · ${esc(r.nombre)} · ${+r.pax||0} pax</b><small>${r.tel?esc(r.tel)+" · ":""}${esc(RES_EST[r.estado||"confirmada"]||"")}${r.senal?" · señal "+(r.senal==="pagada"?"pagada":"pendiente"):""}${r.notas?" · "+esc(r.notas):""}</small>${[r.alergias?`<span class="reTag rojo">Alergias: ${esc(r.alergias)}</span>`:"",r.ocasion?`<span class="reTag">${esc(r.ocasion)}</span>`:"",r.mesa?`<span class="reTag">${esc(r.mesa)}</span>`:"",r.ninos?`<span class="reTag">${+r.ninos} niño${r.ninos==1?"":"s"}${r.menor6?" (menor de 6)":""}</span>`:"",r.tronas?`<span class="reTag">${+r.tronas} trona${r.tronas==1?"":"s"}</span>`:"",r.cochecito?`<span class="reTag">Cochecito → terraza</span>`:"",r.movilidad?`<span class="reTag">Movilidad reducida</span>`:"",r.mail?`<span class="reTag">${esc(r.mail)}</span>`:""].join("")}</div>
    <div class="reB">${Object.entries(RES_EST).map(([k,n])=>`<button type="button" class="${(r.estado||"confirmada")===k?"pri":"ghost"}" data-rest="${esc(r.id)}:${k}">${n}</button>`).join("")}${r.senal?`<button type="button" class="${r.senal==="pagada"?"pri":"ghost"}" data-rpag="${esc(r.id)}">${r.senal==="pagada"?"Señal pagada ✓":"Marcar señal pagada"}</button>`:""}${wa?`<a class="btn ghost" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>`:""}${esAdm()||(r.por&&yo&&r.por.id===yo.id)?`<button type="button" class="ghost" data-rdel="${esc(r.id)}" aria-label="Borrar reserva">✕</button>`:""}</div></div>`}).join("")}).join("")||'<p class="s">No hay reservas este día.</p>'}
 $("#reForm").addEventListener("submit",async e=>{e.preventDefault();if(!db||!yo)return;const pax=parseInt($("#rePax").value,10);if(!(pax>0))return setMsg($("#reMsg"),"Pon cuántas personas.",true);
- try{await db.doc("reservas/"+nid()).set({dia:reDia,turno:$("#reTurno").value,hora:$("#reHora").value,nombre:$("#reNom").value.trim(),tel:$("#reTel").value.trim(),pax,notas:$("#reNotas").value.trim(),senal:$("#reSenal").checked?"pendiente":"",estado:"confirmada",creado:Date.now(),por:por()});
- ["#reNom","#reTel","#reNotas","#reHora"].forEach(s=>$(s).value="");$("#rePax").value="2";$("#reSenal").checked=false;setMsg($("#reMsg"),"Reserva guardada.")}catch(x){setMsg($("#reMsg"),"No se ha podido guardar.",true)}});
+ const t1=$("#reTel").value.replace(/\D/g,""),t2=$("#reTel2").value.replace(/\D/g,"");if(t1!==t2)return setMsg($("#reMsg"),"Los dos teléfonos no coinciden. Repítelo.",true);
+ const fe=$("#reFecha").value||reDia;
+ try{await db.doc("reservas/"+nid()).set({dia:fe,turno:$("#reTurno").value,hora:$("#reHora").value,nombre:$("#reNom").value.trim(),tel:$("#reTel").value.trim(),mail:$("#reMail").value.trim(),pax,ninos:+$("#reNinos").value||0,tronas:+$("#reTronas").value||0,menor6:$("#reMenor6").checked,cochecito:$("#reCoche").checked,movilidad:$("#reMovil").checked,alergias:$("#reAlerg").value.trim(),ocasion:$("#reOcas").value,mesa:$("#reMesa").value,notas:$("#reNotas").value.trim(),senal:$("#reSenal").checked?"pendiente":"",estado:"confirmada",creado:Date.now(),por:por()});
+ ["#reNom","#reTel","#reTel2","#reMail","#reNotas","#reHora","#reAlerg"].forEach(s=>$(s).value="");$("#rePax").value="2";$("#reNinos").value="0";$("#reTronas").value="0";["#reSenal","#reMenor6","#reCoche","#reMovil"].forEach(s=>$(s).checked=false);$("#reOcas").value="";$("#reMesa").value="";reAvisa();reDia=fe;setMsg($("#reMsg"),"Reserva guardada.")}catch(x){setMsg($("#reMsg"),"No se ha podido guardar.",true)}});
 $("#reLista").addEventListener("click",async e=>{const b=e.target.closest("[data-rest],[data-rdel],[data-rpag]");if(!b||!db)return;if(b.dataset.rpag){const r=resL.find(x=>x.id===b.dataset.rpag);try{await db.doc("reservas/"+r.id).update({senal:r.senal==="pagada"?"pendiente":"pagada",pagoPor:por(),pagoFecha:Date.now()})}catch(x){}return}
  try{if(b.dataset.rdel){if(confirm("¿Borrar esta reserva?"))await db.doc("reservas/"+b.dataset.rdel).delete()}else{const [id,k]=b.dataset.rest.split(":");await db.doc("reservas/"+id).update({estado:k,cambio:Date.now(),cambioPor:por()})}}catch(x){}});
 const reMover=n=>{const d=new Date((reDia||fISO(new Date()))+"T12:00");d.setDate(d.getDate()+n);reDia=fISO(d);pintaRes()};
 $("#reAnt").onclick=()=>reMover(-1);$("#reSig").onclick=()=>reMover(1);$("#reHoy").onclick=()=>{reDia=fISO(new Date());pintaRes()};$("#reDia").onchange=e=>{if(e.target.value){reDia=e.target.value;pintaRes()}};
+
+function reAvisa(){const el=$("#reAviso");if(!el)return;const A=[],pax=+$("#rePax").value||0,m=$("#reMesa").value;
+ if($("#reCoche").checked&&m!=="Terraza")A.push("En el interior no se permiten cochecitos por falta de espacio; en la terraza, sí.");
+ if(($("#reMenor6").checked||pax>=8)&&m!=="Terraza")A.push("Mejor en la terraza: grupos y familias con niños menores de 6 años, por el espacio de juego de la plaza.");
+ if((+$("#reNinos").value||0)>0&&!(+$("#reTronas").value))A.push("Hay niños: pregunta si necesitan trona.");
+ el.innerHTML=A.map(x=>"• "+esc(x)).join("<br>")}
+["#reCoche","#reMenor6","#reMesa","#rePax","#reNinos","#reTronas"].forEach(s=>{const e=$(s);if(e){e.addEventListener("change",reAvisa);e.addEventListener("input",reAvisa)}});
 function pintaAjustes(){pintaLogo();if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#v-ajustes"))return;
  $("#ajNombre").value=ajustes.nombre||AJ0.nombre;$("#ajPartidas").value=partidas().join("\n");$("#ajHoraLim").value=ajustes.horaLimite||"";$("#ajHoja").value=ajustes.hoja||"";$("#ajFrases").value=FRASES_LOGIN.map(f=>f[1]?f[0]+" — "+f[1]:f[0]).join("\n");$("#ajLocales").value=[...$("#pLocal").options].map(o=>o.value).join("\n");
  $("#ajTurnos").value=turnos().join("\n");$("#ajAforo").value=ajustes.aforo||"";$("#ajZonas").value=[...$("#pArea").options].map(o=>o.value).join("\n");$("#ajSecs").value=SECS.join("\n");$("#ajColor").value=getComputedStyle(document.documentElement).getPropertyValue("--azul").trim()||AJ0.color;
