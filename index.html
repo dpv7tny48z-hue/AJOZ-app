@@ -407,7 +407,8 @@ nav#menu.abierto #menuSalir{grid-column:1/-1;min-height:64px;background:#2f292a!
 .prPrios button.p1.on{background:#d9543f!important;color:#fff!important;border-color:#d9543f!important}.prPrios button.p2.on{background:#ecb68e!important;border-color:#ecb68e!important}.prPrios button.p3.on{background:#c5c4d8!important;border-color:#c5c4d8!important}
 @keyframes titila{0%,100%{opacity:1}50%{opacity:.45}}
 .prT:not(.hecho).p1{animation:titila 1s ease-in-out infinite}.prT:not(.hecho).p2{animation:titila 2.2s ease-in-out infinite}.prT:not(.hecho).p3{animation:titila 3.5s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){.prT{animation:none!important}}
+#albSubidas:not(:empty){animation:titila 1.2s ease-in-out infinite;border:2px solid #d9543f!important;background:#f4d3cc!important}[data-sub]{animation:titila 1.2s ease-in-out infinite;color:#c43d2a!important;border-color:#c43d2a!important}
+@media(prefers-reduced-motion:reduce){.prT,#albSubidas,[data-sub]{animation:none!important}}
 /* ===== estilo D · cartel minimalista ===== */
 :root{--fondo:#f3eee6!important;--tinta:#1b1b1b!important;--lima:#ecb68e!important;--azul:#1b1b1b!important;--em:#5f7f5c!important}
 html,body{background:#f3eee6!important;color:#1b1b1b!important}
