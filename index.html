@@ -446,6 +446,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 .frase blockquote,.frase figcaption{text-transform:uppercase!important;font-family:"Barlow Condensed",sans-serif!important;letter-spacing:.03em!important}.frase blockquote{font-weight:300!important}.frase figcaption{font-weight:400!important}
 .petLim:empty{display:none}.petLim{border:1px solid #1b1b1b;border-radius:999px!important;padding:10px 20px;margin:10px 0 14px;font-size:15px;background:linear-gradient(100deg,#f7f3ec,#e6ded2)}.petLim b{display:block;font-family:"Barlow Condensed",sans-serif!important;font-weight:700!important;text-transform:uppercase!important;letter-spacing:.06em!important}
 .petLim.urge{border-color:#d9543f;animation:titila 1.2s ease-in-out infinite}.petLim.cerr{background:#1b1b1b;color:#f3eee6}
+#logoPortada{display:block;max-width:min(200px,55vw);max-height:110px;object-fit:contain;margin:6px auto 10px}#logoPortada.hide{display:none}
 /* ===== estilo D · cartel minimalista ===== */
 :root{--fondo:#f3eee6!important;--tinta:#1b1b1b!important;--lima:#ecb68e!important;--azul:#1b1b1b!important;--em:#5f7f5c!important}
 html,body{background:#f3eee6!important;color:#1b1b1b!important}
@@ -522,7 +523,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
 </header>
 <div id="login" role="dialog" aria-modal="true" aria-labelledby="lTit">
   <div class="pTop"><select id="pLocal" aria-label="Local en el que trabajas"><option>Mi restaurante</option></select> · Control de <select id="pArea" aria-label="Zona"><option>cocina</option><option>sala</option><option>cafetería</option></select></div>
-  <h1 id="lTit" data-n="AJOZ">AJOZ</h1>
+  <img id="logoPortada" class="hide" alt="Logo del local"><h1 id="lTit" data-n="AJOZ">AJOZ</h1>
   <div class="pFecha" id="pFecha"></div>
   <span class="pW"><img class="pAjo" src="pulpo.png" alt="Pulpo de AJOZ que controla la cocina"></span>
   <figure class="frase" id="fraseLogin"><blockquote></blockquote><figcaption></figcaption></figure>
@@ -667,7 +668,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
      <div class="empG"><label>Correo nuevo<input id="cuMail" type="email" autocomplete="email"></label><button class="ghost" id="cuMailOk" type="button">Cambiar correo</button></div>
      <div class="empG" style="margin-top:10px"><label>Contraseña nueva (mínimo 8)<input id="cuPass" type="password" autocomplete="new-password"></label><label>Repítela<input id="cuPass2" type="password" autocomplete="new-password"></label><button class="ghost" id="cuPassOk" type="button">Cambiar contraseña</button></div>
      <p class="msg" id="cuMsg" role="status"></p></div>
-    <div class="aj"><h2>Logo de la empresa</h2><p class="s">Sale arriba en la app, en todos los móviles del equipo. Mejor en PNG con fondo transparente.</p><div class="row" style="align-items:center;gap:14px"><img id="ajLogoVer" alt="" style="max-height:64px;max-width:160px;display:none"><label class="btn ghost" style="cursor:pointer">Subir logo<input id="ajLogo" type="file" accept="image/*" style="display:none"></label><button class="ghost" id="ajLogoQuitar" type="button">Quitar logo</button></div><p class="msg" id="logoMsg" role="status"></p></div>
+    <div class="aj"><h2>Logo de la empresa</h2><p class="s">Sale arriba en la app, en todos los móviles del equipo, y en la portada (pantalla de entrada) de ese móvil. Mejor en PNG con fondo transparente.</p><div class="row" style="align-items:center;gap:14px"><img id="ajLogoVer" alt="" style="max-height:64px;max-width:160px;display:none"><label class="btn ghost" style="cursor:pointer">Subir logo<input id="ajLogo" type="file" accept="image/*" style="display:none"></label><button class="ghost" id="ajLogoQuitar" type="button">Quitar logo</button></div><p class="msg" id="logoMsg" role="status"></p></div>
     <div class="aj"><h2>Nombre de la app</h2><p class="s">Por defecto AJOZ. El nombre de tu restaurante va en «Locales».</p><input id="ajNombre" maxlength="24"></div>
     <div class="aj"><h2>Hoja de escandallos (Google Drive)</h2><p class="s">Pega el enlace de tu hoja de Google. Las recetas nuevas por foto se guardan ahí, en una pestaña «RECETAS NUEVAS». Déjalo vacío si no usas Drive.</p><input id="ajHoja" placeholder="https://docs.google.com/spreadsheets/d/…"><button type="button" class="ghost" id="ajImportar" style="margin-top:10px">⇩ Importar recetas de esta hoja</button><p class="msg" id="ajImpMsg"></p></div>
     <div class="aj" id="ajPartBox"><h2>Partidas de Pedidos</h2><p class="s">Escribe una partida por línea (ej.: Cuarto frío, Pastelería, Sala, Cafetería) y pulsa «Guardar». Son las que se eligen al hacer un pedido.</p><textarea id="ajPartidas" style="min-height:100px"></textarea><label style="display:block;margin-top:12px">Hora límite de pedidos<input type="time" id="ajHoraLim"></label><p class="s">Lo que se pida después de esa hora queda marcado «fuera de hora» y va al pedido del día siguiente. Déjalo vacío si no hay hora límite.</p></div>
@@ -1398,7 +1399,7 @@ function aplicaAjustes(){if(!FR0)FR0=FRASES_LOGIN.slice();
   await db.doc("config/ajustes").update({logo:c.toDataURL("image/png")});M("✓ Logo guardado. Ya sale en la app.")}catch(x){M("No se ha podido subir. Prueba con otra imagen (PNG o JPG).",true)}};
  $("#ajLogoQuitar").onclick=async()=>{if(!esAdm())return;try{await db.doc("config/ajustes").update({logo:""});M("Logo quitado.")}catch(x){M("No se ha podido quitar.",true)}};
 })();
-function pintaLogo(){const l=ajustes.logo||"",i=$("#logoEmp"),v=$("#ajLogoVer");if(i){i.src=l;i.classList.toggle("hide",!l)}if(v){v.src=l;v.style.display=l?"":"none"}}
+function pintaLogo(){const l=ajustes.logo||"",i=$("#logoEmp"),v=$("#ajLogoVer");try{if(l)localStorage.setItem("ajoz_logo",l);else localStorage.removeItem("ajoz_logo")}catch(e){}const pl=$("#logoPortada");if(pl){pl.src=l;pl.classList.toggle("hide",!l)}if(i){i.src=l;i.classList.toggle("hide",!l)}if(v){v.src=l;v.style.display=l?"":"none"}}
 
 /* producción */
 let prodT=[],prZona=localStorage.getItem("mc_prz")||"",prDia=null,prLunes=null;
@@ -1483,6 +1484,8 @@ function pintaLimite(){const el=$("#petLimite");if(!el)return;const l=ajustes.ho
  if(f>0){el.className="petLim"+(f<=30?" urge":"");el.innerHTML=`<b>Hora límite de pedidos: ${esc(l)}</b>Quedan ${f>=60?Math.floor(f/60)+" h ":""}${f%60} min para pedir hoy.`}
  else{el.className="petLim cerr";el.innerHTML=`<b>Pedidos cerrados por hoy (límite ${esc(l)})</b>Lo que pidas ahora va al pedido de mañana.`}}
 setInterval(()=>{try{pintaLimite()}catch(e){}},60000);
+
+try{const l0=localStorage.getItem("ajoz_logo"),pl=document.getElementById("logoPortada");if(l0&&pl){pl.src=l0;pl.classList.remove("hide")}}catch(e){}
 function pintaAjustes(){pintaLogo();if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#v-ajustes"))return;
  $("#ajNombre").value=ajustes.nombre||AJ0.nombre;$("#ajPartidas").value=partidas().join("\n");$("#ajHoraLim").value=ajustes.horaLimite||"";$("#ajHoja").value=ajustes.hoja||"";$("#ajFrases").value=FRASES_LOGIN.map(f=>f[1]?f[0]+" — "+f[1]:f[0]).join("\n");$("#ajLocales").value=[...$("#pLocal").options].map(o=>o.value).join("\n");
  $("#ajZonas").value=[...$("#pArea").options].map(o=>o.value).join("\n");$("#ajSecs").value=SECS.join("\n");$("#ajColor").value=getComputedStyle(document.documentElement).getPropertyValue("--azul").trim()||AJ0.color;
