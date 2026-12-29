@@ -6,7 +6,7 @@
 <title>APP / COCINA ➡️ Recetario de cocina</title>
 <meta name="claude:search" content="Recetario de cocina para iPad: recetas ordenadas de la más sencilla a la más compleja, que se multiplican por el número de preparaciones. Al hacer una receta, descuenta los ingredientes del control de stock. Los albaranes de proveedores se fotografían y se suben al stock. Parecido a un sistema de escandallos e inventario de restaurante.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=Inter+Tight:wght@200;300;400;500;600;700&family=Rubik+Dirt&family=Rubik:wght@500;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=Inter+Tight:wght@200;300;400;500;600;700&family=Rubik+Dirt&family=Rubik:wght@500;900&family=Barlow+Condensed:wght@700;800&family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0b0b,#f1f6f3);--mut:light-dark(#5d6661,#9fb3a9);--line:light-dark(#e2e6e4,#1d3328);--em:#6f8a6c;--emi:#ffffff;--pk:light-dark(#ffd6e0,#4a2430);--pki:light-dark(#5a1024,#ffd6e0);--soft:light-dark(#f3f6f4,#0b2418);--warn:light-dark(#b3261e,#ff8a80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -385,9 +385,46 @@ html,body{overflow-x:hidden;max-width:100%}main,section{max-width:100%;box-sizin
 #prSemana button{border-radius:14px!important;border:1px solid #0002!important;background:#fffaf0!important;color:var(--tinta)!important;min-height:64px!important;padding:6px 2px!important}#prSemana button.on{background:var(--azul)!important;color:#fff!important;border-color:var(--azul)!important}#prSemana button.on small{color:#fff!important}#prSemana button.hoy:not(.on){border:2px solid var(--azul)!important}
 #prAnt,#prSig{min-width:40px!important;padding:0!important}#prForm .row button.pri{background:var(--azul)!important;color:#fff!important;border-color:var(--azul)!important}
 .prT b{text-transform:none!important;font-size:15px!important;letter-spacing:0!important}.prT small{text-transform:none!important;letter-spacing:0!important;font-weight:400!important}.prT [data-prx]{min-height:36px!important;width:36px!important;padding:0!important;border:0!important;background:transparent!important;opacity:.5}
-nav a[href="#recetas"]{border-left:6px solid #c8452d!important}nav a[href="#stock"]{border-left:6px solid #5e7d5b!important}nav a[href="#albaranes"]{border-left:6px solid #3d5a9e!important}nav a[href="#mermas"]{border-left:6px solid #7a5a44!important}nav a[href="#peticiones"]{border-left:6px solid #c97a1e!important}nav a[href="#produccion"]{border-left:6px solid #4f7f86!important}nav a[href="#equipo"]{border-left:6px solid #2f292a!important}nav a[href="#escandallos"]{border-left:6px solid #a8842c!important}nav a[href="#calculos"]{border-left:6px solid #9c4a62!important}nav a[href="#ajustes"]{border-left:6px solid #5b5a6e!important}nav a{padding-left:12px!important}
-/* filtro vintage */
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:.07;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* menú en fichas vintage */
+nav#menu.abierto{position:fixed!important;inset:0!important;z-index:10001!important;width:100vw!important;max-width:none!important;height:100dvh!important;display:grid!important;grid-template-columns:1fr!important;grid-auto-rows:minmax(92px,auto)!important;align-content:start!important;gap:0!important;padding:0!important;margin:0!important;background:#2f292a!important;overflow:auto!important;animation:entra .22s ease-out}
+nav#menu.abierto>a{position:relative;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;padding:22px 18px!important;margin:0!important;border:0!important;text-decoration:none!important;font-family:"Barlow Condensed",sans-serif!important;font-weight:800!important;font-size:clamp(22px,6vw,34px)!important;line-height:.95!important;text-transform:uppercase!important;letter-spacing:.02em!important;color:#cd422d!important;background:#f6f1e2!important;overflow:hidden}
+nav#menu.abierto>a::after{content:attr(data-d);display:block;margin-top:6px;font-family:Newsreader,serif!important;font-weight:400!important;font-size:14px!important;text-transform:none!important;letter-spacing:0!important;color:#2f292a;opacity:.85}
+nav#menu.abierto>a::before{content:"";position:absolute;top:-22px;left:50%;width:44px;height:44px;margin-left:-22px;border-radius:50%!important;background:inherit;filter:brightness(.88)}
+nav#menu.abierto>a:nth-of-type(6n+1){background:#ccae4d!important}
+nav#menu.abierto>a:nth-of-type(6n+2){background:#f6f1e2!important}
+nav#menu.abierto>a:nth-of-type(6n+3){background:#efcaca!important}
+nav#menu.abierto>a:nth-of-type(6n+4){background:#2f292a!important;color:#cd422d!important}
+nav#menu.abierto>a:nth-of-type(6n+4)::after{color:#f6f1e2}
+nav#menu.abierto>a:nth-of-type(6n+5){background:#88a3a9!important}
+nav#menu.abierto>a:nth-of-type(6n){background:#cd422d!important;color:#f6f1e2!important}
+nav#menu.abierto>a[aria-current]{box-shadow:inset 0 0 0 4px #2f292a!important;color:#cd422d!important;opacity:1!important}nav#menu.abierto>a[aria-current]::after{color:#2f292a!important;opacity:.85!important}
+nav#menu.abierto>a.hide{display:none!important}
+nav#menu.abierto #menuX{position:fixed!important;top:12px;right:12px;z-index:10002;width:44px;height:44px;border-radius:50%!important;background:#2f292a!important;color:#f6f1e2!important;border:0!important}
+nav#menu.abierto #menuSalir{grid-column:1/-1;min-height:64px;background:#2f292a!important;color:#f6f1e2!important;border:0!important;font-family:"Barlow Condensed",sans-serif!important;font-weight:700!important;text-transform:uppercase!important;letter-spacing:.1em!important;font-size:18px!important}
+/* ===== estilo D · cartel minimalista ===== */
+:root{--fondo:#f3eee6!important;--tinta:#1b1b1b!important;--lima:#ecb68e!important;--azul:#1b1b1b!important;--em:#5f7f5c!important}
+html,body{background:#f3eee6!important;color:#1b1b1b!important}
+body,body *:not(.marca):not(h1):not(h2):not(h3):not(#pulpoBtn):not(#pulpoBtn *):not(#menu>a){font-family:Newsreader,Georgia,serif!important;text-transform:none!important;letter-spacing:0!important;font-weight:400!important}
+b,strong,th{font-weight:500!important}
+h1,h2,h3,.marca,section .top h1{font-family:"Barlow Condensed",sans-serif!important;font-weight:800!important;text-transform:uppercase!important;letter-spacing:.01em!important;color:#1b1b1b!important;background:none!important;-webkit-text-fill-color:#1b1b1b!important;filter:none!important}
+section .top h1{font-size:clamp(40px,9vw,72px)!important;line-height:.9!important;text-align:left!important}
+section .top>div>p{font-family:Newsreader,serif!important;font-size:17px!important;color:#1b1b1b!important;opacity:.8;text-align:left!important}
+.marca{font-size:clamp(56px,16vw,120px)!important;line-height:.85!important}
+button,.btn,a.btn,label.btn{border-radius:0!important;box-shadow:none!important;font-size:16px!important}
+button.pri,.btn.pri,button[type=submit].pri{background:#1b1b1b!important;color:#f3eee6!important;border:1.5px solid #1b1b1b!important}
+button.ghost,.btn.ghost{background:transparent!important;color:#1b1b1b!important;border:1.5px solid #1b1b1b!important}
+input,select,textarea{border-radius:0!important;font-size:16px!important}
+.rq,.card,details,.aj,.box,table{border-radius:0!important;box-shadow:none!important}
+.rq,.aj{border:0!important;border-left:1.5px solid #1b1b1b!important;background:transparent!important;padding-left:14px!important}
+.prT{border-radius:0!important;background:#fff!important}.prT.p1{background:#f4d3cc!important;border-left-color:#d9543f!important}.prT.p2{background:#f6e2d2!important;border-left-color:#ecb68e!important}.prT.p3{background:#e3e2ec!important;border-left-color:#c5c4d8!important}
+#prTabs button,#prSemana button{border-radius:0!important}
+#prTabs button.on,#prSemana button.on{background:#1b1b1b!important;color:#f3eee6!important}
+.msg.bad,.bad{color:#c43d2a!important}
+section,section *:not(input[type=checkbox]),nav,nav *,header *:not(#pulpoBtn){border-radius:0!important}
+#pulpoBtn{border-radius:50%!important}
+b.marca,.marca{font-family:"Barlow Condensed",sans-serif!important;font-weight:800!important;letter-spacing:0!important}
+
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -416,16 +453,16 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
   <div class="barra"><span id="quienTxt"></span><button type="button" id="menuBtn" class="hamb" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button></div>
   <nav aria-label="Secciones" id="menu">
     <button type="button" id="menuX" class="menux" aria-label="Cerrar menú">✕</button>
-    <a href="#recetas">Recetas</a>
-    <a href="#stock">Stock<span class="n hide" id="nBajo"></span></a>
-    <a href="#albaranes">Albaranes</a>
-    <a href="#mermas">Mermas</a>
-    <a href="#peticiones">Peticiones</a>
-    <a href="#produccion">Producción</a>
-    <a href="#equipo" id="navEquipo" class="hide">Equipo y control</a>
-    <a href="#escandallos" id="navEsc" class="hide">Escandallos</a>
-    <a href="#calculos" id="navCalc" class="hide">Cálculos</a>
-    <a href="#ajustes" id="navAjustes" class="hide">Ajustes</a>
+    <a href="#recetas" data-d="Recetario y fotos">Recetas</a>
+    <a href="#stock" data-d="Lo que hay en cocina">Stock<span class="n hide" id="nBajo"></span></a>
+    <a href="#albaranes" data-d="Entradas de proveedor">Albaranes</a>
+    <a href="#mermas" data-d="Lo que se pierde">Mermas</a>
+    <a href="#peticiones" data-d="Lo que falta">Peticiones</a>
+    <a href="#produccion" data-d="Tareas del día">Producción</a>
+    <a href="#equipo" data-d="Personas y fichajes" id="navEquipo" class="hide">Equipo y control</a>
+    <a href="#escandallos" data-d="Coste de cada plato" id="navEsc" class="hide">Escandallos</a>
+    <a href="#calculos" data-d="Ventas y compras" id="navCalc" class="hide">Cálculos</a>
+    <a href="#ajustes" data-d="Configuración" id="navAjustes" class="hide">Ajustes</a>
     <button type="button" id="menuSalir">Cambio de usuario</button>
   </nav>
   <span id="quien" style="font-weight:600"></span><button type="button" class="ghost hide" id="fSalida">Fichar salida</button><button type="button" class="ghost" id="salir">Salir</button>
@@ -744,7 +781,7 @@ function setMsg(el,t,bad){if(bad&&/^No se ha(n)? podido (guardar|borrar|enviar|r
 /* rutas */
 const SECCOL={recetas:"#c8452d",stock:"#5e7d5b",albaranes:"#3d5a9e",mermas:"#7a5a44",peticiones:"#c97a1e",produccion:"#4f7f86",equipo:"#2f292a",escandallos:"#a8842c",calculos:"#9c4a62",ajustes:"#5b5a6e"};let secAct="";
 function ruta(){const h=location.hash.slice(1)||"recetas";const ok=["recetas","stock","albaranes","mermas","peticiones","produccion"].concat(yo&&esAdm()?["equipo","escandallos","calculos","ajustes"]:[]);const v=ok.includes(h)?h:"recetas";{const e=document.getElementById("apartado");if(e)e.textContent=v==="equipo"?"equipo y control":v==="calculos"?"cálculos":v;}if(v==="calculos")pintaCalculos();if(v==="produccion")pintaProd();if(v==="escandallos")pintaEsc();
- secAct=v;document.documentElement.style.setProperty("--azul",SECCOL[v]);["recetas","stock","albaranes","mermas","peticiones","produccion","equipo","escandallos","calculos","ajustes"].forEach(x=>$("#v-"+x).classList.toggle("hide",x!==v));
+ secAct=v;["recetas","stock","albaranes","mermas","peticiones","produccion","equipo","escandallos","calculos","ajustes"].forEach(x=>$("#v-"+x).classList.toggle("hide",x!==v));
  document.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"))}
 
 /* ---- Cálculos: stock + compras + mermas + producción ---- */
@@ -1275,7 +1312,7 @@ function aplicaAjustes(){if(!FR0)FR0=FRASES_LOGIN.slice();
  opts($("#pArea"),ajustes.zonas&&ajustes.zonas.length?ajustes.zonas:AJ0.zonas,"mc_area");
  SECS=ajustes.secciones&&ajustes.secciones.length?ajustes.secciones:AJ0.secciones;if(!SECS.includes("Platos terminados"))SECS=["Platos terminados",...SECS];
  {const n=(ajustes.nombre||AJ0.nombre).toUpperCase();document.querySelectorAll("#lTit,header b.marca").forEach(e=>{e.textContent=n;e.dataset.n=n});document.title=n+" · Control de cocina";{const s=$("#rEnlSub");if(s)s.textContent=ajustes.hoja?"✓ Enlazados · toca para cambiar el enlace":"Pega el enlace de tu hoja: Google, Excel, OneDrive, Dropbox…"};try{pintaPuestos()}catch(e){}HOJA=((ajustes.hoja||"").match(/[-\w]{25,}/)||[""])[0];}
- document.documentElement.style.setProperty("--azul",SECCOL[secAct]||(/^#[0-9a-f]{6}$/i.test(ajustes.color||"")?ajustes.color:AJ0.color));
+ document.documentElement.style.setProperty("--azul",(/^#[0-9a-f]{6}$/i.test(ajustes.color||"")?ajustes.color:AJ0.color));
  try{pintaLista()}catch(e){}try{pintaPet()}catch(e){}pintaAjustes()}
 
 /* cuenta de acceso (solo en la web) */
