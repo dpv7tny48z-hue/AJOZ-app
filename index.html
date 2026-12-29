@@ -500,6 +500,7 @@ button.ghost,button:not(.pri):not(.on):not(#pulpoBtn):not(#menuBtn):not(#menuX):
 button:not(#pulpoBtn):active,.btn:active{transform:translateY(1px);box-shadow:0 4px 10px -6px rgba(0,0,0,.4)!important}
 html body:not(#_1):not(#_2):not(#_3) button:not(#pulpoBtn):not(#menuBtn):not(#menuX):not(#prSemana button),html body:not(#_1):not(#_2):not(#_3) button *,html body:not(#_1):not(#_2):not(#_3) .btn,html body:not(#_1):not(#_2):not(#_3) .btn *,html body:not(#_1):not(#_2):not(#_3) label.cam,html body:not(#_1):not(#_2):not(#_3) label.cam *{font-family:"Barlow Condensed",sans-serif!important;text-transform:uppercase!important;font-weight:400!important;letter-spacing:.03em!important;font-size:17px!important;color:#1b1b1b}
 html body button.pri,html body button.pri *,html body #prTabs button.on{color:#f3eee6!important}
+html body header b.marca::before{display:none!important}html body header b.marca{-webkit-text-fill-color:currentColor!important;color:color-mix(in srgb,var(--hoja) 14%,#f3eee6)!important;-webkit-text-stroke:0!important;text-shadow:-1.5px -1.5px 0 rgba(255,255,255,.75),2px 3px 3px rgba(0,0,0,.4),0 0 1px rgba(0,0,0,.25)!important;background:none!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.webmanifest">
