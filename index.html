@@ -468,6 +468,9 @@ html body #menu.abierto>a.on,html body #menu.abierto>a[aria-current]{box-shadow:
 .reH{margin:18px 0 6px!important;font-size:24px!important}.reL{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:12px 0;border-bottom:1px solid #0002}.reI{flex:1 1 220px;display:flex;flex-direction:column}.reI small{opacity:.75;font-size:14px}.reB{display:flex;flex-wrap:wrap;gap:6px}html body:not(#_1):not(#_2):not(#_3) .reB button,html body:not(#_1):not(#_2):not(#_3) .reB .btn{font-size:14px!important;min-height:34px!important;padding:4px 14px!important}
 .reL.est-cancelada .reI,.reL.est-noshow .reI{opacity:.45;text-decoration:line-through}.reL.est-sentada .reI b{color:#3f6b3c}
 .reTag{display:inline-block;margin:4px 6px 0 0;padding:2px 10px;border:1px solid #1b1b1b55;border-radius:99px!important;font-size:13px}.reTag.rojo{border-color:#c43d2a;color:#c43d2a}.reAviso:empty{display:none}.reAviso{border-left:3px solid #b8741a;padding:6px 12px;color:#8a5512;font-size:15px}
+.saPlano{position:relative;width:100%;aspect-ratio:4/3;border:1px solid #1b1b1b;background:#fffaf0 center/100% 100% no-repeat;margin:10px 0;overflow:hidden;touch-action:none}.saVacio{position:absolute;inset:40% 0 auto;text-align:center}
+.saM{position:absolute;width:13%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px solid #1b1b1b;background:#f3eee6;cursor:pointer;user-select:none;line-height:1;font-size:13px}.saM b{font-family:"Barlow Condensed",sans-serif!important;font-size:16px!important}.saM small{font-size:11px;opacity:.7}
+.saM.f-r{border-radius:50%!important}.saM.f-l{width:22%;aspect-ratio:2/1}.saM.z-terraza{background:#e3efe0}.saM.lib{background:#cfe6c8}.saM.ocu{background:#bbb;opacity:.55;cursor:not-allowed}.saM.sel{background:#1b1b1b;color:#f3eee6}
 /* ===== estilo D · cartel minimalista ===== */
 :root{--fondo:#f3eee6!important;--tinta:#1b1b1b!important;--lima:#ecb68e!important;--azul:#1b1b1b!important;--em:#5f7f5c!important}
 html,body{background:#f3eee6!important;color:#1b1b1b!important}
@@ -627,6 +630,15 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
     <div class="prMesCab"><button type="button" class="ghost" id="reAnt" aria-label="Día anterior">‹</button><h3 id="reDiaNom"></h3><button type="button" class="ghost" id="reSig" aria-label="Día siguiente">›</button></div>
     <div class="row" style="justify-content:center;margin-bottom:10px"><input type="date" id="reDia" aria-label="Día" style="max-width:200px"><button type="button" class="ghost" id="reHoy">Hoy</button></div>
     <div id="reTot" class="reTot"></div>
+    <details class="eqS" id="saEdit"><summary>Plano de la sala</summary><div class="eqB">
+     <p class="s">Crea el croquis según el plano del restaurante. Puedes poner de fondo una foto o dibujo del plano. Añade las mesas y arrástralas a su sitio.</p>
+     <div class="row"><label class="cam ghost">Foto del plano de fondo<input type="file" id="saFondo" accept="image/*" hidden></label><button type="button" class="ghost" id="saQuitaFondo">Quitar fondo</button></div>
+     <div class="row"><label style="flex:1">Mesa<input id="saNom" placeholder="Ej.: T1, M5"></label><label style="flex:1">Plazas<input id="saPla" inputmode="numeric" value="4"></label><label style="flex:1">Forma<select id="saFor"><option value="c">Cuadrada</option><option value="r">Redonda</option><option value="l">Alargada</option></select></label><label style="flex:1">Zona<select id="saZon"><option>Interior</option><option>Terraza</option><option>Zona tranquila</option></select></label></div>
+     <button type="button" class="pri" id="saAdd">Añadir mesa</button>
+     <p class="s">Arrastra las mesas para colocarlas. Toca una mesa para borrarla o cambiar sus plazas.</p>
+     <div class="saPlano" id="saPlanoEd"></div>
+     <button type="button" class="pri" id="saGuardar">Guardar plano</button><p class="msg" id="saMsg" role="status"></p>
+    </div></details>
     <details class="eqS" id="reNueva"><summary>Nueva reserva</summary><div class="eqB">
      <form id="reForm" class="reForm">
       <label>Nombre y apellido<input id="reNom" required placeholder="Nombre y apellido de quien reserva"></label>
@@ -641,6 +653,8 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
       <label>Ocasión especial<select id="reOcas"><option value="">Ninguna</option><option>Cumpleaños</option><option>Aniversario</option><option>Cena de negocios</option><option>Otra</option></select></label>
       <label>Preferencia de mesa<select id="reMesa"><option value="">Sin preferencia</option><option>Terraza</option><option>Interior</option><option>Zona tranquila</option></select></label>
       <p class="s">Preferencia, sin prometer lo que no se pueda asegurar.</p>
+      <p class="s" style="margin-top:12px"><b>Elige la mesa en el croquis</b> (verde libre, gris ocupada en ese turno). Puedes elegir varias para juntar.</p>
+      <div class="saPlano" id="saPlano"></div><p class="s" id="saSel"></p>
       <p class="reAviso" id="reAviso" role="status"></p>
       <label>Otras notas<input id="reNotas" placeholder="Opcional"></label>
       <label class="reChk"><input type="checkbox" id="reSenal"> Pedir señal (pago por adelantado). Se marca como pagada a mano hasta que conectemos el banco.</label>
@@ -1551,17 +1565,17 @@ const RES_EST={confirmada:"Confirmada",sentada:"Sentada",noshow:"No vino",cancel
 function pintaRes(){const L=$("#reLista");if(!L)return;if(!reDia)reDia=fISO(new Date());$("#reDia").value=reDia;
  if(!$("#reFecha").value)$("#reFecha").value=reDia;const d=new Date(reDia+"T12:00");$("#reDiaNom").textContent=d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"}).toUpperCase();
  const sel=$("#reTurno"),v=sel.value;sel.innerHTML=turnos().map(t=>`<option>${esc(t)}</option>`).join("");if(turnos().includes(v))sel.value=v;
- const del=resL.filter(r=>r.dia===reDia),af=+ajustes.aforo||0;
+ const del=resL.filter(r=>r.dia===reDia),af=+ajustes.aforo||0;pintaSalaRes();
  $("#reTot").innerHTML=turnos().map(t=>{const x=del.filter(r=>r.turno===t&&r.estado!=="cancelada"),pax=x.reduce((s,r)=>s+(+r.pax||0),0);return `<div class="reT${af&&pax>af?" lleno":""}"><small>${esc(t)}</small><b>${pax}${af?` / ${af}`:""}</b><small>${x.length} reserva${x.length==1?"":"s"}</small></div>`}).join("");
  L.innerHTML=turnos().map(t=>{const x=del.filter(r=>r.turno===t).sort((a,b)=>String(a.hora||"").localeCompare(String(b.hora||"")));if(!x.length)return "";
   return `<h3 class="reH">${esc(t)}</h3>`+x.map(r=>{const tel=String(r.tel||"").replace(/\D/g,""),wa=tel?`https://wa.me/${tel.length===9?"34"+tel:tel}?text=${encodeURIComponent(`Hola ${r.nombre}, te confirmamos tu reserva para ${r.pax} el ${d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"})}${r.hora?" a las "+r.hora:""}. ¡Te esperamos!`)}`:"";
-   return `<div class="reL est-${esc(r.estado||"confirmada")}"><div class="reI"><b>${esc(r.hora||"--:--")} · ${esc(r.nombre)} · ${+r.pax||0} pax</b><small>${r.tel?esc(r.tel)+" · ":""}${esc(RES_EST[r.estado||"confirmada"]||"")}${r.senal?" · señal "+(r.senal==="pagada"?"pagada":"pendiente"):""}${r.notas?" · "+esc(r.notas):""}</small>${[r.alergias?`<span class="reTag rojo">Alergias: ${esc(r.alergias)}</span>`:"",r.ocasion?`<span class="reTag">${esc(r.ocasion)}</span>`:"",r.mesa?`<span class="reTag">${esc(r.mesa)}</span>`:"",r.ninos?`<span class="reTag">${+r.ninos} niño${r.ninos==1?"":"s"}${r.menor6?" (menor de 6)":""}</span>`:"",r.tronas?`<span class="reTag">${+r.tronas} trona${r.tronas==1?"":"s"}</span>`:"",r.cochecito?`<span class="reTag">Cochecito → terraza</span>`:"",r.movilidad?`<span class="reTag">Movilidad reducida</span>`:"",r.mail?`<span class="reTag">${esc(r.mail)}</span>`:""].join("")}</div>
+   return `<div class="reL est-${esc(r.estado||"confirmada")}"><div class="reI"><b>${esc(r.hora||"--:--")} · ${esc(r.nombre)} · ${+r.pax||0} pax${r.mesasN?" · mesa "+esc(r.mesasN):""}</b><small>${r.tel?esc(r.tel)+" · ":""}${esc(RES_EST[r.estado||"confirmada"]||"")}${r.senal?" · señal "+(r.senal==="pagada"?"pagada":"pendiente"):""}${r.notas?" · "+esc(r.notas):""}</small>${[r.alergias?`<span class="reTag rojo">Alergias: ${esc(r.alergias)}</span>`:"",r.ocasion?`<span class="reTag">${esc(r.ocasion)}</span>`:"",r.mesa?`<span class="reTag">${esc(r.mesa)}</span>`:"",r.ninos?`<span class="reTag">${+r.ninos} niño${r.ninos==1?"":"s"}${r.menor6?" (menor de 6)":""}</span>`:"",r.tronas?`<span class="reTag">${+r.tronas} trona${r.tronas==1?"":"s"}</span>`:"",r.cochecito?`<span class="reTag">Cochecito → terraza</span>`:"",r.movilidad?`<span class="reTag">Movilidad reducida</span>`:"",r.mail?`<span class="reTag">${esc(r.mail)}</span>`:""].join("")}</div>
    <div class="reB">${Object.entries(RES_EST).map(([k,n])=>`<button type="button" class="${(r.estado||"confirmada")===k?"pri":"ghost"}" data-rest="${esc(r.id)}:${k}">${n}</button>`).join("")}${r.senal?`<button type="button" class="${r.senal==="pagada"?"pri":"ghost"}" data-rpag="${esc(r.id)}">${r.senal==="pagada"?"Señal pagada ✓":"Marcar señal pagada"}</button>`:""}${wa?`<a class="btn ghost" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>`:""}${esAdm()||(r.por&&yo&&r.por.id===yo.id)?`<button type="button" class="ghost" data-rdel="${esc(r.id)}" aria-label="Borrar reserva">✕</button>`:""}</div></div>`}).join("")}).join("")||'<p class="s">No hay reservas este día.</p>'}
 $("#reForm").addEventListener("submit",async e=>{e.preventDefault();if(!db||!yo)return;const pax=parseInt($("#rePax").value,10);if(!(pax>0))return setMsg($("#reMsg"),"Pon cuántas personas.",true);
  const t1=$("#reTel").value.replace(/\D/g,""),t2=$("#reTel2").value.replace(/\D/g,"");if(t1!==t2)return setMsg($("#reMsg"),"Los dos teléfonos no coinciden. Repítelo.",true);
  const fe=$("#reFecha").value||reDia;
- try{await db.doc("reservas/"+nid()).set({dia:fe,turno:$("#reTurno").value,hora:$("#reHora").value,nombre:$("#reNom").value.trim(),tel:$("#reTel").value.trim(),mail:$("#reMail").value.trim(),pax,ninos:+$("#reNinos").value||0,tronas:+$("#reTronas").value||0,menor6:$("#reMenor6").checked,cochecito:$("#reCoche").checked,movilidad:$("#reMovil").checked,alergias:$("#reAlerg").value.trim(),ocasion:$("#reOcas").value,mesa:$("#reMesa").value,notas:$("#reNotas").value.trim(),senal:$("#reSenal").checked?"pendiente":"",estado:"confirmada",creado:Date.now(),por:por()});
- ["#reNom","#reTel","#reTel2","#reMail","#reNotas","#reHora","#reAlerg"].forEach(s=>$(s).value="");$("#rePax").value="2";$("#reNinos").value="0";$("#reTronas").value="0";["#reSenal","#reMenor6","#reCoche","#reMovil"].forEach(s=>$(s).checked=false);$("#reOcas").value="";$("#reMesa").value="";reAvisa();reDia=fe;setMsg($("#reMsg"),"Reserva guardada.")}catch(x){setMsg($("#reMsg"),"No se ha podido guardar.",true)}});
+ try{await db.doc("reservas/"+nid()).set({dia:fe,turno:$("#reTurno").value,hora:$("#reHora").value,nombre:$("#reNom").value.trim(),tel:$("#reTel").value.trim(),mail:$("#reMail").value.trim(),pax,ninos:+$("#reNinos").value||0,tronas:+$("#reTronas").value||0,menor6:$("#reMenor6").checked,cochecito:$("#reCoche").checked,movilidad:$("#reMovil").checked,alergias:$("#reAlerg").value.trim(),mesas:[...saPick],mesasN:saPick.size?sala.mesas.filter(m=>saPick.has(m.id)).map(m=>m.n).join("+"):"",ocasion:$("#reOcas").value,mesa:$("#reMesa").value,notas:$("#reNotas").value.trim(),senal:$("#reSenal").checked?"pendiente":"",estado:"confirmada",creado:Date.now(),por:por()});
+ ["#reNom","#reTel","#reTel2","#reMail","#reNotas","#reHora","#reAlerg"].forEach(s=>$(s).value="");$("#rePax").value="2";$("#reNinos").value="0";$("#reTronas").value="0";["#reSenal","#reMenor6","#reCoche","#reMovil"].forEach(s=>$(s).checked=false);$("#reOcas").value="";$("#reMesa").value="";saPick.clear();reAvisa();reDia=fe;setMsg($("#reMsg"),"Reserva guardada.")}catch(x){setMsg($("#reMsg"),"No se ha podido guardar.",true)}});
 $("#reLista").addEventListener("click",async e=>{const b=e.target.closest("[data-rest],[data-rdel],[data-rpag]");if(!b||!db)return;if(b.dataset.rpag){const r=resL.find(x=>x.id===b.dataset.rpag);try{await db.doc("reservas/"+r.id).update({senal:r.senal==="pagada"?"pendiente":"pagada",pagoPor:por(),pagoFecha:Date.now()})}catch(x){}return}
  try{if(b.dataset.rdel){if(confirm("¿Borrar esta reserva?"))await db.doc("reservas/"+b.dataset.rdel).delete()}else{const [id,k]=b.dataset.rest.split(":");await db.doc("reservas/"+id).update({estado:k,cambio:Date.now(),cambioPor:por()})}}catch(x){}});
 const reMover=n=>{const d=new Date((reDia||fISO(new Date()))+"T12:00");d.setDate(d.getDate()+n);reDia=fISO(d);pintaRes()};
@@ -1573,6 +1587,27 @@ function reAvisa(){const el=$("#reAviso");if(!el)return;const A=[],pax=+$("#rePa
  if((+$("#reNinos").value||0)>0&&!(+$("#reTronas").value))A.push("Hay niños: pregunta si necesitan trona.");
  el.innerHTML=A.map(x=>"• "+esc(x)).join("<br>")}
 ["#reCoche","#reMenor6","#reMesa","#rePax","#reNinos","#reTronas"].forEach(s=>{const e=$(s);if(e){e.addEventListener("change",reAvisa);e.addEventListener("input",reAvisa)}});
+
+/* plano de la sala */
+let sala={mesas:[]},saEd={mesas:[]},saDirty=false;const saPick=new Set();
+const saMesa=(m,cls,extra)=>`<div class="saM f-${m.f||"c"} ${cls}" data-sm="${esc(m.id)}" style="left:${m.x}%;top:${m.y}%">${extra||""}<b>${esc(m.n)}</b><small>${+m.p||0}</small></div>`;
+const saFondo=s=>s.fondo?`background-image:url(${s.fondo})`:"";
+function pintaSalaEd(){const E=$("#saPlanoEd");if(!E)return;E.setAttribute("style",saFondo(saEd));E.innerHTML=saEd.mesas.map(m=>saMesa(m,"z-"+norm(m.z||""))).join("")||'<p class="s saVacio">Aún no hay mesas.</p>'}
+function pintaSalaRes(){const P=$("#saPlano");if(!P)return;const fe=$("#reFecha").value||reDia,tu=$("#reTurno").value;
+ const ocu=new Set(resL.filter(r=>r.dia===fe&&r.turno===tu&&!["cancelada","noshow"].includes(r.estado)).flatMap(r=>r.mesas||[]));
+ P.setAttribute("style",saFondo(sala));P.innerHTML=sala.mesas.map(m=>saMesa(m,ocu.has(m.id)?"ocu":saPick.has(m.id)?"sel":"lib")).join("")||'<p class="s saVacio">Primero crea el plano de la sala arriba.</p>';
+ const sel=sala.mesas.filter(m=>saPick.has(m.id)),pl=sel.reduce((s,m)=>s+(+m.p||0),0),pax=+$("#rePax").value||0;
+ $("#saSel").textContent=sel.length?`Mesa ${sel.map(m=>m.n).join(" + ")} · ${pl} plazas${pax>pl?" · ¡faltan plazas para "+pax+"!":""}`:""}
+$("#saPlano").addEventListener("click",e=>{const t=e.target.closest("[data-sm]");if(!t||t.classList.contains("ocu"))return;const id=t.dataset.sm;saPick.has(id)?saPick.delete(id):saPick.add(id);pintaSalaRes()});
+["#reFecha","#reTurno"].forEach(s=>$(s).addEventListener("change",()=>{saPick.clear();pintaSalaRes()}));$("#rePax").addEventListener("input",pintaSalaRes);
+$("#saAdd").onclick=()=>{const n=$("#saNom").value.trim()||("M"+(saEd.mesas.length+1));saEd.mesas.push({id:nid(),n,p:+$("#saPla").value||2,f:$("#saFor").value,z:$("#saZon").value,x:8+(saEd.mesas.length*12)%80,y:10+Math.floor(saEd.mesas.length/7)*16%80});saDirty=true;$("#saNom").value="";pintaSalaEd()};
+(()=>{const E=$("#saPlanoEd");let drag=null,mv=false;
+ E.addEventListener("pointerdown",e=>{const t=e.target.closest("[data-sm]");if(!t)return;drag=t;mv=false;t.setPointerCapture(e.pointerId);e.preventDefault()});
+ E.addEventListener("pointermove",e=>{if(!drag)return;mv=true;const r=E.getBoundingClientRect(),x=Math.max(0,Math.min(94,(e.clientX-r.left)/r.width*100-3)),y=Math.max(0,Math.min(92,(e.clientY-r.top)/r.height*100-4));drag.style.left=x+"%";drag.style.top=y+"%";const m=saEd.mesas.find(q=>q.id===drag.dataset.sm);m.x=Math.round(x*10)/10;m.y=Math.round(y*10)/10;saDirty=true});
+ E.addEventListener("pointerup",()=>{if(drag&&!mv){const m=saEd.mesas.find(q=>q.id===drag.dataset.sm);const r=prompt(`Mesa ${m.n}: escribe las plazas, o BORRAR para quitarla`,m.p);if(r!==null){if(/^borrar$/i.test(r.trim()))saEd.mesas=saEd.mesas.filter(q=>q!==m);else if(+r>0)m.p=+r;saDirty=true;pintaSalaEd()}}drag=null})})();
+$("#saFondo").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement("canvas"),k=Math.min(1,1000/im.width);c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);saEd.fondo=c.toDataURL("image/jpeg",.7);saDirty=true;pintaSalaEd();URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)};
+$("#saQuitaFondo").onclick=()=>{saEd.fondo="";saDirty=true;pintaSalaEd()};
+$("#saGuardar").onclick=async()=>{if(!db)return;try{await db.doc("sala/plano").set({mesas:saEd.mesas,fondo:saEd.fondo||"",actualizado:Date.now(),por:por()});saDirty=false;setMsg($("#saMsg"),"Plano guardado.")}catch(x){setMsg($("#saMsg"),"No se ha podido guardar.",true)}};
 function pintaAjustes(){pintaLogo();if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#v-ajustes"))return;
  $("#ajNombre").value=ajustes.nombre||AJ0.nombre;$("#ajPartidas").value=partidas().join("\n");$("#ajHoraLim").value=ajustes.horaLimite||"";$("#ajHoja").value=ajustes.hoja||"";$("#ajFrases").value=FRASES_LOGIN.map(f=>f[1]?f[0]+" — "+f[1]:f[0]).join("\n");$("#ajLocales").value=[...$("#pLocal").options].map(o=>o.value).join("\n");
  $("#ajTurnos").value=turnos().join("\n");$("#ajAforo").value=ajustes.aforo||"";$("#ajZonas").value=[...$("#pArea").options].map(o=>o.value).join("\n");$("#ajSecs").value=SECS.join("\n");$("#ajColor").value=getComputedStyle(document.documentElement).getPropertyValue("--azul").trim()||AJ0.color;
@@ -1872,6 +1907,7 @@ pintaTodo();pintaAlbs();
  db.collection("movimientos").orderBy("fecha","desc").limit(60).onSnapshot(s=>{movs=s.docs.map(d=>d.data());pintaMovs()},()=>{});
  db.collection("albaranes").orderBy("creado","desc").limit(30).onSnapshot(s=>{albs=s.docs.map(d=>({...d.data(),id:d.id}));pintaAlbs();try{pintaStock()}catch(e){}},()=>{});
 db.collection("proveedores").onSnapshot(s=>{proveedores=s.docs.map(d=>({id:d.id,...d.data()}));try{pintaPedidos()}catch(e){}},()=>{});
+ db.collection("sala").onSnapshot(s=>{const d=s.docs.find(x=>x.id==="plano");sala=d?{mesas:[],...d.data()}:{mesas:[]};if(!saDirty)saEd=JSON.parse(JSON.stringify(sala));pintaSalaEd();pintaRes()},()=>{});
  db.collection("reservas").onSnapshot(s=>{resL=s.docs.map(d=>({id:d.id,...d.data()}));pintaRes()},()=>{});
  db.collection("produccion").onSnapshot(s=>{prodT=s.docs.map(d=>({id:d.id,...d.data()}));pintaProd()},()=>{});
  db.collection("peticiones").orderBy("fecha","desc").limit(300).onSnapshot(s=>{peticiones=s.docs.map(d=>({id:d.id,...d.data()}));pintaPet()},()=>{});
