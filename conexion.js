@@ -81,7 +81,32 @@ async function entrar() {
       <input type="email" required placeholder="Correo" autocomplete="email" style="${I}">
       <input type="password" required minlength="6" placeholder="Contraseña (mín. 6)" autocomplete="current-password" style="${I}">
       <input type="password" class="p2" placeholder="Repite la contraseña" autocomplete="new-password" style="${I};display:none">
-      <label class="acepto" style="display:none;font-size:14px;text-align:left;gap:8px;align-items:flex-start"><input type="checkbox" style="width:auto;margin-top:3px"> <span>Acepto que AJOZ guarde los datos de mi empresa para dar el servicio.</span></label>
+<style>#ajozEntrar .acepto label.ck{display:flex!important;flex-direction:row!important;gap:10px;align-items:flex-start;font-size:14px;margin:0}#ajozEntrar .acepto label.ck input{width:20px!important;height:20px!important;min-height:0!important;flex:none;margin:2px 0 0!important;padding:0!important}</style>
+      <div class="acepto" style="display:none;gap:12px;text-align:left">
+        <b style="color:#1621a8;margin-top:6px">3 · Privacidad y consentimiento</b>
+        <div style="max-height:220px;overflow:auto;border:1px solid #0d0d0d33;border-radius:12px;padding:12px;font-size:14px;line-height:1.5;background:#fff8">
+          <b>Resumen de cómo tratamos tus datos</b>
+          <ul style="padding-left:18px;margin:6px 0">
+            <li><b>Tus datos son tuyos.</b> No se venden, no se comparten y no se usan para publicidad.</li>
+            <li><b>Cada empresa, separada.</b> Ninguna otra empresa puede ver tu información; lo impide el propio servidor.</li>
+            <li><b>Cifrado</b> en el envío (HTTPS) y en el almacenamiento (AES-256). Fotos privadas con enlaces que caducan.</li>
+            <li><b>Dónde:</b> servidores en la Unión Europea (Irlanda).</li>
+            <li><b>Inteligencia artificial:</b> las fotos de albaranes y recetas se envían solo para leerlas; no se usan para entrenar modelos.</li>
+            <li><b>Tu equipo:</b> los datos de tus trabajadores que introduzcas (nombre, fichajes, horarios) los tratas tú como responsable; AJOZ actúa como encargado del tratamiento.</li>
+            <li><b>Tus derechos:</b> pedir copia, corregir o borrar todos tus datos cuando quieras.</li>
+          </ul>
+          <a href="privacidad/" target="_blank" rel="noopener">Leer la política de privacidad completa</a>
+        </div>
+        <label class="ck"><input type="checkbox" name="c1" style="width:auto;margin-top:3px"> <span>He leído y acepto la <a href="privacidad/" target="_blank" rel="noopener">política de privacidad</a>. *</span></label>
+        <label class="ck"><input type="checkbox" name="c2" style="width:auto;margin-top:3px"> <span>Acepto las condiciones de uso y que AJOZ trate los datos de mi empresa y de mi equipo como encargado del tratamiento, solo para dar el servicio. *</span></label>
+        <label class="ck"><input type="checkbox" name="c3" style="width:auto;margin-top:3px"> <span>Quiero recibir novedades y mejoras de AJOZ por correo (opcional).</span></label>
+        <b style="color:#1621a8;margin-top:6px">4 · Firma</b>
+        <input name="firmante" placeholder="Nombre y apellidos de quien firma *" autocomplete="name" style="${I}">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><input name="dni" placeholder="DNI / NIE *" autocapitalize="characters" style="${I}"><input name="cargo" placeholder="Cargo (ej.: gerente)" style="${I}"></div>
+        <span style="font-size:13px">Firma con el dedo o el ratón:</span>
+        <canvas class="firma" width="600" height="200" style="width:100%;height:130px;background:#fff;border:1px solid #0d0d0d55;border-radius:12px;touch-action:none"></canvas>
+        <button type="button" class="borraFirma" style="justify-self:end;background:none;border:0;text-decoration:underline;font-size:13px;cursor:pointer">Borrar firma</button>
+      </div>
       <button class="ok" style="padding:14px;font-size:16px;border-radius:30px;border:1px solid #0d0d0d;background:#e4ffa8;cursor:pointer">Entrar</button>
       <button type="button" class="olvido" style="background:none;border:0;text-decoration:underline;font-size:14px;cursor:pointer;opacity:.8">¿Olvidaste la contraseña?</button>
       <button type="button" class="cambia" style="background:none;border:0;text-decoration:underline;font-size:15px;cursor:pointer">¿Empresa nueva? Date de alta</button>
@@ -89,10 +114,18 @@ async function entrar() {
     document.body.appendChild(d);
     animaPulpo(d.querySelector(".pulpoVivo"));
     const f = d.querySelector("form"), e = f.querySelector(".e"), A = f.querySelector(".alta"), q = n => f.querySelector(`[name=${n}]`);
-    let alta = false;
+    let alta = false, firmado = false;
+    const cv = f.querySelector(".firma"), cx = cv.getContext("2d");
+    cx.lineWidth = 3; cx.lineCap = "round"; cx.strokeStyle = "#0d0d0d";
+    const pos = ev => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) * cv.width / r.width, (ev.clientY - r.top) * cv.height / r.height]; };
+    let pinta = false;
+    cv.addEventListener("pointerdown", ev => { pinta = true; cv.setPointerCapture(ev.pointerId); const [x, y] = pos(ev); cx.beginPath(); cx.moveTo(x, y); });
+    cv.addEventListener("pointermove", ev => { if (!pinta) return; const [x, y] = pos(ev); cx.lineTo(x, y); cx.stroke(); firmado = true; });
+    cv.addEventListener("pointerup", () => pinta = false);
+    f.querySelector(".borraFirma").onclick = () => { cx.clearRect(0, 0, cv.width, cv.height); firmado = false; };
     f.querySelector(".cambia").onclick = () => {
       alta = !alta; A.style.display = alta ? "grid" : "none";
-      f.querySelector(".p2").style.display = alta ? "" : "none"; f.querySelector(".olvido").style.display = alta ? "none" : ""; f.querySelector(".acepto").style.display = alta ? "flex" : "none";
+      f.querySelector(".p2").style.display = alta ? "" : "none"; f.querySelector(".olvido").style.display = alta ? "none" : ""; f.querySelector(".acepto").style.display = alta ? "grid" : "none";
       f.querySelector(".lema").style.display = alta ? "none" : ""; f.querySelector(".t").textContent = alta ? "Da de alta tu empresa. Después crearás a tu equipo." : "Entra en tu empresa";
       f.querySelector(".ok").textContent = alta ? "Crear mi empresa" : "Entrar";
       f.querySelector(".cambia").textContent = alta ? "Ya tengo cuenta: entrar" : "¿Empresa nueva? Date de alta";
@@ -117,7 +150,11 @@ async function entrar() {
         if (esp && !docValido(v("cif"))) { e.textContent = "El CIF / NIF no es correcto. Revísalo."; q("cif").focus(); return; }
         if (esp && !/^[0-9]{5}$/.test(v("cp"))) { e.textContent = "El código postal debe tener 5 números."; q("cp").focus(); return; }
         if (p !== f.querySelector(".p2").value) { e.textContent = "Las dos contraseñas no coinciden."; return; }
-        if (!f.querySelector(".acepto input").checked) { e.textContent = "Marca la casilla para continuar."; return; }
+        if (!q("c1").checked || !q("c2").checked) { e.textContent = "Para darte de alta tienes que aceptar la política de privacidad y las condiciones."; return; }
+        if (!v("firmante")) { e.textContent = "Falta el nombre de quien firma."; q("firmante").focus(); return; }
+        if (esp && !docValido(v("dni"))) { e.textContent = "El DNI / NIE de quien firma no es correcto."; q("dni").focus(); return; }
+        if (!v("dni")) { e.textContent = "Falta el DNI / NIE de quien firma."; q("dni").focus(); return; }
+        if (!firmado) { e.textContent = "Falta tu firma en el recuadro."; return; }
         const ok = f.querySelector(".ok"); ok.disabled = true; ok.textContent = "Creando tu empresa…";
         try {
           const { data: a, error: ea } = await sb.functions.invoke("registro", { body: { email: m, password: p, restaurante: v("comercial") } });
@@ -127,6 +164,8 @@ async function entrar() {
           UID = r.session.user.id;
           const empresa = { comercial: v("comercial"), razon: v("razon"), cif: v("cif").toUpperCase().replace(/[\s.-]/g, ""), direccion: v("direccion"), cp: v("cp"), ciudad: v("ciudad"), provincia: v("provincia"), pais: v("pais") || "España", telefono: v("telefono"), tipo: v("tipo"), email: m, alta: Date.now() };
           await sb.from("docs").upsert({ local: UID, col: "config", id: "empresa", data: empresa });
+          const acepta = { privacidad: true, condiciones: true, encargado: true, novedades: q("c3").checked };
+          await sb.from("consentimientos").insert({ local: UID, version: "2026-12", firmante: v("firmante"), documento: v("dni").toUpperCase().replace(/[\s.-]/g, ""), cargo: v("cargo"), empresa, acepta, firma: cv.toDataURL("image/png"), navegador: navigator.userAgent.slice(0, 300) });
           const { data: ya } = await sb.from("docs").select("id").eq("col", "config").eq("id", "ajustes").maybeSingle();
           if (!ya) await sb.from("docs").upsert({ local: UID, col: "config", id: "ajustes", data: { locales: [empresa.comercial] } });
           localStorage.setItem("mc_restaurante", empresa.comercial);
