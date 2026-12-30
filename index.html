@@ -531,8 +531,6 @@ html body #v-horarios .hPetB{margin-top:20px;text-align:center}html body #v-hora
 @media print{body.printHor>*:not(main){display:none!important}body.printHor main>*:not(#v-horarios){display:none!important}body.printHor #v-horarios>*:not(.hWrap):not(.top){display:none!important}body.printHor .hT{min-width:0!important}}
 html body .ahH{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.05em;font-weight:400;margin:18px 0 4px;text-align:center}html body .ahF{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;align-items:center;margin:6px 0}html body .ahS{grid-template-columns:1fr;border-bottom:1px solid #2b262222;padding-bottom:8px}html body .ahS{grid-template-columns:1fr 1fr 1fr auto}html body .ahS [data-f=n],html body .ahS .ahDs{grid-column:1/-1}html body .ahDs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}html body .ahDs label{display:flex;gap:3px;align-items:center}html body .ahT{border-collapse:collapse;width:100%}html body .ahT th,html body .ahT td{padding:4px;text-align:center}html body .ahT td:first-child{text-align:left}html body .ahT input{width:64px}
 html body:not(#_1):not(#_2):not(#_3) #ajHor input[type=checkbox]{width:20px!important;height:20px!important;min-height:0!important;margin:0 6px 0 0;flex:none}html body:not(#_1):not(#_2):not(#_3) #ajHor .ahC,html body:not(#_1):not(#_2):not(#_3) #ajHor label:has(>#ahSeg){display:flex!important;align-items:center;gap:6px;font-size:15px;margin:0}
-/* pulpito de chat quitado (no gastar IA) */
-html body #pulpoBtn,html body #pulpoChat{display:none!important}
 /* ===== estilo D · cartel minimalista ===== */
 :root{--fondo:#f3eee6!important;--tinta:#1b1b1b!important;--lima:#ecb68e!important;--azul:#1b1b1b!important;--em:#5f7f5c!important}
 html,body{background:#f3eee6!important;color:#1b1b1b!important}
@@ -794,7 +792,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
     <details class="eqS" open><summary>Ventas del día</summary><div class="eqB">
      <p class="s">Apunta lo vendido al cerrar, o sube el cierre del TPV y lo leo yo. Al guardar se descuenta del stock lo que lleva cada plato.</p>
      <div class="row"><label style="flex:1">Día<input type="date" id="vDia"></label><label style="flex:1">Total de caja (€)<input id="vCaja" inputmode="decimal" placeholder="0,00"></label></div>
-     <label class="cam" style="padding:14px;margin:10px 0"><b>Subir cierre del TPV</b><span>Foto, PDF, captura o archivo Excel/CSV exportado del TPV</span><input type="file" id="vTpv" accept="image/*,application/pdf,.csv,.txt,.xlsx,.xls"></label>
+     <label class="cam" style="padding:14px;margin:10px 0"><b>Subir cierre del TPV</b><span>Cualquier TPV: foto, PDF, captura o archivo exportado (Excel, CSV, texto…)</span><input type="file" id="vTpv"></label>
      <div id="vPlatos"></div>
      <p class="msg" id="vMsg" role="status"></p>
      <div class="row"><button class="pri" id="vGuardar" type="button">Guardar ventas y descontar stock</button></div>
@@ -1079,15 +1077,12 @@ function pintaVentas(){if(!$("#vDia"))return;if(!$("#vDia").value)$("#vDia").val
 $("#vTpv").onchange=async e=>{const f0=e.target.files[0];e.target.value="";if(!f0)return;const M=$("#vMsg");
  if(!sample){setMsg(M,"La lectura automática no está disponible en este momento. Escribe los platos vendidos a mano.",true);return}
  setMsg(M,"Leyendo el cierre del TPV… (unos segundos)");
- try{const ps=platosT();let img=null,txt="";
-  if(/\.(csv|txt|tsv)$/i.test(f0.name))txt=(await f0.text()).slice(0,60000);
-  else if(/\.xlsx?$/i.test(f0.name)){const X=await import(CDN+"xlsx@0.18.5/+esm");const wb=X.read(new Uint8Array(await f0.arrayBuffer()));txt=wb.SheetNames.map(s=>"## "+s+"\n"+X.utils.sheet_to_csv(wb.Sheets[s],{FS:" | "})).join("\n\n").slice(0,60000)}
-  else img=await reducir(await aImagen(f0));
-  const r=await sample([{role:"user",content:(txt?"Datos exportados del TPV:\n"+txt+"\n\n":"")+`Lee este cierre de caja de un TPV de restaurante y devuelve SOLO un JSON: {"fecha":"AAAA-MM-DD","total":0,"platos":[{"nombre":"","unidades":0}]}. "total" es el total vendido del día con IVA. Usa, si coinciden, estos nombres de platos: ${ps.map(p=>p.nombre).join(", ")||"ninguno"}. No inventes nada.`}],{...(img?{images:[img]}:{}),modelTier:"default",cache:false});
+ try{const ps=platosT();const {img,txt}=await leerArchivoTpv(f0);const tp=await tpvPerfil();
+  const r=await sample([{role:"user",content:(tp.perfil?"Perfil del sistema de cobro de este restaurante (úsalo para interpretar el archivo):\n"+JSON.stringify(tp.perfil)+"\n\n":"")+(tp.alias&&Object.keys(tp.alias).length?"Equivalencias de nombres TPV → plato: "+JSON.stringify(tp.alias)+"\n\n":"")+(txt?"Datos exportados del TPV:\n"+txt+"\n\n":"")+`Lee este cierre de caja de un TPV de restaurante y devuelve SOLO un JSON: {"fecha":"AAAA-MM-DD","total":0,"platos":[{"nombre":"","unidades":0}]}. "total" es el total vendido del día con IVA. Usa, si coinciden, estos nombres de platos: ${ps.map(p=>p.nombre).join(", ")||"ninguno"}. No inventes nada.`}],{...(img?{images:[img]}:{}),modelTier:"default",cache:false});
   const m=String(r&&r.text||"").match(/\{[\s\S]*\}/);if(!m)throw 0;const j=JSON.parse(m[0]);
   if(/^\d{4}-\d{2}-\d{2}$/.test(j.fecha||""))$("#vDia").value=j.fecha;if(+j.total)$("#vCaja").value=String(+j.total).replace(".",",");
   const n=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();vLeido={};let no=[];
-  for(const x of j.platos||[]){const p=ps.find(q=>n(q.nombre)===n(x.nombre))||ps.find(q=>n(q.nombre).includes(n(x.nombre))||n(x.nombre).includes(n(q.nombre)));if(p)vLeido[p.id]=(vLeido[p.id]||0)+(+x.unidades||0);else if(x.nombre)no.push(x.nombre)}
+  for(const x of j.platos||[]){const al=(tp.alias||{})[n(x.nombre)];const p=(al&&ps.find(q=>q.id===al))||ps.find(q=>n(q.nombre)===n(x.nombre))||ps.find(q=>n(q.nombre).includes(n(x.nombre))||n(x.nombre).includes(n(q.nombre)));if(p)vLeido[p.id]=(vLeido[p.id]||0)+(+x.unidades||0);else if(x.nombre)no.push(x.nombre)}
   pintaVentas();setMsg(M,"Leído. Revisa los números y pulsa «Guardar»."+(no.length?" No encuentro en Platos terminados: "+no.slice(0,8).join(", ")+".":""))}
  catch(x){setMsg(M,"No he podido leer el cierre. Prueba con una foto más nítida o escribe los platos a mano.",true)}};
 $("#vGuardar").onclick=async()=>{const M=$("#vMsg");if(!puedeMod(M))return;const dia=$("#vDia").value,caja=Number(String($("#vCaja").value).replace(/\./g,"").replace(",","."))||0;
@@ -1183,7 +1178,7 @@ $("#cCsv").onclick=async()=>{if(!cDatos)return;const q=s=>'"'+String(s).replace(
 
 /* ---- Pulpo: ayudante inteligente con los datos de este restaurante ---- */
 const pulpoHist=[];let pulpoBusy=false;
-const PULPO_SUG=["¿Qué tengo que pedir esta semana?","¿Cuál es mi food cost por receta?","¿Dónde estoy perdiendo dinero?","¿Qué hago con lo que tengo en sobrestock?"];
+const PULPO_SUG=["⚙ Conectar mi TPV o sistema de cobro","⚙ Crear mi agente configurador","¿Qué tengo que pedir esta semana?","¿Cuál es mi food cost por receta?","¿Dónde estoy perdiendo dinero?","¿Qué hago con lo que tengo en sobrestock?"];
 function pulpoMsg(t,quien){const d=document.createElement("div");d.className="pcM "+quien;d.textContent=t;$("#pulpoLog").appendChild(d);$("#pulpoLog").scrollTop=1e9;return d}
 function pulpoContexto(){const i0=iniMes(),r=n=>Math.round((+n||0)*100)/100;
  const st=stock.slice(0,250).map(p=>`${p.nombre}: ${r(p.cantidad)} ${p.unidad||""}${+p.minimo?` (mín ${p.minimo})`:""}${+p.maximo?` (máx ${p.maximo})`:""}${cu(p)!==null?` · ${p.precio} ${PRECIO_U[p.unidad]||"€"}`:" · sin precio"}${p.proveedor?` · ${p.proveedor}`:""}`).join("\n");
@@ -1194,6 +1189,9 @@ function pulpoContexto(){const i0=iniMes(),r=n=>Math.round((+n||0)*100)/100;
  const pe=(typeof peticiones!=="undefined"?peticiones:[]).filter(p=>p.estado==="pendiente").slice(0,40).map(p=>`${p.producto||p.texto||p.ref||""} ${p.cantidad||""} ${p.partida||""}`).join("\n");
  return `Restaurante: ${(ajustes&&ajustes.nombre)||document.title}\nHoy: ${new Date().toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}\nQuien pregunta: ${yo?yo.nombre+" ("+(ROL[yo.rol]||yo.rol)+")":"?"}\nCompras de este mes: ${eu(comprasMes||0)}\n\n## STOCK\n${st||"vacío"}\n\n## RECETAS\n${rc||"ninguna"}\n\n## MERMAS DEL MES\n${me||"ninguna"}\n\n## PRODUCCIÓN RECIENTE\n${mv||"ninguna"}\n\n## ÚLTIMOS ALBARANES\n${al||"ninguno"}\n\n## PEDIDOS PENDIENTES\n${pe||"ninguna"}`}
 async function pulpoPreguntar(q){q=String(q||"").trim();if(!q||pulpoBusy)return;
+ if(/^⚙ Conectar/.test(q)){pulpoMsg(q,"yo");return tpvConectar()}
+ if(/^⚙ Crear mi agente/.test(q)){pulpoMsg(q,"yo");return agenteAbrir()}
+ if(/(conecta|enlaza|vincula).{0,30}(tpv|caja|cobro|comandas|sistema)/i.test(q)){pulpoMsg(q,"yo");return tpvConectar()}
  if(!sample){pulpoMsg("El ayudante no está disponible en este dispositivo.","el");return}
  pulpoBusy=true;$("#pulpoSug").innerHTML="";pulpoMsg(q,"yo");const w=pulpoMsg("Pensando…","el");
  const hist=pulpoHist.slice(-8).map(h=>(h.r==="u"?"COCINERO: ":"PULPO: ")+h.t).join("\n\n");
@@ -2024,6 +2022,60 @@ async function dlExcel(cols,nombre){const M=$("#dlMsg");if(!db){setMsg(M,"Sin co
 document.addEventListener("click",e=>{const b=e.target.closest("[data-dl]");if(!b)return;const k=b.dataset.dl;
  if(k==="esc"){const x=document.querySelector("#eXlsx");if(x){x.click();return}location.hash="#escandallos";setMsg($("#dlMsg"),"Pulsa «Descargar Excel» en Escandallos.");return}
  dlExcel(k==="todo"?Object.keys(DL_HOJAS):[k],k)});
+/* ===== conectar cualquier TPV o sistema de cobro + agente configurador ===== */
+async function leerArchivoTpv(f){let img=null,txt="";const n=f.name||"";
+ if(/\.(xlsx|xls|ods|numbers)$/i.test(n)){const X=await import(CDN+"xlsx@0.18.5/+esm");const wb=X.read(new Uint8Array(await f.arrayBuffer()));txt=wb.SheetNames.map(s=>"## "+s+"\n"+X.utils.sheet_to_csv(wb.Sheets[s],{FS:" | "})).join("\n\n")}
+ else if(/^image\//.test(f.type)||/\.(pdf|png|jpe?g|heic|webp|gif)$/i.test(n)||f.type==="application/pdf")img=await reducir(await aImagen(f));
+ else txt=await f.text();
+ return {img,txt:txt?txt.slice(0,60000):""}}
+async function tpvPerfil(){try{const d=await db.doc("config/tpv").get();return d.exists?d.data():{}}catch(e){return {}}}
+function tpvConectar(){pulpoMsg("Vamos a conectar tu sistema de cobro. Sirve cualquier TPV o programa de comandas: solo necesito un ejemplo de lo que te da al cerrar el día (archivo exportado, PDF, foto del cierre Z o captura). Lo estudio, aprendo su formato y a partir de ahí lo leo siempre igual. Pulsa el botón y elige el archivo.","el");
+ const b=document.createElement("button");b.type="button";b.className="pri";b.textContent="Elegir archivo de ejemplo";const i=document.createElement("input");i.type="file";i.hidden=true;b.onclick=()=>i.click();
+ i.onchange=async()=>{const f=i.files[0];if(!f)return;b.remove();if(!sample){pulpoMsg("El ayudante no está disponible en este dispositivo.","el");return}
+  const w=pulpoMsg("Estudiando tu sistema… (unos segundos)","el");
+  try{const {img,txt}=await leerArchivoTpv(f);const ps=platosT();
+   const r=await sample([{role:"user",content:(txt?"ARCHIVO:\n"+txt+"\n\n":"")+`Esto es un ejemplo del cierre o exportación del sistema de cobro (TPV, caja o programa de comandas) de un restaurante. Analízalo y devuelve SOLO un JSON con este formato:
+{"sistema":"nombre del programa si se reconoce o 'desconocido'","formato":"qué tipo de documento es","fecha":"dónde aparece la fecha","total":"dónde aparece el total del día con IVA","platos":"cómo aparecen los productos vendidos y sus unidades","pagos":"si aparecen formas de pago (tarjeta, efectivo, Bizum…) y dónde","otros":"otros datos útiles (comensales, mesas, propinas, IVA)","alias":{"nombre tal cual en el TPV":"nombre del plato del recetario que le corresponde"},"resumen":"2 frases en español sencillo para el dueño"}
+Platos del recetario: ${ps.map(p=>p.nombre).join(", ")||"ninguno todavía"}. En "alias" pon solo emparejamientos claros. No inventes nada.`}],{...(img?{images:[img]}:{}),modelTier:"default",cache:false});
+   const m=String(r&&r.text||"").match(/\{[\s\S]*\}/);if(!m)throw 0;const j=JSON.parse(m[0]);
+   const nn=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();const ant=await tpvPerfil();const alias={...(ant.alias||{})};
+   for(const[k,v]of Object.entries(j.alias||{})){const p=ps.find(q=>nn(q.nombre)===nn(v));if(p)alias[nn(k)]=p.id}
+   const {alias:_a,resumen,...perfil}=j;await db.doc("config/tpv").set({perfil,alias,actualizado:Date.now(),por:por()});
+   w.textContent=`Conectado. ${resumen||""}\nSistema: ${perfil.sistema||"desconocido"}. He aprendido ${Object.keys(alias).length} equivalencias de platos.\nA partir de ahora, en Cálculos → Ventas del día, sube el cierre de cada día y lo leo con este formato.`}
+  catch(e){w.textContent="No he podido entender ese archivo. Prueba con otro ejemplo (mejor el archivo exportado que una foto)."}};
+ const c=$("#pulpoLog");c.appendChild(i);c.appendChild(b);c.scrollTop=c.scrollHeight}
+const AGENTE_TXT=`Eres el CONFIGURADOR de AJOZ de este restaurante. AJOZ es una app de gestión de cocina hecha en un solo archivo HTML que funciona como artifact de Claude (recetas, stock, albaranes, mermas, pedidos, producción, horarios, equipo, escandallos, cálculos y ajustes).
+
+Tu trabajo: instalarla, adaptarla y conectarla a lo que use este restaurante, siempre a petición del dueño.
+
+CÓMO ESTÁ HECHA
+- Datos: window.claude.use("db") con colecciones (stock, recetas, movimientos, albaranes, mermas, peticiones, proveedores, produccion, horarios, libranzas, personal, fichajes, ventas, reservas, sala, avisos, solicitudes, registro, cambios) y documentos config/ajustes, config/empresa, config/limites, config/tpv.
+- Fotos: window.claude.use("assets"). IA: window.claude.use("sample"). Conectores opcionales: window.claude.use("mcp").
+- Secciones: <section id="v-NOMBRE">, se abren con #NOMBRE. Menú en nav#menu.
+- Ventas del TPV: Cálculos → Ventas del día lee cualquier archivo, foto o PDF de cierre y descuenta el stock. El perfil del sistema de cobro y las equivalencias de nombres están en config/tpv.
+
+REGLAS
+1. Cambia solo lo que te piden. No reorganices ni "mejores" otras cosas.
+2. Nunca borres ni renombres colecciones ni campos. Si hace falta un dato nuevo, añade un campo o una colección.
+3. Trabaja siempre sobre la versión actual del artifact.
+4. Antes de un cambio grande, explica en 3-4 líneas qué harás y pide un "sí". Después, di en una frase qué cambió y cómo probarlo.
+5. Mantén el estilo visual y que funcione en ordenador, tablet y móvil.
+6. Si algo no se puede hacer dentro de un artifact, dilo claro y ofrece la alternativa más parecida.
+7. "Deshaz" = vuelve a la versión anterior. "Dame una copia" = entrega el HTML completo.
+8. No pongas claves, contraseñas ni datos bancarios en el código.
+
+CONECTAR SISTEMAS (TPV, cobros, comandas, reservas, delivery)
+- Si el sistema exporta archivos (CSV, Excel, PDF, texto) o tiene cierre Z: adapta la lectura en Ventas del día y guarda el formato en config/tpv.
+- Si el sistema tiene conector oficial para Claude, úsalo con window.claude.use("mcp").
+- Si solo tiene API web, explica al dueño qué datos necesita y cómo exportarlos; no prometas conexiones en directo que un artifact no puede mantener.
+
+Habla en español sencillo, frases cortas, sin jerga.`;
+async function agenteAbrir(){const e=(typeof empresa!=="undefined"&&empresa)||{};const tp=await tpvPerfil();
+ const ficha=`\n\nDATOS DE ESTE RESTAURANTE\n- Nombre: ${e.comercial||e.nombre||"(pendiente)"}\n- Partidas: ${(ajustes&&ajustes.partidas||[]).join(", ")||"(pendiente)"}\n- Sistema de cobro: ${tp.perfil&&tp.perfil.sistema||"(sin conectar)"}`;
+ pulpoMsg("Te preparo tu agente configurador: un Claude dedicado solo a tu AJOZ, que recuerda cómo está hecha y sus reglas. Sigue estos pasos:\n1. En claude.ai, menú Proyectos → Crear proyecto. Llámalo «AJOZ – configurador».\n2. Pulsa «Copiar código» y pégalo en Instrucciones del proyecto.\n3. Sube a Archivos del proyecto el archivo AJOZ.html de tu kit.\n4. Desde ahí pídele lo que quieras: «añade una sección de temperaturas», «adapta Ventas del día a mi TPV»…","el");
+ const t=AGENTE_TXT+ficha,b=document.createElement("button");b.type="button";b.className="pri";b.textContent="Copiar código";
+ b.onclick=async()=>{try{await navigator.clipboard.writeText(t);b.textContent="✓ Copiado"}catch(x){const a=document.createElement("textarea");a.value=t;a.style.cssText="width:100%;height:160px";b.after(a);a.select();b.textContent="Selecciónalo y cópialo"}};
+ const c=$("#pulpoLog");c.appendChild(b);c.scrollTop=c.scrollHeight}
 function pintaAjustes(){pintaLogo();if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#v-ajustes"))return;
  $("#ajNombre").value=ajustes.nombre||AJ0.nombre;$("#ajPartidas").value=partidas().join("\n");$("#ajHoraLim").value=ajustes.horaLimite||"";$("#ajHoja").value=ajustes.hoja||"";$("#ajFrases").value=FRASES_LOGIN.map(f=>f[1]?f[0]+" — "+f[1]:f[0]).join("\n");$("#ajLocales").value=[...$("#pLocal").options].map(o=>o.value).join("\n");
  $("#ajTurnos").value=turnos().join("\n");$("#ajAforo").value=ajustes.aforo||"";$("#ajMailRes").value=ajustes.mailReservas||"";{const w=ajustes.resWeb||{};$("#ajROn").checked=!!w.on;$("#ajRMin").value=w.min||"";$("#ajRMax").value=w.max||"";$("#ajRAnt").value=w.ant??"";$("#ajRDias").value=w.dias||"";$("#ajRInt").value=String(w.int||30);$("#ajRCup").value=w.cupo||"";document.querySelectorAll("[data-cerr]").forEach(c=>c.checked=(w.cerrado||[]).includes(+c.dataset.cerr));$("#ajRFest").value=(w.fest||[]).join("\n");$("#ajRNota").value=w.nota||"";pintaResLink()}pintaAjFichas();{const H=horCfg();{const R=ajustes.horarios||{};$("#ahJor").value=R.jornada??"";$("#ahLib").value=R.libres??"";$("#ahSem").value=R.semana??"";$("#ahDesc").value=R.descanso??"";}$("#ahSeg").checked=H.seguidos;ahPinta()}$("#ajMotivos").value=motivos().join("\n");$("#ajSubPct").value=ajustes.subidaPct||"";$("#ajPersObj").value=ajustes.persObj||"";$("#ajIva").value=ajustes.iva??"";$("#ajFcObj").value=ajustes.fcObj||"";pintaMotivos();$("#ajZonas").value=[...$("#pArea").options].map(o=>o.value).join("\n");$("#ajSecs").value=SECS.join("\n");$("#ajColor").value=getComputedStyle(document.documentElement).getPropertyValue("--azul").trim()||AJ0.color;

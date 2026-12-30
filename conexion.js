@@ -187,6 +187,7 @@ window.AJOZ_CUENTA = {
   cambiarClave: async (p) => { const { error } = await sb.auth.updateUser({ password: p }); return error ? error.message : null; }
 };
 window.AJOZ_SALIR = async () => { await sb.auth.signOut(); location.reload(); };
+{ const st = document.createElement("style"); st.id = "pulpo-off"; st.textContent = "html body #pulpoBtn,html body #pulpoChat{display:none!important}"; document.head.appendChild(st); }
 const listo = entrar();
 listo.then(() => { window.AJOZ_CONECTADO = true; });
 
