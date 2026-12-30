@@ -510,6 +510,7 @@ html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8
 html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9):not(#_10) header .barra{position:relative}html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9):not(#_10) #refrescar{position:absolute!important;left:12px!important;top:50%!important;transform:translateY(-50%)!important;width:44px!important;height:44px!important;min-height:0!important;padding:0!important;border-radius:50%!important;font-size:24px!important;line-height:1!important;display:flex!important;align-items:center!important;justify-content:center!important}
 html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9):not(#_10) header .marca{font-size:clamp(68px,18vw,110px)!important;line-height:1!important}
 html body #v-cambios .cCard{padding:14px 18px;margin:0 0 12px;border-radius:22px;box-shadow:-1.5px -1.5px 0 rgba(255,255,255,.45),2px 3px 3px rgba(0,0,0,.35);text-align:center}html body #v-cambios .cCard p{margin:4px 0}
+@keyframes giraR{to{transform:translateY(-50%) rotate(360deg)}}html body #refrescar.gira{animation:giraR .7s linear!important}
 /* ===== estilo D · cartel minimalista ===== */
 :root{--fondo:#f3eee6!important;--tinta:#1b1b1b!important;--lima:#ecb68e!important;--azul:#1b1b1b!important;--em:#5f7f5c!important}
 html,body{background:#f3eee6!important;color:#1b1b1b!important}
@@ -1761,7 +1762,11 @@ $("#rCartaAlg").onclick=cartaAlergenos;
 const MOT0=["Prueba", "Caducado", "Elaboración que no sale bien", "Quemado o pasado de punto", "Roto o caído", "Devolución de cliente", "Mal estado en recepción", "Otro"];
 const motivos=()=>ajustes.motivosMerma&&ajustes.motivosMerma.length?ajustes.motivosMerma:MOT0;
 function pintaMotivos(){const s=$("#mMotivo");if(!s)return;const v=s.value;s.innerHTML=motivos().map(m=>`<option>${esc(m)}</option>`).join("");if(motivos().includes(v))s.value=v}
-document.getElementById("refrescar").onclick=async()=>{try{if(navigator.serviceWorker){const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.update()))}}catch(e){}location.reload()};
+document.getElementById("refrescar").onclick=async()=>{const B=document.getElementById("refrescar");B.classList.add("gira");let nueva=false;
+ try{if(navigator.serviceWorker&&location.protocol.startsWith("http")){const r=await navigator.serviceWorker.getRegistrations();for(const x of r){await x.update();if(x.waiting||x.installing)nueva=true}}}catch(e){}
+ if(nueva){location.reload();return}
+ try{ruta()}catch(e){}for(const f of ["pintaStock","pintaLista","pintaPet","pintaMermas","pintaProd","pintaAjustes","pintaCambios","pintaCalculos"]){try{const fn=eval(f);if(typeof fn==="function")fn()}catch(e){}}
+ setTimeout(()=>B.classList.remove("gira"),700)};
 let cambios=[],cFotoBlob=null;
 $("#cFoto").addEventListener("change",e=>{cFotoBlob=e.target.files[0]||null;$("#cFotoTxt").textContent=cFotoBlob?"Captura lista":"Opcional"});
 $("#fCambio").addEventListener("submit",async e=>{e.preventDefault();if(!db||!esAdm())return;const t=$("#cTexto").value.trim();if(!t)return;setMsg($("#cMsg"),"Guardando…");
