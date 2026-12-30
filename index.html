@@ -794,10 +794,23 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
     <details class="eqS" open><summary>Ventas del día</summary><div class="eqB">
      <p class="s">Apunta lo vendido al cerrar, o sube el cierre del TPV y lo leo yo. Al guardar se descuenta del stock lo que lleva cada plato.</p>
      <div class="row"><label style="flex:1">Día<input type="date" id="vDia"></label><label style="flex:1">Total de caja (€)<input id="vCaja" inputmode="decimal" placeholder="0,00"></label></div>
-     <label class="cam" style="padding:14px;margin:10px 0"><b>Subir cierre del TPV</b><span>Foto, PDF o captura del cierre de caja</span><input type="file" id="vTpv" accept="image/*,application/pdf"></label>
+     <label class="cam" style="padding:14px;margin:10px 0"><b>Subir cierre del TPV</b><span>Foto, PDF, captura o archivo Excel/CSV exportado del TPV</span><input type="file" id="vTpv" accept="image/*,application/pdf,.csv,.txt,.xlsx,.xls"></label>
      <div id="vPlatos"></div>
      <p class="msg" id="vMsg" role="status"></p>
      <div class="row"><button class="pri" id="vGuardar" type="button">Guardar ventas y descontar stock</button></div>
+    </div></details>
+    <details class="eqS"><summary>Descargar mis datos</summary><div class="eqB">
+     <p class="s">Todo en un Excel, con una hoja por cada cosa. Para tu gestor, tu contable o tu archivo.</p>
+     <div class="row" style="flex-wrap:wrap;gap:8px">
+      <button class="ghost" type="button" data-dl="todo">⇩ Todo en un Excel</button>
+      <button class="ghost" type="button" data-dl="stock">⇩ Stock</button>
+      <button class="ghost" type="button" data-dl="mermas">⇩ Mermas</button>
+      <button class="ghost" type="button" data-dl="albaranes">⇩ Gastos (albaranes)</button>
+      <button class="ghost" type="button" data-dl="ventas">⇩ Ventas</button>
+      <button class="ghost" type="button" data-dl="movimientos">⇩ Movimientos de stock</button>
+      <button class="ghost" type="button" data-dl="recetas">⇩ Recetas y costes</button>
+      <button class="ghost" type="button" data-dl="esc">⇩ Escandallos</button>
+     </div><p class="msg" id="dlMsg" role="status"></p>
     </div></details>
     <details class="eqS" open><summary>Compras vs ventas por día</summary><div class="eqB"><div id="vDias"></div></div></details>
     <div class="cGrid" id="cTot"></div>
@@ -1066,8 +1079,11 @@ function pintaVentas(){if(!$("#vDia"))return;if(!$("#vDia").value)$("#vDia").val
 $("#vTpv").onchange=async e=>{const f0=e.target.files[0];e.target.value="";if(!f0)return;const M=$("#vMsg");
  if(!sample){setMsg(M,"La lectura automática no está disponible en este momento. Escribe los platos vendidos a mano.",true);return}
  setMsg(M,"Leyendo el cierre del TPV… (unos segundos)");
- try{const img=await reducir(await aImagen(f0));const ps=platosT();
-  const r=await sample([{role:"user",content:`Lee este cierre de caja de un TPV de restaurante y devuelve SOLO un JSON: {"fecha":"AAAA-MM-DD","total":0,"platos":[{"nombre":"","unidades":0}]}. "total" es el total vendido del día con IVA. Usa, si coinciden, estos nombres de platos: ${ps.map(p=>p.nombre).join(", ")||"ninguno"}. No inventes nada.`}],{images:[img],modelTier:"default",cache:false});
+ try{const ps=platosT();let img=null,txt="";
+  if(/\.(csv|txt|tsv)$/i.test(f0.name))txt=(await f0.text()).slice(0,60000);
+  else if(/\.xlsx?$/i.test(f0.name)){const X=await import(CDN+"xlsx@0.18.5/+esm");const wb=X.read(new Uint8Array(await f0.arrayBuffer()));txt=wb.SheetNames.map(s=>"## "+s+"\n"+X.utils.sheet_to_csv(wb.Sheets[s],{FS:" | "})).join("\n\n").slice(0,60000)}
+  else img=await reducir(await aImagen(f0));
+  const r=await sample([{role:"user",content:(txt?"Datos exportados del TPV:\n"+txt+"\n\n":"")+`Lee este cierre de caja de un TPV de restaurante y devuelve SOLO un JSON: {"fecha":"AAAA-MM-DD","total":0,"platos":[{"nombre":"","unidades":0}]}. "total" es el total vendido del día con IVA. Usa, si coinciden, estos nombres de platos: ${ps.map(p=>p.nombre).join(", ")||"ninguno"}. No inventes nada.`}],{...(img?{images:[img]}:{}),modelTier:"default",cache:false});
   const m=String(r&&r.text||"").match(/\{[\s\S]*\}/);if(!m)throw 0;const j=JSON.parse(m[0]);
   if(/^\d{4}-\d{2}-\d{2}$/.test(j.fecha||""))$("#vDia").value=j.fecha;if(+j.total)$("#vCaja").value=String(+j.total).replace(".",",");
   const n=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();vLeido={};let no=[];
@@ -1991,6 +2007,23 @@ $("#ahAddServ").onclick=()=>{const H=ahLee();H.servicios.push({});ahPinta({...H,
 $("#ahServ").addEventListener("click",e=>{const b=e.target.closest("[data-ahx]");if(!b)return;const H=ahLee();const S=ahLeeServ();S.splice(+b.dataset.ahx,1);ahPinta({...H,servicios:S})});
 $("#ahServ").addEventListener("change",()=>ahDot());
 function horFaltan(){const H=ajustes.horarios||{},f=[];if(!(H.diasAb||[]).some(d=>d.on&&d.a&&d.c))f.push("los días y horario de apertura");if(!(H.servicios||[]).length)f.push("los tipos de servicio");if(!Object.keys(H.dot||{}).length)f.push("las personas necesarias por partida y servicio");if(!equipoHor().some(p=>p.area))f.push("la partida de cada persona en Equipo");return f}
+/* ===== descargar mis datos (Excel) ===== */
+const DL_HOJAS={stock:"Stock",mermas:"Mermas",albaranes:"Gastos (albaranes)",ventas:"Ventas",movimientos:"Movimientos",recetas:"Recetas",proveedores:"Proveedores",produccion:"Producción"};
+function dlPlano(o){const r={};for(const[k,v]of Object.entries(o||{})){if(/hash|pin|clave|firma/i.test(k))continue;
+ if(typeof v==="number"&&/^(fecha|creado|creada|actualizado|editada|hecho|dia)$/i.test(k)&&v>1e12)r[k]=new Date(v).toLocaleString("es-ES");
+ else if(v&&typeof v==="object")r[k]=Array.isArray(v)?v.map(x=>x&&typeof x==="object"?(x.nombre||x.ref||JSON.stringify(x)):x).join(", ").slice(0,30000):(v.nombre||JSON.stringify(v)).slice(0,30000);
+ else r[k]=v}return r}
+async function dlExcel(cols,nombre){const M=$("#dlMsg");if(!db){setMsg(M,"Sin conexión.",true);return}
+ setMsg(M,"Preparando el Excel…");
+ try{const X=await import(CDN+"xlsx@0.18.5/+esm");const wb=X.utils.book_new();let n=0;
+  for(const c of cols){const s=await db.collection(c).get();const filas=s.docs.map(d=>({id:d.id,...dlPlano(d.data())}));
+   const ws=filas.length?X.utils.json_to_sheet(filas):X.utils.aoa_to_sheet([["Sin datos todavía"]]);X.utils.book_append_sheet(wb,ws,DL_HOJAS[c]||c);n+=filas.length}
+  const out=X.write(wb,{type:"array",bookType:"xlsx"}),blob=new Blob([out],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),fn=`ajoz-${nombre}-${new Date().toISOString().slice(0,10)}.xlsx`;
+  try{await window.claude.use("downloads").save({filename:fn,data:blob})}catch(e){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;a.click()}
+  setMsg(M,`Listo: ${fn} (${n} filas).`)}catch(e){setMsg(M,"No se ha podido preparar el Excel.",true)}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-dl]");if(!b)return;const k=b.dataset.dl;
+ if(k==="esc"){const x=document.querySelector("#eXlsx");if(x){x.click();return}location.hash="#escandallos";setMsg($("#dlMsg"),"Pulsa «Descargar Excel» en Escandallos.");return}
+ dlExcel(k==="todo"?Object.keys(DL_HOJAS):[k],k)});
 function pintaAjustes(){pintaLogo();if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#v-ajustes"))return;
  $("#ajNombre").value=ajustes.nombre||AJ0.nombre;$("#ajPartidas").value=partidas().join("\n");$("#ajHoraLim").value=ajustes.horaLimite||"";$("#ajHoja").value=ajustes.hoja||"";$("#ajFrases").value=FRASES_LOGIN.map(f=>f[1]?f[0]+" — "+f[1]:f[0]).join("\n");$("#ajLocales").value=[...$("#pLocal").options].map(o=>o.value).join("\n");
  $("#ajTurnos").value=turnos().join("\n");$("#ajAforo").value=ajustes.aforo||"";$("#ajMailRes").value=ajustes.mailReservas||"";{const w=ajustes.resWeb||{};$("#ajROn").checked=!!w.on;$("#ajRMin").value=w.min||"";$("#ajRMax").value=w.max||"";$("#ajRAnt").value=w.ant??"";$("#ajRDias").value=w.dias||"";$("#ajRInt").value=String(w.int||30);$("#ajRCup").value=w.cupo||"";document.querySelectorAll("[data-cerr]").forEach(c=>c.checked=(w.cerrado||[]).includes(+c.dataset.cerr));$("#ajRFest").value=(w.fest||[]).join("\n");$("#ajRNota").value=w.nota||"";pintaResLink()}pintaAjFichas();{const H=horCfg();{const R=ajustes.horarios||{};$("#ahJor").value=R.jornada??"";$("#ahLib").value=R.libres??"";$("#ahSem").value=R.semana??"";$("#ahDesc").value=R.descanso??"";}$("#ahSeg").checked=H.seguidos;ahPinta()}$("#ajMotivos").value=motivos().join("\n");$("#ajSubPct").value=ajustes.subidaPct||"";$("#ajPersObj").value=ajustes.persObj||"";$("#ajIva").value=ajustes.iva??"";$("#ajFcObj").value=ajustes.fcObj||"";pintaMotivos();$("#ajZonas").value=[...$("#pArea").options].map(o=>o.value).join("\n");$("#ajSecs").value=SECS.join("\n");$("#ajColor").value=getComputedStyle(document.documentElement).getPropertyValue("--azul").trim()||AJ0.color;
