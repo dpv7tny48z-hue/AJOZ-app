@@ -1764,7 +1764,6 @@ const motivos=()=>ajustes.motivosMerma&&ajustes.motivosMerma.length?ajustes.moti
 function pintaMotivos(){const s=$("#mMotivo");if(!s)return;const v=s.value;s.innerHTML=motivos().map(m=>`<option>${esc(m)}</option>`).join("");if(motivos().includes(v))s.value=v}
 document.getElementById("refrescar").onclick=async()=>{const B=document.getElementById("refrescar");B.classList.add("gira");let nueva=false;
  try{if(navigator.serviceWorker&&location.protocol.startsWith("http")){const r=await navigator.serviceWorker.getRegistrations();for(const x of r){await x.update();if(x.waiting||x.installing)nueva=true}}}catch(e){}
- if(nueva){location.reload();return}
  try{ruta()}catch(e){}for(const f of ["pintaStock","pintaLista","pintaPet","pintaMermas","pintaProd","pintaAjustes","pintaCambios","pintaCalculos"]){try{const fn=eval(f);if(typeof fn==="function")fn()}catch(e){}}
  setTimeout(()=>B.classList.remove("gira"),700)};
 let cambios=[],cFotoBlob=null;
