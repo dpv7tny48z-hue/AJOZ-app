@@ -1,5 +1,5 @@
 /* AJOZ · versión propia: sustituye a Claude por Supabase (datos, fotos e IA). */
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { createClient } from "./lib/supabase.mjs";
 const C = window.AJOZ_CONFIG || {};
 const sb = createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, { auth: { lock: async (n, t, f) => f() } });
 window.AJOZ_BLOB = C.SUPABASE_URL + "/storage/v1/object/public/fotos/";
@@ -188,6 +188,7 @@ window.AJOZ_CUENTA = {
 };
 window.AJOZ_SALIR = async () => { await sb.auth.signOut(); location.reload(); };
 const listo = entrar();
+listo.then(() => { window.AJOZ_CONECTADO = true; });
 
 /* ---- base de datos: tabla docs (col, id, data) con avisos en tiempo real ---- */
 const snapDoc = (id, d) => ({ id, exists: !!d, data: () => (d ? structuredClone(d) : undefined) });
