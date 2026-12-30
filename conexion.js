@@ -210,6 +210,27 @@ function documento(ruta) {
 }
 const db = { collection: c => consulta(c), doc: documento };
 
+/* ---- fotos privadas: los enlaces se firman al mostrarlos (caducan en 1 hora) ---- */
+const PRE = window.AJOZ_BLOB, firmas = new Map();
+async function firmar(nodos) {
+  const falta = [];
+  for (const [el, at] of nodos) { const id = decodeURIComponent(el.getAttribute(at).slice(PRE.length)); const f = firmas.get(id); if (f && f.t > Date.now()) el.setAttribute(at, f.u); else falta.push([el, at, id]); }
+  if (!falta.length) return;
+  await listo;
+  const ids = [...new Set(falta.map(x => x[2]))];
+  const { data } = await sb.storage.from("fotos").createSignedUrls(ids, 3600);
+  for (const d of data || []) if (d.signedUrl) firmas.set(d.path, { u: d.signedUrl, t: Date.now() + 3300e3 });
+  for (const [el, at, id] of falta) { const f = firmas.get(id); if (f && el.getAttribute(at) && el.getAttribute(at).startsWith(PRE)) el.setAttribute(at, f.u); }
+}
+function revisaFotos(raiz) {
+  const n = [];
+  (raiz.querySelectorAll ? raiz : document).querySelectorAll(`img[src^="${PRE}"],a[href^="${PRE}"]`).forEach(el => n.push([el, el.tagName === "IMG" ? "src" : "href"]));
+  if (raiz.matches && raiz.matches(`img[src^="${PRE}"],a[href^="${PRE}"]`)) n.push([raiz, raiz.tagName === "IMG" ? "src" : "href"]);
+  if (n.length) firmar(n).catch(() => {});
+}
+new MutationObserver(ms => { for (const m of ms) { if (m.type === "attributes") revisaFotos(m.target); else m.addedNodes.forEach(x => x.nodeType === 1 && revisaFotos(x)); } })
+  .observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["src", "href"] });
+
 /* ---- fotos: almacén "fotos" ---- */
 const assets = {
   async upload(blob) {
