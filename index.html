@@ -513,6 +513,7 @@ html body #v-cambios .cCard{padding:14px 18px;margin:0 0 12px;border-radius:22px
 @keyframes giraR{to{transform:translateY(-50%) rotate(360deg)}}html body #refrescar.gira{animation:giraR .7s linear!important}
 html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9):not(#_10) header{position:relative}html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9):not(#_10) header #menuBtn{position:absolute!important;right:18px!important;top:-72px!important;margin:0!important}
 #dlgInv{width:min(760px,96vw);max-height:92vh;overflow:auto;border-radius:22px}#dlgInv .invF{padding:12px 14px;margin:0 0 12px;border-radius:22px;box-shadow:-1.5px -1.5px 0 rgba(255,255,255,.45),2px 3px 3px rgba(0,0,0,.35)}#dlgInv .invG{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0}#dlgInv .invF input,#dlgInv .invF select{width:100%;min-width:0}@media(max-width:520px){#dlgInv .invG{grid-template-columns:1fr 1fr}html body #dlgInv .tres{grid-template-columns:1fr!important}}
+html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9):not(#_10) #prTabs{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:10px!important}html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9):not(#_10) #prTabs button.on,html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9):not(#_10) #prSemana button.on{box-shadow:inset 2px 3px 4px rgba(0,0,0,.35),inset -1.5px -1.5px 0 rgba(255,255,255,.45)!important;font-weight:600!important}html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9):not(#_10) #prMesNom{text-align:center!important}
 /* ===== estilo D · cartel minimalista ===== */
 :root{--fondo:#f3eee6!important;--tinta:#1b1b1b!important;--lima:#ecb68e!important;--azul:#1b1b1b!important;--em:#5f7f5c!important}
 html,body{background:#f3eee6!important;color:#1b1b1b!important}
@@ -1572,7 +1573,7 @@ function pintaProd(){const zs=prZonas();if(!zs.includes(prZona)){const mia=yo&&z
  const d0=new Date(prDia+"T12:00");if(!prLunes)prLunes=new Date(d0.getFullYear(),d0.getMonth(),1,12);
  $("#prTabs").innerHTML=zs.map(z=>`<button type="button" role="tab" aria-selected="${z===prZona}" class="${z===prZona?"on":""}" data-prz="${esc(z)}">${esc(z)}</button>`).join("");
  const hoy=fISO(new Date());
- $("#prMesNom").textContent=prLunes.toLocaleDateString("es-ES",{month:"long",year:"numeric"}).toUpperCase();
+ $("#prMesNom").innerHTML=`<small style="display:block;font-size:.55em;letter-spacing:.08em">${esc(String(prZona||"").toUpperCase())}</small>`+esc(prLunes.toLocaleDateString("es-ES",{month:"long",year:"numeric"}).toUpperCase());
  const vac=(prLunes.getDay()+6)%7,nd=new Date(prLunes.getFullYear(),prLunes.getMonth()+1,0).getDate();
  $("#prSemana").innerHTML="<span></span>".repeat(vac)+Array.from({length:nd},(_,i)=>{const d=new Date(prLunes.getFullYear(),prLunes.getMonth(),i+1,12);const s=fISO(d),l=prDelDia(s),pend=l.filter(t=>!(t.hechos||{})[s]).length;return `<button type="button" data-prd="${s}" class="${s===prDia?"on":""}${s===hoy?" hoy":""}"><b>${i+1}</b>${pend?`<i>${pend}</i>`:l.length?"<i class=ok>✓</i>":""}</button>`}).join("");
  $("#prRecetas").innerHTML=recetas.map(r=>`<option value="${esc(r.nombre||"")}">`).join("");
