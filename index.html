@@ -509,6 +509,7 @@ html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8
 html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9):not(#_10) main section .top,html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9):not(#_10) section .top>div{text-align:center!important;justify-content:center!important;margin-left:auto!important;margin-right:auto!important}html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9):not(#_10) section .top h1,html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9):not(#_10) section .top p{text-align:center!important;margin-left:auto!important;margin-right:auto!important}
 html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9):not(#_10) header .barra{position:relative}html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9):not(#_10) #refrescar{position:absolute!important;left:12px!important;top:50%!important;transform:translateY(-50%)!important;width:44px!important;height:44px!important;min-height:0!important;padding:0!important;border-radius:50%!important;font-size:24px!important;line-height:1!important;display:flex!important;align-items:center!important;justify-content:center!important}
 html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9):not(#_10) header .marca{font-size:clamp(68px,18vw,110px)!important;line-height:1!important}
+html body #v-cambios .cCard{padding:14px 18px;margin:0 0 12px;border-radius:22px;box-shadow:-1.5px -1.5px 0 rgba(255,255,255,.45),2px 3px 3px rgba(0,0,0,.35);text-align:center}html body #v-cambios .cCard p{margin:4px 0}
 /* ===== estilo D · cartel minimalista ===== */
 :root{--fondo:#f3eee6!important;--tinta:#1b1b1b!important;--lima:#ecb68e!important;--azul:#1b1b1b!important;--em:#5f7f5c!important}
 html,body{background:#f3eee6!important;color:#1b1b1b!important}
@@ -587,6 +588,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
     <a href="#escandallos" data-d="Coste de cada plato" id="navEsc" class="hide">Escandallos</a>
     <a href="#calculos" data-d="Ventas y compras" id="navCalc" class="hide">Cálculos</a>
     <a href="#ajustes" data-d="Configuración" id="navAjustes" class="hide">Ajustes</a>
+    <a href="#cambios" data-d="Buzón para mejorar la app" id="navCambios" class="hide">Pedir un cambio</a>
     <button type="button" id="menuSalir">Cambio de usuario</button>
   </nav>
   <span id="quien" style="font-weight:600"></span><button type="button" class="ghost hide" id="fSalida">Fichar salida</button><button type="button" class="ghost" id="salir">Salir</button>
@@ -841,6 +843,23 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
 
   </section>
 
+  <section id="v-cambios" class="hide">
+    <div class="top"><div><h1>Pedir un cambio</h1><p>Escribe lo que quieres mejorar de la app y, si quieres, adjunta una captura. Queda guardado aquí hasta que se haga.</p></div></div>
+    <form id="fCambio"><label>¿Qué quieres cambiar?<textarea id="cTexto" required style="min-height:120px" placeholder="Ej.: en Stock, que los productos salgan por proveedor"></textarea></label>
+    <div class="two"><label>Página<select id="cPag"><option>General</option><option>Portada</option><option>Recetas</option><option>Stock</option><option>Albaranes</option><option>Mermas</option><option>Pedidos</option><option>Producción</option><option>Equipo</option><option>Escandallos</option><option>Cálculos</option><option>Ajustes</option></select></label>
+    <label>Prioridad<select id="cPrio"><option>Normal</option><option>Urgente</option><option>Cuando se pueda</option></select></label></div>
+    <label>¿Dónde exactamente? (botón, recuadro, texto…)<input id="cDonde" placeholder="Ej.: el recuadro naranja de dinero retenido"></label>
+    <label>¿Cómo debe quedar? (ejemplo, color, tamaño, orden…)<textarea id="cComo" style="min-height:80px" placeholder="Ej.: más pequeño, centrado, letras finas en mayúsculas"></textarea></label>
+    <label>¿Qué NO se debe tocar?<input id="cNo" placeholder="Ej.: no cambiar los colores"></label>
+    <div class="two"><label>¿Para quién?<select id="cQuien"><option>Todos</option><option>Solo administración / Chef</option><option>Solo trabajadores</option></select></label>
+    <label>Dispositivo<select id="cDisp"><option>Todos</option><option>iPhone</option><option>iPad / tablet</option><option>Ordenador</option></select></label></div>
+    <label class="cam"><b>Adjuntar captura</b><span id="cFotoTxt">Opcional</span><input type="file" id="cFoto" accept="image/*"></label>
+    <div class="row" style="justify-content:center;margin-top:12px"><button class="pri">Guardar el cambio</button></div></form>
+    <p class="msg" id="cMsg" role="status"></p>
+    <h2 style="text-align:center;margin-top:26px">Pendientes</h2><div id="cPend"></div>
+    <details style="margin-top:18px"><summary style="text-align:center">Hechos</summary><div id="cHechos"></div></details>
+  </section>
+
   <section id="v-albaranes" class="hide">
     <div class="top"><div><h1>Albaranes</h1><p>Cuando llega el proveedor: foto del albarán, revisar y subir al stock.</p></div></div>
     <div id="albPaso1">
@@ -965,8 +984,8 @@ function setMsg(el,t,bad){if(bad&&/^No se ha(n)? podido (guardar|borrar|enviar|r
 
 /* rutas */
 const SECCOL={recetas:"#c8452d",stock:"#5e7d5b",albaranes:"#3d5a9e",mermas:"#7a5a44",peticiones:"#c97a1e",produccion:"#4f7f86",equipo:"#2f292a",escandallos:"#a8842c",calculos:"#9c4a62",ajustes:"#5b5a6e"};let secAct="";
-function ruta(){const h=location.hash.slice(1)||"recetas";const ok=["recetas","stock","albaranes","mermas","peticiones","produccion"].concat(yo&&esAdm()?["equipo","escandallos","calculos","ajustes"]:[]);const v=ok.includes(h)?h:"recetas";{const e=document.getElementById("apartado");if(e)e.textContent=v==="equipo"?"equipo y control":v==="calculos"?"cálculos":v==="peticiones"?"pedidos":v==="produccion"?"calendario de producción":v==="reservas"?"reservas":v;}if(v==="calculos")pintaCalculos();if(v==="produccion")pintaProd();if(v==="reservas")pintaRes();if(v==="escandallos")pintaEsc();
- secAct=v;try{const C=["#c8b898","#c9a65b","#6f8b6f","#2f4d8f","#f0c3bb","#e05a2b","#2f2f2f","#efe4d0","#b9d8d3"],as=[...document.querySelectorAll("#menu>a")],k=as.findIndex(a=>a.getAttribute("href")==="#"+v);document.documentElement.style.setProperty("--hoja",k<0?"#f3eee6":C[(k+1)%9])}catch(e){};["recetas","stock","albaranes","mermas","peticiones","produccion","reservas","equipo","escandallos","calculos","ajustes"].forEach(x=>$("#v-"+x).classList.toggle("hide",x!==v));
+function ruta(){const h=location.hash.slice(1)||"recetas";const ok=["recetas","stock","albaranes","mermas","peticiones","produccion"].concat(yo&&esAdm()?["equipo","escandallos","calculos","ajustes","cambios"]:[]);const v=ok.includes(h)?h:"recetas";{const e=document.getElementById("apartado");if(e)e.textContent=v==="equipo"?"equipo y control":v==="calculos"?"cálculos":v==="peticiones"?"pedidos":v==="produccion"?"calendario de producción":v==="cambios"?"pedir un cambio":v==="reservas"?"reservas":v;}if(v==="calculos")pintaCalculos();if(v==="produccion")pintaProd();if(v==="reservas")pintaRes();if(v==="escandallos")pintaEsc();if(v==="cambios")pintaCambios();
+ secAct=v;try{const C=["#c8b898","#c9a65b","#6f8b6f","#2f4d8f","#f0c3bb","#e05a2b","#2f2f2f","#efe4d0","#b9d8d3"],as=[...document.querySelectorAll("#menu>a")],k=as.findIndex(a=>a.getAttribute("href")==="#"+v);document.documentElement.style.setProperty("--hoja",k<0?"#f3eee6":C[(k+1)%9])}catch(e){};["recetas","stock","albaranes","mermas","peticiones","produccion","reservas","equipo","escandallos","calculos","ajustes","cambios"].forEach(x=>$("#v-"+x).classList.toggle("hide",x!==v));
  document.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"))}
 
 /* ---- Cálculos: stock + compras + mermas + producción ---- */
@@ -1743,6 +1762,18 @@ const MOT0=["Prueba", "Caducado", "Elaboración que no sale bien", "Quemado o pa
 const motivos=()=>ajustes.motivosMerma&&ajustes.motivosMerma.length?ajustes.motivosMerma:MOT0;
 function pintaMotivos(){const s=$("#mMotivo");if(!s)return;const v=s.value;s.innerHTML=motivos().map(m=>`<option>${esc(m)}</option>`).join("");if(motivos().includes(v))s.value=v}
 document.getElementById("refrescar").onclick=async()=>{try{if(navigator.serviceWorker){const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.update()))}}catch(e){}location.reload()};
+let cambios=[],cFotoBlob=null;
+$("#cFoto").addEventListener("change",e=>{cFotoBlob=e.target.files[0]||null;$("#cFotoTxt").textContent=cFotoBlob?"Captura lista":"Opcional"});
+$("#fCambio").addEventListener("submit",async e=>{e.preventDefault();if(!db||!esAdm())return;const t=$("#cTexto").value.trim();if(!t)return;setMsg($("#cMsg"),"Guardando…");
+ try{let foto=null;if(cFotoBlob&&assets){try{foto=(await assets.upload(cFotoBlob)).id}catch(x){}}
+  await db.doc("cambios/"+nid()).set({texto:t,pagina:$("#cPag").value,prioridad:$("#cPrio").value,donde:$("#cDonde").value.trim(),como:$("#cComo").value.trim(),noTocar:$("#cNo").value.trim(),paraQuien:$("#cQuien").value,dispositivo:$("#cDisp").value,pantalla:innerWidth+"x"+innerHeight,navegador:navigator.userAgent.slice(0,160),foto,estado:"pendiente",fecha:Date.now(),por:por()});
+  e.target.reset();cFotoBlob=null;$("#cFotoTxt").textContent="Opcional";setMsg($("#cMsg"),"Guardado. Dile a Claude «revisa el buzón» para que lo haga.")}catch(x){setMsg($("#cMsg"),"No se ha podido guardar.",true)}});
+function filaCambio(c){const f=new Date(c.fecha).toLocaleDateString("es-ES");return `<div class="cCard"><p><b>${esc(c.pagina||"")}</b> · ${esc(c.prioridad||"")} · ${f}${c.estado==="hecho"&&c.nota?" · "+esc(c.nota):""}</p><p style="white-space:pre-wrap">${esc(c.texto)}</p>${c.donde?`<p class="s">Dónde: ${esc(c.donde)}</p>`:""}${c.como?`<p class="s">Cómo: ${esc(c.como)}</p>`:""}${c.noTocar?`<p class="s">No tocar: ${esc(c.noTocar)}</p>`:""}${c.paraQuien||c.dispositivo?`<p class="s">${esc(c.paraQuien||"")} · ${esc(c.dispositivo||"")}</p>`:""}${c.foto?`<p><a href="${window.AJOZ_BLOB}${(c.foto)}" target="_blank" rel="noopener">Ver captura</a></p>`:""}${c.estado!=="hecho"?`<div class="row" style="justify-content:center"><button type="button" class="ghost" data-cb="hecho:${esc(c.id)}">Marcar hecho</button><button type="button" class="ghost" data-cb="borrar:${esc(c.id)}">Borrar</button></div>`:""}</div>`}
+function pintaCambios(){const P=cambios.filter(c=>c.estado!=="hecho"),H=cambios.filter(c=>c.estado==="hecho");$("#cPend").innerHTML=P.map(filaCambio).join("")||'<p class="s" style="text-align:center">No hay cambios pendientes.</p>';$("#cHechos").innerHTML=H.map(filaCambio).join("")||'<p class="s" style="text-align:center">Todavía ninguno.</p>'}
+$("#v-cambios").addEventListener("click",async e=>{const b=e.target.closest("[data-cb]");if(!b||!db)return;const [a,id]=b.dataset.cb.split(":");
+ if(a==="hecho")await db.doc("cambios/"+id).update({estado:"hecho",hecho:Date.now()});
+ if(a==="borrar"&&confirm("¿Borrar este cambio?"))await db.doc("cambios/"+id).delete()});
+function escuchaCambios(){try{db.collection("cambios").orderBy("fecha","desc").limit(200).onSnapshot(s=>{cambios=s.docs.map(d=>({id:d.id,...d.data()}));pintaCambios()},()=>{})}catch(e){}}
 function pintaAjustes(){pintaLogo();if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#v-ajustes"))return;
  $("#ajNombre").value=ajustes.nombre||AJ0.nombre;$("#ajPartidas").value=partidas().join("\n");$("#ajHoraLim").value=ajustes.horaLimite||"";$("#ajHoja").value=ajustes.hoja||"";$("#ajFrases").value=FRASES_LOGIN.map(f=>f[1]?f[0]+" — "+f[1]:f[0]).join("\n");$("#ajLocales").value=[...$("#pLocal").options].map(o=>o.value).join("\n");
  $("#ajTurnos").value=turnos().join("\n");$("#ajAforo").value=ajustes.aforo||"";$("#ajMailRes").value=ajustes.mailReservas||"";{const w=ajustes.resWeb||{};$("#ajROn").checked=!!w.on;$("#ajRMin").value=w.min||"";$("#ajRMax").value=w.max||"";$("#ajRAnt").value=w.ant??"";$("#ajRDias").value=w.dias||"";$("#ajRInt").value=String(w.int||30);$("#ajRCup").value=w.cupo||"";document.querySelectorAll("[data-cerr]").forEach(c=>c.checked=(w.cerrado||[]).includes(+c.dataset.cerr));$("#ajRFest").value=(w.fest||[]).join("\n");$("#ajRNota").value=w.nota||"";pintaResLink()}pintaAjFichas();$("#ajMotivos").value=motivos().join("\n");$("#ajSubPct").value=ajustes.subidaPct||"";$("#ajPersObj").value=ajustes.persObj||"";$("#ajIva").value=ajustes.iva??"";$("#ajFcObj").value=ajustes.fcObj||"";pintaMotivos();$("#ajZonas").value=[...$("#pArea").options].map(o=>o.value).join("\n");$("#ajSecs").value=SECS.join("\n");$("#ajColor").value=getComputedStyle(document.documentElement).getPropertyValue("--azul").trim()||AJ0.color;
@@ -1862,7 +1893,7 @@ $("#lAlta").addEventListener("submit",async e=>{e.preventDefault();if(!db)return
  const d={nombre:full,nom,ape,email:$("#uMail").value.trim(),rol:adm?"admin":"usuario",area:adm?"":$("#uArea").value,tipo:adm?"":$("#uTipo").value,activo:true,salt,pinHash:await hash(salt,pin),creado:Date.now()};
  try{await db.doc("personal/"+id).set(d);$("#lAlta").classList.add("hide");entrar({id,...d})}catch(x){setMsg($("#lMsg"),"No se ha podido crear el usuario.",true)}});
 function entrar(p){if(p.rol==="admin"&&!puedeSerAdm(p.nombre)&&!personal.some(x=>x.rol==="chef"&&x.id!==p.id)){p.rol="chef";db.doc("personal/"+p.id).update({rol:"chef"}).catch(()=>{})}
- yo=p;document.body.classList.toggle("usr",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#login").classList.add("hide");$("#quien").textContent=p.nombre+" · "+(p.cargo||ROL[p.rol]||"")+(p.area?" · "+(ROL[p.area]||p.area):"")+(p.tipo?" · "+ROL[p.tipo]:"");$("#navEquipo").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#pulpoBtn").classList.remove("hide");if(dLocal()&&!dentro(p.id)&&!["admin","chef","operadora"].includes(p.rol))fichar("entrada");setTimeout(pintaFich,400);setTimeout(autoDrive,3000);$("#navEsc").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#navCalc").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#navAjustes").classList.toggle("hide",!esAdm());
+ yo=p;document.body.classList.toggle("usr",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#login").classList.add("hide");$("#quien").textContent=p.nombre+" · "+(p.cargo||ROL[p.rol]||"")+(p.area?" · "+(ROL[p.area]||p.area):"")+(p.tipo?" · "+ROL[p.tipo]:"");$("#navEquipo").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#pulpoBtn").classList.remove("hide");if(dLocal()&&!dentro(p.id)&&!["admin","chef","operadora"].includes(p.rol))fichar("entrada");setTimeout(pintaFich,400);setTimeout(autoDrive,3000);$("#navEsc").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#navCalc").classList.toggle("hide",!(p.rol==="admin"||p.rol==="chef"||p.rol==="operadora"));$("#navAjustes").classList.toggle("hide",!esAdm());$("#navCambios").classList.toggle("hide",!esAdm());
  db.doc("personal/"+p.id).update({ultimo:Date.now()}).catch(()=>{});if(modoAlta){modoAlta=false;}ruta();toque();pintaPend();pintaAviso();try{pintaSols();pintaStock();pintaAlbs()}catch(e){}
  }
 function toque(){clearTimeout(tInact);if(yo)tInact=setTimeout(()=>{if(document.querySelector("dialog[open]"))return toque();abrirLogin();$("#lAviso").textContent="Sesión cerrada por inactividad."},5*60*1000)}
@@ -2048,7 +2079,7 @@ db.collection("proveedores").onSnapshot(s=>{proveedores=s.docs.map(d=>({id:d.id,
  db.collection("reservas").onSnapshot(s=>{resL=s.docs.map(d=>({id:d.id,...d.data()}));pintaRes()},()=>{});
  db.collection("produccion").onSnapshot(s=>{prodT=s.docs.map(d=>({id:d.id,...d.data()}));pintaProd()},()=>{});
  db.collection("peticiones").orderBy("fecha","desc").limit(300).onSnapshot(s=>{peticiones=s.docs.map(d=>({id:d.id,...d.data()}));pintaPet()},()=>{});
- db.collection("mermas").orderBy("fecha","desc").limit(200).onSnapshot(s=>{mermasTodas=s.docs.map(d=>({id:d.id,...d.data()}));const i0=iniMes();mermas=mermasTodas.filter(m=>m.fecha>=i0&&(m.estado||"autorizada")==="autorizada");pintaMermas()},()=>{});
+ escuchaCambios();db.collection("mermas").orderBy("fecha","desc").limit(200).onSnapshot(s=>{mermasTodas=s.docs.map(d=>({id:d.id,...d.data()}));const i0=iniMes();mermas=mermasTodas.filter(m=>m.fecha>=i0&&(m.estado||"autorizada")==="autorizada");pintaMermas()},()=>{});
  db.collection("albaranes").where("creado",">=",iniMes()).onSnapshot(s=>{comprasMes=s.docs.reduce((t,d)=>t+(+d.data().importe||0),0);pintaMermas()},()=>{});
  db.doc("config/limites").onSnapshot(s=>{limites=s.exists?s.data():{};$("#lMermaEur").value=limites.mermaEur||"";$("#lMermaPct").value=limites.mermaPct||"";$("#lStockEur").value=limites.stockEur||"";pintaStock();pintaMermas()},()=>{});
  db.collection("avisos").orderBy("fecha","desc").limit(50).onSnapshot(s=>{avisos=s.docs.map(d=>({id:d.id,...d.data()}));pintaAviso()},()=>{});
