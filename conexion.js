@@ -1,7 +1,7 @@
 /* AJOZ · versión propia: sustituye a Claude por Supabase (datos, fotos e IA). */
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 const C = window.AJOZ_CONFIG || {};
-const sb = createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
+const sb = createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, { auth: { lock: async (n, t, f) => f() } });
 window.AJOZ_BLOB = C.SUPABASE_URL + "/storage/v1/object/public/fotos/";
 
 /* ---- acceso: cada restaurante crea su cuenta (correo + contraseña) y sus datos quedan separados ---- */
