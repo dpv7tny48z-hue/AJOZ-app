@@ -516,6 +516,7 @@ html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8
 html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9):not(#_10) #prTabs{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:10px!important}html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9):not(#_10) #prTabs button.on,html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9):not(#_10) #prSemana button.on{box-shadow:inset 2px 3px 4px rgba(0,0,0,.35),inset -1.5px -1.5px 0 rgba(255,255,255,.45)!important;font-weight:600!important}html body:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9):not(#_10) #prMesNom{text-align:center!important}
 #dlgPrV{width:min(620px,96vw);max-height:92vh;overflow:auto;border-radius:22px}#dlgPrV .pvF{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #2b262222}#dlgPrV .pvF input{width:90px}
 html body .cChip{display:inline-block;padding:3px 12px;border-radius:999px;font-family:"Barlow Condensed",sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.05em;font-size:13px;margin:0 4px;box-shadow:-1px -1px 0 rgba(255,255,255,.45),1px 2px 2px rgba(0,0,0,.3)}html body .c-estrella{background:#c9a65b;color:#1b1b1b}html body .c-vaca{background:#6f8b6f;color:#f6f1e2}html body .c-puzle{background:#2f4d8f;color:#f6f1e2}html body .c-perro{background:#e05a2b;color:#f6f1e2}html body .cartaC{text-align:center;margin:8px 0}
+#dlgGuia{width:min(620px,94vw);max-height:90vh;overflow:auto;border-radius:22px;text-align:center}#dlgGuia .gOl{text-align:left;line-height:1.6;padding-left:22px}#dlgGuia #gPaso{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em}
 /* ===== estilo D · cartel minimalista ===== */
 :root{--fondo:#f3eee6!important;--tinta:#1b1b1b!important;--lima:#ecb68e!important;--azul:#1b1b1b!important;--em:#5f7f5c!important}
 html,body{background:#f3eee6!important;color:#1b1b1b!important}
@@ -595,6 +596,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
     <a href="#calculos" data-d="Ventas y compras" id="navCalc" class="hide">Cálculos</a>
     <a href="#ajustes" data-d="Configuración" id="navAjustes" class="hide">Ajustes</a>
     <a href="#cambios" data-d="Buzón para mejorar la app" id="navCambios" class="hide">Pedir un cambio</a>
+    <button type="button" id="guiaBtn">Guía de uso</button>
     <button type="button" id="menuSalir">Cambio de usuario</button>
   </nav>
   <span id="quien" style="font-weight:600"></span><button type="button" class="ghost hide" id="fSalida">Fichar salida</button><button type="button" class="ghost" id="salir">Salir</button>
@@ -881,6 +883,9 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
  <label id="pvProdL" class="hide">Producto terminado que entra al stock<input id="pvProd" type="number" step="any" inputmode="decimal"></label>
  <p class="msg" id="pvMsg" role="status"></p>
  <div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="pri" id="pvOk">Descontar del stock</button><button type="button" id="pvNo">No descontar</button></div></dialog>
+  <dialog id="dlgGuia"><div class="top"><div><p id="gPaso" class="s"></p><h1 id="gTit"></h1></div></div><div id="gTxt"></div>
+ <div class="row" style="justify-content:center;margin-top:14px"><button type="button" id="gAnt">Anterior</button><button type="button" class="pri" id="gIr">Ir a la hoja</button><button type="button" id="gSig">Siguiente</button></div>
+ <div class="row" style="justify-content:center;margin-top:8px"><button type="button" id="gCerrar">Cerrar</button></div></dialog>
   <section id="v-albaranes" class="hide">
     <div class="top"><div><h1>Albaranes</h1><p>Cuando llega el proveedor: foto del albarán, revisar y subir al stock.</p></div></div>
     <div id="albPaso1">
@@ -1836,6 +1841,24 @@ function clasCarta(){const ud={};for(const v of ventas30)for(const x of v.platos
  const tot=L.reduce((t,x)=>t+x.u,0),umb=tot/L.length*0.7,mm=L.reduce((t,x)=>t+x.e.margen*x.u,0)/tot;
  for(const x of L){const pop=x.u>=umb,mar=x.e.margen>=mm;out[x.r.id]={tipo:pop&&mar?"estrella":pop?"vaca":mar?"puzle":"perro",u:x.u,margen:x.e.margen}}return out}
 function chipCarta(id,largo){const c=clasCarta()[id];if(!c)return largo?`<p class="cartaC s">Clasificación en carta: sin ventas registradas en los últimos 30 días.</p>`:"";const [n,t]=CARTA[c.tipo];return largo?`<p class="cartaC"><span class="cChip c-${c.tipo}">${n}</span> ${c.u} vendidos en 30 días · margen ${eu(c.margen)} por plato<br><small>${t}</small></p>`:`<span class="cChip c-${c.tipo}">${n}</span>`}
+const GUIA=[
+ ["","Bienvenida",["AJOZ es el centro de control de la cocina: recetas, stock, albaranes, mermas, pedidos, producción, equipo y números.","Arriba a la izquierda, el botón ↻ pone al día la hoja en la que estás.","Arriba a la derecha, las tres rayas abren el menú con todas las hojas.","El pulpo de abajo a la derecha es tu ayudante: pregúntale lo que necesites."]],
+ ["recetas","Recetas",["Busca una receta o elige una sección.","Al abrirla ves ingredientes, pasos, foto del emplatado y alérgenos.","Para hacerla: elige cuántas preparaciones y pulsa Hecho. Los ingredientes se descuentan solos del stock.","Administración: «+ Receta», «Foto receta nueva» para leerla con una foto, y «Carta de alérgenos» para imprimirla."]],
+ ["stock","Stock",["Lo que hay ahora en la cocina, producto por producto.","Toca un producto para ver su mínimo, máximo, precio y proveedor, y para sumar o restar.","Rojo: hay que pedir o hay sobrestock.","El primer día usa «Inventario inicial» para cargar todo lo que ya tienes."]],
+ ["albaranes","Albaranes",["Cuando llega un proveedor: haz foto del albarán.","La app lee productos, cantidades y precios. Revisa y pulsa Guardar.","Se suma al stock, se marcan los pedidos como recibidos y avisa si algún precio ha subido."]],
+ ["mermas","Mermas",["Todo lo que se tira o no sale bien se registra aquí, con foto obligatoria.","Se guarda apartado hasta que la Chef decide: tirar, consumo de personal o guardar.","La Chef deja escrita su decisión para que no se repita."]],
+ ["peticiones","Pedidos",["Apunta lo que falta para tu partida.","Administración lo revisa, lo agrupa por proveedor y lo envía.","Cuando llega con el albarán, se marca solo como recibido."]],
+ ["produccion","Calendario de producción",["Elige tu partida: cada una tiene su propio calendario.","Toca un día para ver sus tareas, por prioridad.","«Cargar todo lo de…» pone en un clic todas las tareas de la partida.","Al tachar una elaboración con receta, revisa las cantidades y se descuentan del stock."]],
+ ["equipo","Equipo y control",["Personas, claves, fichajes y coste por hora.","Cada uno ficha entrada y salida. Aquí ves horas y registro de todo lo que se hace."]],
+ ["escandallos","Escandallos",["Coste de cada plato con los precios reales del stock.","Food cost, margen, PVP recomendado y la clasificación en carta: Estrella, Vaca, Puzle o Perro."]],
+ ["calculos","Cálculos",["Apunta las ventas del día o haz foto del cierre del TPV.","Ves compras, mermas, valor del stock, food cost real, coste de personal y prime cost del mes."]],
+ ["ajustes","Ajustes",["Una pestaña por cada hoja, con su color.","Aquí se cambian partidas, lo que hace cada sección, límites, motivos de merma, IVA y objetivos."]],
+ ["cambios","Pedir un cambio",["¿Algo de la app se puede mejorar? Escríbelo aquí con todos los detalles y una captura.","Queda guardado hasta que se haga."]]];
+let gI=0;const gLista=()=>GUIA.filter(g=>!g[0]||["recetas","stock","albaranes","mermas","peticiones","produccion"].includes(g[0])||(yo&&esAdm()));
+function pintaGuia(){const L=gLista();gI=Math.max(0,Math.min(gI,L.length-1));const g=L[gI];$("#gPaso").textContent=`Paso ${gI+1} de ${L.length}`;$("#gTit").textContent=g[1];$("#gTxt").innerHTML="<ol class='gOl'>"+g[2].map(t=>`<li>${esc(t)}</li>`).join("")+"</ol>";$("#gAnt").disabled=gI===0;$("#gSig").textContent=gI===L.length-1?"Terminar":"Siguiente";$("#gIr").classList.toggle("hide",!g[0])}
+$("#guiaBtn").onclick=()=>{try{$("#menu").classList.remove("abierto")}catch(e){}gI=0;pintaGuia();$("#dlgGuia").showModal()};
+$("#gAnt").onclick=()=>{gI--;pintaGuia()};$("#gSig").onclick=()=>{if(gI>=gLista().length-1){$("#dlgGuia").close();return}gI++;pintaGuia()};
+$("#gIr").onclick=()=>{const g=gLista()[gI];$("#dlgGuia").close();location.hash="#"+g[0]};$("#gCerrar").onclick=()=>$("#dlgGuia").close();
 function pintaAjustes(){pintaLogo();if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#v-ajustes"))return;
  $("#ajNombre").value=ajustes.nombre||AJ0.nombre;$("#ajPartidas").value=partidas().join("\n");$("#ajHoraLim").value=ajustes.horaLimite||"";$("#ajHoja").value=ajustes.hoja||"";$("#ajFrases").value=FRASES_LOGIN.map(f=>f[1]?f[0]+" — "+f[1]:f[0]).join("\n");$("#ajLocales").value=[...$("#pLocal").options].map(o=>o.value).join("\n");
  $("#ajTurnos").value=turnos().join("\n");$("#ajAforo").value=ajustes.aforo||"";$("#ajMailRes").value=ajustes.mailReservas||"";{const w=ajustes.resWeb||{};$("#ajROn").checked=!!w.on;$("#ajRMin").value=w.min||"";$("#ajRMax").value=w.max||"";$("#ajRAnt").value=w.ant??"";$("#ajRDias").value=w.dias||"";$("#ajRInt").value=String(w.int||30);$("#ajRCup").value=w.cupo||"";document.querySelectorAll("[data-cerr]").forEach(c=>c.checked=(w.cerrado||[]).includes(+c.dataset.cerr));$("#ajRFest").value=(w.fest||[]).join("\n");$("#ajRNota").value=w.nota||"";pintaResLink()}pintaAjFichas();$("#ajMotivos").value=motivos().join("\n");$("#ajSubPct").value=ajustes.subidaPct||"";$("#ajPersObj").value=ajustes.persObj||"";$("#ajIva").value=ajustes.iva??"";$("#ajFcObj").value=ajustes.fcObj||"";pintaMotivos();$("#ajZonas").value=[...$("#pArea").options].map(o=>o.value).join("\n");$("#ajSecs").value=SECS.join("\n");$("#ajColor").value=getComputedStyle(document.documentElement).getPropertyValue("--azul").trim()||AJ0.color;
