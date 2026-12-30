@@ -68,7 +68,6 @@ td{padding:9px 6px;border-bottom:1px solid #1b1b1b22;vertical-align:top}
 .k b{font-size:54px;font-weight:700;margin-top:18px}.k .bad{color:inherit}
 .k::after{content:"↗";position:absolute;top:16px;right:18px;width:40px;height:40px;border-radius:50%;background:#2f2f2f;color:#f6f1e2;display:grid;place-items:center;font-size:20px}
 .c{box-shadow:none;border-radius:32px;background:#efe4d0}
-.grid>.c:nth-of-type(3){background:#c8b898}.grid>.c:nth-of-type(4){background:#f0c3bb}.grid>.c:nth-of-type(5){background:#c9a65b}.grid>.c:nth-of-type(6){background:#6f8b6f;color:#f6f1e2}.grid>.c:nth-of-type(6) .barra i span{background:#f6f1e2}.grid>.c:nth-of-type(6) .barra i{background:#ffffff33}
 .c h2{text-align:left;font-size:26px}.c .s{text-align:left}
 .c.ancho .filtros{justify-content:flex-start}
 .barra i{box-shadow:none;background:#1b1b1b14;height:22px}
@@ -82,6 +81,23 @@ td{padding:9px 6px;border-bottom:1px solid #1b1b1b22;vertical-align:top}
 .graf svg{width:100%;height:240px;display:block}
 .ley{display:flex;gap:16px;font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;font-size:14px;margin-bottom:6px}
 .ley i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+
+/* ===== menú derecho y hojas ===== */
+#menu{position:fixed;right:0;top:0;bottom:0;width:230px;padding:190px 18px 20px;display:flex;flex-direction:column;gap:10px;border-left:1px solid var(--tinta);z-index:5}
+#menu a{display:block;text-decoration:none;font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em;font-size:19px;padding:14px 20px;border-radius:22px;background:var(--c);color:var(--t,#1b1b1b);position:relative}
+#menu a::after{content:"↗";position:absolute;right:10px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;background:#2f2f2f;color:#f6f1e2;display:grid;place-items:center;font-size:15px;opacity:0;transition:.2s}
+#menu a.on{font-weight:800}#menu a.on::after{opacity:1}
+#menu b{background:#2f2f2f;color:#f6f1e2;border-radius:999px;padding:0 8px;font-size:14px;margin-left:6px}
+#panel{margin-right:230px}
+header{margin-right:230px}
+.hoja{display:none}.hoja.on{display:block}
+.alarmas{background:#efe4d0;margin-bottom:22px}
+.al{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:20px;margin:8px 0;text-decoration:none;color:inherit}
+.al.r{background:#e05a2b;color:#f6f1e2}.al.a{background:#c9a65b}.al.v{background:#6f8b6f;color:#f6f1e2}
+.al i{font-style:normal;width:34px;height:34px;border-radius:50%;background:#2f2f2f;color:#f6f1e2;display:grid;place-items:center;flex:none}
+.u1{background:#c8b898}.u2{background:#c9a65b}.u3{background:#6f8b6f;color:#f6f1e2}.u3 .barra i span{background:#f6f1e2}.u3 .barra i{background:#ffffff33}
+.e1{background:#f0c3bb}
+@media(max-width:900px){#menu{position:static;width:auto;flex-direction:row;flex-wrap:wrap;padding:12px;border-left:0;border-bottom:1px solid var(--tinta)}#menu a{flex:1 1 40%;font-size:16px;padding:10px 14px}#panel,header{margin-right:0}}
 @media(max-width:700px){.grid{grid-template-columns:1fr}.barra{grid-template-columns:96px 1fr 40px}#salir{position:static;margin-top:10px}}
 </style>
 </head>
@@ -101,18 +117,40 @@ td{padding:9px 6px;border-bottom:1px solid #1b1b1b22;vertical-align:top}
   <p class="msg" id="lMsg"></p>
 </form>
 
+<nav id="menu" class="hide">
+  <a href="#inicio" data-p="inicio" style="--c:#c9a65b">Inicio</a>
+  <a href="#peticiones" data-p="peticiones" style="--c:#2f4d8f;--t:#f6f1e2">Peticiones</a>
+  <a href="#uso" data-p="uso" style="--c:#6f8b6f;--t:#f6f1e2">Uso de la app</a>
+  <a href="#errores" data-p="errores" style="--c:#f0c3bb">Errores</a>
+  <a href="#clientes" data-p="clientes" style="--c:#e05a2b;--t:#f6f1e2">Clientes</a>
+</nav>
 <main id="panel" class="hide">
-  <div class="top"><h1>Cómo va AJOZ</h1><p>Clientes, uso de cada parte de la app, errores y peticiones.</p></div>
   <div class="filtros" id="rango"><button data-d="1">Hoy</button><button data-d="7" class="on">7 días</button><button data-d="30">30 días</button></div>
-  <div class="kpis" id="kpis"></div>
-  <div class="grid">
-    <section class="c ancho graf"><h2>Uso de la app día a día</h2><div class="ley"><span><i style="background:#1b1b1b"></i>Veces abierta</span><span><i style="background:#e05a2b"></i>Errores</span></div><div id="graf"></div></section>
-    <section class="c ancho"><h2>Peticiones de clientes</h2><p class="s">Plazo: 24 horas desde que llegan.</p><div class="filtros" id="fPet" style="margin:6px 0 12px"><button data-e="abiertas" class="on">Abiertas</button><button data-e="hecho">Hechas</button><button data-e="todas">Todas</button></div><div id="pets"></div></section>
-    <section class="c"><h2>Dónde trabaja más la gente</h2><p class="s">Veces que se abre cada parte de la app.</p><div id="usoSec"></div></section>
-    <section class="c"><h2>Errores más comunes</h2><p class="s">Avisos de error que ve la gente, por sección.</p><div id="errs"></div></section>
-    <section class="c"><h2>Desde qué aparato</h2><p class="s">Móvil, tablet u ordenador.</p><div id="usoAp"></div></section>
-    <section class="c"><h2>Actividad por cliente</h2><p class="s">Quién usa más la app.</p><div id="usoCli"></div></section>
-    <section class="c ancho"><h2>Clientes</h2><p class="s">Empresas dadas de alta y su consentimiento firmado.</p><div id="clis"></div></section>
+  <div class="hoja" data-h="inicio">
+    <div class="top"><h1>Cómo va AJOZ</h1><p>Lo más importante y las alarmas.</p></div>
+    <section class="c ancho alarmas"><h2>Alarmas</h2><div id="alarmas"></div></section>
+    <div class="kpis" id="kpis"></div>
+  </div>
+  <div class="hoja" data-h="peticiones">
+    <div class="top"><h1>Peticiones</h1><p>Lo que piden los clientes. Plazo: 24 horas.</p></div>
+    <section class="c ancho"><div class="filtros" id="fPet" style="margin:0 0 12px"><button data-e="abiertas" class="on">Abiertas</button><button data-e="hecho">Hechas</button><button data-e="todas">Todas</button></div><div id="pets"></div></section>
+  </div>
+  <div class="hoja" data-h="uso">
+    <div class="top"><h1>Uso de la app</h1><p>Dónde trabaja más la gente.</p></div>
+    <div class="grid">
+      <section class="c ancho graf"><h2>Día a día</h2><div class="ley"><span><i style="background:#1b1b1b"></i>Veces abierta</span><span><i style="background:#e05a2b"></i>Errores</span></div><div id="graf"></div></section>
+      <section class="c u1"><h2>Por sección</h2><p class="s">Veces que se abre cada parte de la app.</p><div id="usoSec"></div></section>
+      <section class="c u2"><h2>Por aparato</h2><p class="s">Móvil, tablet u ordenador.</p><div id="usoAp"></div></section>
+      <section class="c u3 ancho"><h2>Por cliente</h2><p class="s">Quién usa más la app.</p><div id="usoCli"></div></section>
+    </div>
+  </div>
+  <div class="hoja" data-h="errores">
+    <div class="top"><h1>Errores</h1><p>Avisos de error que ve la gente, por sección.</p></div>
+    <section class="c ancho e1"><div id="errs"></div></section>
+  </div>
+  <div class="hoja" data-h="clientes">
+    <div class="top"><h1>Clientes</h1><p>Empresas dadas de alta y su consentimiento firmado.</p></div>
+    <section class="c ancho"><div id="clis"></div></section>
   </div>
 </main>
 
@@ -130,7 +168,7 @@ async function entrar() {
   if (!data.session) { $("#login").classList.remove("hide"); return; }
   const { data: adm } = await sb.rpc("es_admin");
   if (!adm) { $("#lMsg").textContent = "Esta cuenta no tiene acceso al centro de control."; await sb.auth.signOut(); $("#login").classList.remove("hide"); return; }
-  $("#login").classList.add("hide"); ["#panel", "#refrescar", "#salir"].forEach(s => $(s).classList.remove("hide"));
+  $("#login").classList.add("hide"); ["#panel", "#menu", "#refrescar", "#salir"].forEach(s => $(s).classList.remove("hide"));
   cargar();
 }
 $("#login").onsubmit = async e => { e.preventDefault(); $("#lMsg").textContent = "";
@@ -173,7 +211,7 @@ function pinta() {
   const E = {}; errs.forEach(x => { const k = nomS(x.seccion) + "||" + (x.detalle || "Error sin texto"); E[k] = E[k] || { n: 0, cli: new Set(), ult: x.creado }; E[k].n++; E[k].cli.add(x.local); });
   const EL = Object.entries(E).sort((a, b) => b[1].n - a[1].n).slice(0, 12);
   $("#errs").innerHTML = EL.length ? `<table><thead><tr><th>Sección</th><th>Error</th><th>Veces</th></tr></thead><tbody>${EL.map(([k, v]) => { const [s, t] = k.split("||"); return `<tr><td>${esc(s)}</td><td>${esc(t)}<br><small style="opacity:.7">${v.cli.size} cliente${v.cli.size == 1 ? "" : "s"} · último ${new Date(v.ult).toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small></td><td><b>${v.n}</b></td></tr>`; }).join("")}</tbody></table>` : `<p class="vacio">Ningún error en este periodo. 🎉</p>`;
-  pintaPets(); pintaClis(); grafica();
+  pintaPets(); pintaClis(); grafica(); alarmas();
 }
 function grafica(){const n=Math.max(dias,7),hoy=new Date();hoy.setHours(0,0,0,0);const dd=[...Array(n)].map((_,i)=>new Date(hoy-(n-1-i)*864e5));
  const cu=t=>dd.map(d=>D.uso.filter(x=>x.tipo===t||(t==="error"&&x.tipo==="fallo")).filter(x=>{const c=new Date(x.creado);return c>=d&&c<new Date(+d+864e5)}).length);
@@ -181,6 +219,17 @@ function grafica(){const n=Math.max(dias,7),hoy=new Date();hoy.setHours(0,0,0,0)
  const lin=a=>a.map((v,i)=>{if(!i)return `M${X(0)},${Y(v)}`;const x0=X(i-1),x1=X(i),c=(x1-x0)/2;return `C${x0+c},${Y(a[i-1])} ${x1-c},${Y(v)} ${x1},${Y(v)}`}).join(" ");
  const lab=dd.map((d,i)=>(n<=7||i%Math.ceil(n/8)===0)?`<text x="${X(i)}" y="${H-6}" text-anchor="middle" font-family="Barlow Condensed" font-size="15">${d.toLocaleDateString("es-ES",{day:"numeric",month:"short"})}</text>`:"").join("");
  $("#graf").innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${lin(V)}" fill="none" stroke="#1b1b1b" stroke-width="3"/><path d="${lin(E)}" fill="none" stroke="#e05a2b" stroke-width="3" stroke-dasharray="8 7"/><circle cx="${X(n-1)}" cy="${Y(V[n-1])}" r="7" fill="#1b1b1b"/>${lab}</svg>`}
+function alarmas(){const L=[];const ab=D.pets.filter(p=>p.estado!=="hecho"),t=ab.filter(p=>Date.now()-(p.fecha||0)>864e5),pr=ab.filter(p=>Date.now()-(p.fecha||0)>18*36e5&&Date.now()-(p.fecha||0)<=864e5);
+ if(t.length)L.push(["r","!",`${t.length} petición${t.length>1?"es":""} fuera de plazo (más de 24 h)`,"peticiones"]);
+ if(pr.length)L.push(["a","⏱",`${pr.length} petición${pr.length>1?"es":""} a punto de pasar de 24 h`,"peticiones"]);
+ const hoy=Date.now()-864e5,eh=D.uso.filter(x=>x.tipo!=="vista"&&new Date(x.creado)>hoy);if(eh.length)L.push([eh.length>=5?"r":"a","!",`${eh.length} error${eh.length>1?"es":""} en las últimas 24 h`,"errores"]);
+ const ult={};D.uso.forEach(x=>{if(!ult[x.local]||x.creado>ult[x.local])ult[x.local]=x.creado});
+ const dorm=Object.keys(D.emp).filter(l=>!ult[l]||Date.now()-new Date(ult[l])>5*864e5);if(dorm.length)L.push(["a","z",`${dorm.length} cliente${dorm.length>1?"s":""} sin usar la app en 5 días: ${dorm.map(empN).slice(0,4).join(", ")}`,"clientes"]);
+ const sin=Object.keys(D.emp).filter(l=>!D.cons.find(c=>c.local===l));if(sin.length)L.push(["a","✎",`${sin.length} cliente${sin.length>1?"s":""} sin consentimiento firmado`,"clientes"]);
+ $("#alarmas").innerHTML=L.length?L.map(([c,i,t,h])=>`<a class="al ${c}" href="#${h}"><i>${i}</i><span>${t}</span></a>`).join(""):`<div class="al v"><i>✓</i><span>Todo en orden. No hay alarmas.</span></div>`;
+ const n=ab.length;$('#menu a[data-p="peticiones"]').innerHTML="Peticiones"+(n?`<b>${n}</b>`:"");}
+function hoja(){const h=(location.hash.slice(1)||"inicio");document.querySelectorAll(".hoja").forEach(x=>x.classList.toggle("on",x.dataset.h===h));document.querySelectorAll("#menu a").forEach(a=>a.classList.toggle("on",a.dataset.p===h));scrollTo(0,0)}
+addEventListener("hashchange",hoja);hoja();
 function plazo(p) { if (p.estado === "hecho") return p.hecho ? "Hecho el " + new Date(p.hecho).toLocaleDateString("es-ES") : "Hecho"; const r = 864e5 - (Date.now() - (p.fecha || 0)); if (r < 0) return `<span class="tarde">Fuera de plazo (${Math.round(-r / 36e5)} h)</span>`; return `Quedan ${Math.floor(r / 36e5)} h`; }
 function pintaPets() {
   let L = D.pets.slice().sort((a, b) => (a.estado === "hecho") - (b.estado === "hecho") || (a.fecha || 0) - (b.fecha || 0));
