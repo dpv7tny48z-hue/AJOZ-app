@@ -1,0 +1,13 @@
+{
+  "name": "AJOZ · Centro de control",
+  "short_name": "AJOZ Control",
+  "start_url": "/control/",
+  "scope": "/control/",
+  "display": "standalone",
+  "background_color": "#ede6db",
+  "theme_color": "#2f2f2f",
+  "icons": [
+    { "src": "/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icono-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

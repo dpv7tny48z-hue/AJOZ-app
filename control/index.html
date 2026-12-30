@@ -6,6 +6,11 @@
 <meta name="robots" content="noindex,nofollow">
 <title>AJOZ · Centro de control</title>
 <link rel="icon" href="../icono-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icono-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AJOZ Control">
+<meta name="theme-color" content="#2f2f2f">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;900&family=Barlow+Condensed:wght@300;400;700;800&family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500&display=swap" rel="stylesheet">
 <style>
 :root{--fondo:#ede6db;--tinta:#1b1b1b;--tinta2:#2b2622;--alto:#e05a2b;--ok:#6f8b6f;--oro:#c9a65b;
@@ -52,6 +57,31 @@ td{padding:9px 6px;border-bottom:1px solid #1b1b1b22;vertical-align:top}
 #login input{font-family:Newsreader,serif;font-size:17px;border:0;border-bottom:1px solid var(--tinta);background:transparent;padding:12px 4px;outline:none}
 .msg{min-height:22px;color:var(--alto)}
 .hide{display:none!important}
+
+/* ===== estilo tarjetas (referencia) con colores AJOZ ===== */
+:root{--c1:#c8b898;--c2:#c9a65b;--c3:#6f8b6f;--c4:#b9d8d3;--c5:#f0c3bb;--c6:#efe4d0;--neg:#2f2f2f}
+.filtros button,.filtros button.on{box-shadow:none;border:1.5px solid var(--tinta);padding:9px 22px;font-weight:400}
+.filtros button.on{background:var(--neg);color:var(--fondo);border-color:var(--neg)}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.k{position:relative;box-shadow:none;border-radius:30px;padding:22px 22px 20px;text-align:left;min-height:150px}
+.k:nth-child(1){background:var(--c4)}.k:nth-child(2){background:var(--c6)}.k:nth-child(3){background:var(--c2)}.k:nth-child(4){background:var(--c5)}.k:nth-child(5){background:var(--c3);color:#f6f1e2}
+.k b{font-size:54px;font-weight:700;margin-top:18px}.k .bad{color:inherit}
+.k::after{content:"↗";position:absolute;top:16px;right:18px;width:40px;height:40px;border-radius:50%;background:var(--neg);color:var(--fondo);display:grid;place-items:center;font-size:20px}
+.c{box-shadow:none;border-radius:32px;background:#f6f1e2cc}
+.c:nth-of-type(2){background:var(--c6)}.c:nth-of-type(3){background:#b9d8d366}.c:nth-of-type(4){background:#c9a65b40}.c:nth-of-type(5){background:#f0c3bb66}
+.c h2{text-align:left;font-size:26px}.c .s{text-align:left}
+.c.ancho .filtros{justify-content:flex-start}
+.barra i{box-shadow:none;background:#1b1b1b14;height:22px}
+.barra i span{background:var(--neg);opacity:1;background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(255,255,255,.18) 6px 9px)}
+.tag{box-shadow:none;border:1.5px solid currentColor}
+.peq{box-shadow:none;border:1.5px solid var(--tinta)}
+.peq:last-child{background:var(--neg);color:var(--fondo);border-color:var(--neg)}
+#refrescar,#salir{box-shadow:none;border:1.5px solid var(--tinta)}
+#refrescar{background:var(--neg);color:var(--fondo);border-color:var(--neg)}
+.graf{background:var(--c4)!important}
+.graf svg{width:100%;height:240px;display:block}
+.ley{display:flex;gap:16px;font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;font-size:14px;margin-bottom:6px}
+.ley i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 @media(max-width:700px){.grid{grid-template-columns:1fr}.barra{grid-template-columns:96px 1fr 40px}#salir{position:static;margin-top:10px}}
 </style>
 </head>
@@ -76,6 +106,7 @@ td{padding:9px 6px;border-bottom:1px solid #1b1b1b22;vertical-align:top}
   <div class="filtros" id="rango"><button data-d="1">Hoy</button><button data-d="7" class="on">7 días</button><button data-d="30">30 días</button></div>
   <div class="kpis" id="kpis"></div>
   <div class="grid">
+    <section class="c ancho graf"><h2>Uso de la app día a día</h2><div class="ley"><span><i style="background:#1b1b1b"></i>Veces abierta</span><span><i style="background:#e05a2b"></i>Errores</span></div><div id="graf"></div></section>
     <section class="c ancho"><h2>Peticiones de clientes</h2><p class="s">Plazo: 24 horas desde que llegan.</p><div class="filtros" id="fPet" style="margin:6px 0 12px"><button data-e="abiertas" class="on">Abiertas</button><button data-e="hecho">Hechas</button><button data-e="todas">Todas</button></div><div id="pets"></div></section>
     <section class="c"><h2>Dónde trabaja más la gente</h2><p class="s">Veces que se abre cada parte de la app.</p><div id="usoSec"></div></section>
     <section class="c"><h2>Errores más comunes</h2><p class="s">Avisos de error que ve la gente, por sección.</p><div id="errs"></div></section>
@@ -142,8 +173,14 @@ function pinta() {
   const E = {}; errs.forEach(x => { const k = nomS(x.seccion) + "||" + (x.detalle || "Error sin texto"); E[k] = E[k] || { n: 0, cli: new Set(), ult: x.creado }; E[k].n++; E[k].cli.add(x.local); });
   const EL = Object.entries(E).sort((a, b) => b[1].n - a[1].n).slice(0, 12);
   $("#errs").innerHTML = EL.length ? `<table><thead><tr><th>Sección</th><th>Error</th><th>Veces</th></tr></thead><tbody>${EL.map(([k, v]) => { const [s, t] = k.split("||"); return `<tr><td>${esc(s)}</td><td>${esc(t)}<br><small style="opacity:.7">${v.cli.size} cliente${v.cli.size == 1 ? "" : "s"} · último ${new Date(v.ult).toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small></td><td><b>${v.n}</b></td></tr>`; }).join("")}</tbody></table>` : `<p class="vacio">Ningún error en este periodo. 🎉</p>`;
-  pintaPets(); pintaClis();
+  pintaPets(); pintaClis(); grafica();
 }
+function grafica(){const n=Math.max(dias,7),hoy=new Date();hoy.setHours(0,0,0,0);const dd=[...Array(n)].map((_,i)=>new Date(hoy-(n-1-i)*864e5));
+ const cu=t=>dd.map(d=>D.uso.filter(x=>x.tipo===t||(t==="error"&&x.tipo==="fallo")).filter(x=>{const c=new Date(x.creado);return c>=d&&c<new Date(+d+864e5)}).length);
+ const V=cu("vista"),E=cu("error"),W=1000,H=240,P=30,mx=Math.max(1,...V,...E);const X=i=>P+i*(W-2*P)/(n-1),Y=v=>H-P-v/mx*(H-2*P);
+ const lin=a=>a.map((v,i)=>{if(!i)return `M${X(0)},${Y(v)}`;const x0=X(i-1),x1=X(i),c=(x1-x0)/2;return `C${x0+c},${Y(a[i-1])} ${x1-c},${Y(v)} ${x1},${Y(v)}`}).join(" ");
+ const lab=dd.map((d,i)=>(n<=7||i%Math.ceil(n/8)===0)?`<text x="${X(i)}" y="${H-6}" text-anchor="middle" font-family="Barlow Condensed" font-size="15">${d.toLocaleDateString("es-ES",{day:"numeric",month:"short"})}</text>`:"").join("");
+ $("#graf").innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${lin(V)}" fill="none" stroke="#1b1b1b" stroke-width="3"/><path d="${lin(E)}" fill="none" stroke="#e05a2b" stroke-width="3" stroke-dasharray="8 7"/><circle cx="${X(n-1)}" cy="${Y(V[n-1])}" r="7" fill="#1b1b1b"/>${lab}</svg>`}
 function plazo(p) { if (p.estado === "hecho") return p.hecho ? "Hecho el " + new Date(p.hecho).toLocaleDateString("es-ES") : "Hecho"; const r = 864e5 - (Date.now() - (p.fecha || 0)); if (r < 0) return `<span class="tarde">Fuera de plazo (${Math.round(-r / 36e5)} h)</span>`; return `Quedan ${Math.floor(r / 36e5)} h`; }
 function pintaPets() {
   let L = D.pets.slice().sort((a, b) => (a.estado === "hecho") - (b.estado === "hecho") || (a.fecha || 0) - (b.fecha || 0));
@@ -161,6 +198,7 @@ function pintaClis() {
   $("#clis").innerHTML = L.length ? `<div style="overflow-x:auto"><table><thead><tr><th>Empresa</th><th>Contacto</th><th>Alta</th><th>Última actividad</th><th>Consentimiento</th></tr></thead><tbody>${L.map(([l, e]) => { const c = D.cons.find(x => x.local === l); return `<tr><td><b>${esc(e.comercial || "")}</b><br><small style="opacity:.7">${esc(e.razon || "")} · ${esc(e.cif || "")}<br>${esc(e.tipo || "")} · ${esc(e.ciudad || "")}</small></td><td>${esc(e.email || "")}<br><small style="opacity:.7">${esc(e.telefono || "")}</small></td><td>${e.alta ? new Date(e.alta).toLocaleDateString("es-ES") : "—"}</td><td>${ult[l] ? new Date(ult[l]).toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : `<small style="opacity:.7">sin actividad en el periodo</small>`}</td><td>${c ? `<img class="firma" src="${c.firma}" alt="Firma"><br><small>${esc(c.firmante)} · ${esc(c.documento)}<br>${new Date(c.creado).toLocaleString("es-ES")} · v${esc(c.version)}${c.acepta && c.acepta.novedades ? " · acepta novedades" : ""}</small>` : `<small style="opacity:.7">Sin firma (alta anterior)</small>`}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="vacio">Aún no hay clientes.</p>`;
 }
 entrar();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
 </html>
