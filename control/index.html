@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>AJOZ · Centro de control</title>
+<link rel="icon" href="../icono-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;900&family=Barlow+Condensed:wght@300;400;700;800&family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#ede6db;--tinta:#1b1b1b;--tinta2:#2b2622;--alto:#e05a2b;--ok:#6f8b6f;--oro:#c9a65b;
+ --emb:-1.5px -1.5px 0 rgba(255,255,255,.45),2px 3px 3px rgba(0,0,0,.35);--emb2:-1.5px -1.5px 0 rgba(255,255,255,.5),3px 4px 8px rgba(0,0,0,.16);--in:inset 2px 3px 5px rgba(0,0,0,.3),inset -1px -1px 0 rgba(255,255,255,.5)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background-color:var(--fondo);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-blend-mode:multiply;color:var(--tinta);font-family:Newsreader,Georgia,serif;font-size:17px;line-height:1.5;min-height:100vh}
+header{position:relative;text-align:center;border-bottom:1px solid var(--tinta);padding:14px 20px 12px}
+.marca{display:block;font-family:Rubik,sans-serif;font-weight:500;font-size:clamp(68px,10vw,110px);line-height:1;letter-spacing:-.02em;color:var(--fondo);text-shadow:rgba(255,255,255,.75) -1.5px -1.5px 0,rgba(0,0,0,.4) 2px 3px 3px,rgba(0,0,0,.25) 0 0 1px}
+.sub{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.12em;font-size:16px;margin-top:4px}
+button,.btn{font-family:"Barlow Condensed",sans-serif;font-size:17px;font-weight:400;color:var(--tinta2);background:transparent;border:0;border-radius:999px;text-transform:uppercase;letter-spacing:.03em;padding:12px 24px;cursor:pointer;box-shadow:var(--emb)}
+button:active,button.on{box-shadow:var(--in);font-weight:700}
+#refrescar{position:absolute;left:18px;bottom:14px;width:52px;height:52px;padding:0;font-size:22px}
+#salir{position:absolute;right:18px;bottom:14px}
+main{max-width:1280px;margin:0 auto;padding:26px 22px 60px}
+.top{text-align:center;margin-bottom:18px}
+.top h1{font-family:"Barlow Condensed",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.01em;font-size:clamp(40px,6vw,72px);line-height:1;margin:0}
+.top p{margin:8px 0 0}
+.filtros{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0 26px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:22px}
+.k{border-radius:22px;padding:16px;text-align:center;box-shadow:var(--emb2)}
+.k small{display:block;font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:15px}
+.k b{display:block;font-family:"Barlow Condensed",sans-serif;font-weight:300;font-size:46px;line-height:1.1}
+.k .bad{color:var(--alto)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:22px}
+.c{border-radius:26px;padding:20px 22px;box-shadow:var(--emb2);min-width:0}
+.c.ancho{grid-column:1/-1}
+.c h2{font-family:"Barlow Condensed",sans-serif;font-weight:800;text-transform:uppercase;font-size:28px;margin:0 0 4px;text-align:center}
+.c .s{font-size:14px;opacity:.75;text-align:center;margin:0 0 12px}
+.barra{display:grid;grid-template-columns:130px 1fr 52px;gap:10px;align-items:center;margin:7px 0;font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.03em;font-size:15px}
+.barra i{display:block;height:14px;border-radius:999px;box-shadow:var(--in);position:relative;overflow:hidden}
+.barra i span{position:absolute;inset:0 auto 0 0;background:var(--tinta2);border-radius:999px;opacity:.8}
+.barra em{font-style:normal;text-align:right}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-family:"Barlow Condensed",sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.04em;text-align:left;border-bottom:1px solid var(--tinta);padding:6px 6px}
+td{padding:9px 6px;border-bottom:1px solid #1b1b1b22;vertical-align:top}
+.tag{display:inline-block;font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em;font-size:13px;padding:2px 10px;border-radius:999px;box-shadow:var(--emb)}
+.t-pendiente{color:var(--alto)}.t-proceso{color:#a8842c}.t-hecho{color:var(--ok)}
+.tarde{color:var(--alto);font-weight:500}
+.peq{padding:6px 14px;font-size:14px;margin:2px}
+.firma{height:44px;background:#fff;border-radius:8px}
+.vacio{text-align:center;opacity:.7;padding:14px}
+#login{max-width:420px;margin:60px auto;text-align:center;display:grid;gap:14px}
+#login input{font-family:Newsreader,serif;font-size:17px;border:0;border-bottom:1px solid var(--tinta);background:transparent;padding:12px 4px;outline:none}
+.msg{min-height:22px;color:var(--alto)}
+.hide{display:none!important}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.barra{grid-template-columns:96px 1fr 40px}#salir{position:static;margin-top:10px}}
+</style>
+</head>
+<body>
+<header>
+  <button id="refrescar" class="hide" title="Actualizar" aria-label="Actualizar">↻</button>
+  <span class="marca">AJOZ</span>
+  <div class="sub">Centro de control</div>
+  <button id="salir" class="hide">Salir</button>
+</header>
+
+<form id="login">
+  <div class="top"><h1>Acceso privado</h1><p>Solo para la administración de AJOZ.</p></div>
+  <input id="lMail" type="email" placeholder="Correo" autocomplete="email" required>
+  <input id="lPass" type="password" placeholder="Contraseña" autocomplete="current-password" required>
+  <button class="pri">Entrar</button>
+  <p class="msg" id="lMsg"></p>
+</form>
+
+<main id="panel" class="hide">
+  <div class="top"><h1>Cómo va AJOZ</h1><p>Clientes, uso de cada parte de la app, errores y peticiones.</p></div>
+  <div class="filtros" id="rango"><button data-d="1">Hoy</button><button data-d="7" class="on">7 días</button><button data-d="30">30 días</button></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid">
+    <section class="c ancho"><h2>Peticiones de clientes</h2><p class="s">Plazo: 24 horas desde que llegan.</p><div class="filtros" id="fPet" style="margin:6px 0 12px"><button data-e="abiertas" class="on">Abiertas</button><button data-e="hecho">Hechas</button><button data-e="todas">Todas</button></div><div id="pets"></div></section>
+    <section class="c"><h2>Dónde trabaja más la gente</h2><p class="s">Veces que se abre cada parte de la app.</p><div id="usoSec"></div></section>
+    <section class="c"><h2>Errores más comunes</h2><p class="s">Avisos de error que ve la gente, por sección.</p><div id="errs"></div></section>
+    <section class="c"><h2>Desde qué aparato</h2><p class="s">Móvil, tablet u ordenador.</p><div id="usoAp"></div></section>
+    <section class="c"><h2>Actividad por cliente</h2><p class="s">Quién usa más la app.</p><div id="usoCli"></div></section>
+    <section class="c ancho"><h2>Clientes</h2><p class="s">Empresas dadas de alta y su consentimiento firmado.</p><div id="clis"></div></section>
+  </div>
+</main>
+
+<script src="../config.js"></script>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const C = window.AJOZ_CONFIG, sb = createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
+const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const NOM = { recetas: "Recetas", stock: "Stock", albaranes: "Albaranes", mermas: "Mermas", peticiones: "Pedidos", produccion: "Producción", horarios: "Horarios", equipo: "Equipo", escandallos: "Escandallos", calculos: "Cálculos", ajustes: "Ajustes", cambios: "Pedir un cambio" };
+const nomS = s => NOM[s] || s || "—";
+let dias = 7, filtroPet = "abiertas", D = { uso: [], pets: [], emp: {}, cons: [] };
+
+async function entrar() {
+  const { data } = await sb.auth.getSession();
+  if (!data.session) { $("#login").classList.remove("hide"); return; }
+  const { data: adm } = await sb.rpc("es_admin");
+  if (!adm) { $("#lMsg").textContent = "Esta cuenta no tiene acceso al centro de control."; await sb.auth.signOut(); $("#login").classList.remove("hide"); return; }
+  $("#login").classList.add("hide"); ["#panel", "#refrescar", "#salir"].forEach(s => $(s).classList.remove("hide"));
+  cargar();
+}
+$("#login").onsubmit = async e => { e.preventDefault(); $("#lMsg").textContent = "";
+  const { error } = await sb.auth.signInWithPassword({ email: $("#lMail").value.trim(), password: $("#lPass").value });
+  if (error) { $("#lMsg").textContent = "Correo o contraseña incorrectos."; return; } entrar(); };
+$("#salir").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+$("#refrescar").onclick = () => cargar();
+$("#rango").onclick = e => { const b = e.target.closest("button"); if (!b) return; dias = +b.dataset.d; $("#rango").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); cargar(); };
+$("#fPet").onclick = e => { const b = e.target.closest("button"); if (!b) return; filtroPet = b.dataset.e; $("#fPet").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); pintaPets(); };
+
+async function cargar() {
+  $("#refrescar").style.transform = "rotate(360deg)"; $("#refrescar").style.transition = "transform .6s";
+  const desde = new Date(Date.now() - dias * 864e5).toISOString();
+  const [u, d, c] = await Promise.all([
+    sb.from("uso").select("local,tipo,seccion,detalle,aparato,creado").gte("creado", desde).order("creado", { ascending: false }).limit(10000),
+    sb.from("docs").select("local,col,id,data").in("col", ["cambios", "config"]),
+    sb.from("consentimientos").select("local,firmante,documento,cargo,version,acepta,firma,creado")
+  ]);
+  D.uso = u.data || []; D.cons = c.data || []; D.emp = {}; D.pets = [];
+  for (const r of d.data || []) {
+    if (r.col === "config" && r.id === "empresa") D.emp[r.local] = r.data;
+    if (r.col === "cambios") D.pets.push({ local: r.local, id: r.id, ...r.data });
+  }
+  pinta(); setTimeout(() => { $("#refrescar").style.transition = "none"; $("#refrescar").style.transform = ""; }, 650);
+}
+const empN = l => (D.emp[l] && (D.emp[l].comercial || D.emp[l].razon)) || "Empresa sin nombre";
+function barras(obj, total) {
+  const L = Object.entries(obj).sort((a, b) => b[1] - a[1]); const max = L.length ? L[0][1] : 1;
+  return L.length ? L.map(([k, v]) => `<div class="barra"><span>${esc(k)}</span><i><span style="width:${Math.max(3, v / max * 100)}%"></span></i><em>${total ? Math.round(v / total * 100) + " %" : v}</em></div>`).join("") : `<p class="vacio">Aún no hay datos en este periodo.</p>`;
+}
+function pinta() {
+  const vistas = D.uso.filter(x => x.tipo === "vista"), errs = D.uso.filter(x => x.tipo !== "vista");
+  const activos = new Set(D.uso.map(x => x.local)).size, abiertas = D.pets.filter(p => p.estado !== "hecho");
+  const tarde = abiertas.filter(p => Date.now() - (p.fecha || 0) > 864e5).length;
+  const K = (t, v, cl, s) => `<div class="k"><small>${t}</small><b class="${cl || ""}">${v}</b>${s ? `<small style="text-transform:none;letter-spacing:0;font-family:Newsreader,serif;font-size:13px">${s}</small>` : ""}</div>`;
+  $("#kpis").innerHTML = K("Clientes", Object.keys(D.emp).length, "", D.cons.length + " con consentimiento firmado") + K("Activos", activos, "", "en el periodo") + K("Peticiones abiertas", abiertas.length, abiertas.length ? "bad" : "", tarde ? tarde + " fuera de plazo" : "todas en plazo") + K("Errores", errs.length, errs.length ? "bad" : "", "en el periodo") + K("Veces abierta", vistas.length, "", "secciones visitadas");
+  const porS = {}; vistas.forEach(x => porS[nomS(x.seccion)] = (porS[nomS(x.seccion)] || 0) + 1); $("#usoSec").innerHTML = barras(porS, vistas.length);
+  const porA = {}; vistas.forEach(x => porA[x.aparato || "—"] = (porA[x.aparato || "—"] || 0) + 1); $("#usoAp").innerHTML = barras(porA, vistas.length);
+  const porC = {}; vistas.forEach(x => porC[empN(x.local)] = (porC[empN(x.local)] || 0) + 1); $("#usoCli").innerHTML = barras(porC, 0);
+  const E = {}; errs.forEach(x => { const k = nomS(x.seccion) + "||" + (x.detalle || "Error sin texto"); E[k] = E[k] || { n: 0, cli: new Set(), ult: x.creado }; E[k].n++; E[k].cli.add(x.local); });
+  const EL = Object.entries(E).sort((a, b) => b[1].n - a[1].n).slice(0, 12);
+  $("#errs").innerHTML = EL.length ? `<table><thead><tr><th>Sección</th><th>Error</th><th>Veces</th></tr></thead><tbody>${EL.map(([k, v]) => { const [s, t] = k.split("||"); return `<tr><td>${esc(s)}</td><td>${esc(t)}<br><small style="opacity:.7">${v.cli.size} cliente${v.cli.size == 1 ? "" : "s"} · último ${new Date(v.ult).toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small></td><td><b>${v.n}</b></td></tr>`; }).join("")}</tbody></table>` : `<p class="vacio">Ningún error en este periodo. 🎉</p>`;
+  pintaPets(); pintaClis();
+}
+function plazo(p) { if (p.estado === "hecho") return p.hecho ? "Hecho el " + new Date(p.hecho).toLocaleDateString("es-ES") : "Hecho"; const r = 864e5 - (Date.now() - (p.fecha || 0)); if (r < 0) return `<span class="tarde">Fuera de plazo (${Math.round(-r / 36e5)} h)</span>`; return `Quedan ${Math.floor(r / 36e5)} h`; }
+function pintaPets() {
+  let L = D.pets.slice().sort((a, b) => (a.estado === "hecho") - (b.estado === "hecho") || (a.fecha || 0) - (b.fecha || 0));
+  if (filtroPet === "abiertas") L = L.filter(p => p.estado !== "hecho"); else if (filtroPet === "hecho") L = L.filter(p => p.estado === "hecho").reverse();
+  $("#pets").innerHTML = L.length ? `<div style="overflow-x:auto"><table><thead><tr><th>Cliente</th><th>Qué pide</th><th>Dónde</th><th>Prioridad</th><th>Plazo</th><th>Estado</th><th></th></tr></thead><tbody>${L.map(p => `<tr><td><b>${esc(empN(p.local))}</b><br><small style="opacity:.7">${esc(p.por && p.por.nombre || "")} · ${p.fecha ? new Date(p.fecha).toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : ""}</small></td><td style="white-space:pre-wrap;max-width:420px">${esc(p.texto)}${p.como ? `<br><small style="opacity:.75">Cómo: ${esc(p.como)}</small>` : ""}${p.noTocar ? `<br><small style="opacity:.75">No tocar: ${esc(p.noTocar)}</small>` : ""}</td><td>${esc(p.pagina || "")}${p.donde ? `<br><small style="opacity:.75">${esc(p.donde)}</small>` : ""}<br><small style="opacity:.6">${esc(p.dispositivo || "")}</small></td><td>${esc(p.prioridad || "")}</td><td>${plazo(p)}</td><td><span class="tag t-${p.estado === "hecho" ? "hecho" : p.estado === "proceso" ? "proceso" : "pendiente"}">${p.estado === "proceso" ? "En proceso" : p.estado === "hecho" ? "Hecho" : "Pendiente"}</span></td><td style="white-space:nowrap">${p.estado !== "hecho" ? `${p.estado !== "proceso" ? `<button class="peq" data-pe="proceso|${esc(p.local)}|${esc(p.id)}">En proceso</button>` : ""}<button class="peq" data-pe="hecho|${esc(p.local)}|${esc(p.id)}">Hecho</button>` : ""}</td></tr>`).join("")}</tbody></table></div>` : `<p class="vacio">${filtroPet === "abiertas" ? "No hay peticiones abiertas. Todo al día." : "No hay peticiones."}</p>`;
+}
+$("#pets").onclick = async e => { const b = e.target.closest("[data-pe]"); if (!b) return; const [est, local, id] = b.dataset.pe.split("|"); const p = D.pets.find(x => x.local === local && x.id === id); if (!p) return;
+  const nota = est === "hecho" ? (prompt("Nota para el cliente (opcional): qué se ha hecho", "") ?? null) : ""; if (nota === null) return;
+  const { id: _i, local: _l, ...resto } = p; const data = { ...resto, estado: est, ...(est === "hecho" ? { hecho: Date.now(), nota: nota || resto.nota || "" } : { proceso: Date.now() }) };
+  b.disabled = true; const { error } = await sb.from("docs").update({ data }).eq("local", local).eq("col", "cambios").eq("id", id);
+  if (error) { alert("No se ha podido guardar."); b.disabled = false; return; } Object.assign(p, data); pinta(); };
+function pintaClis() {
+  const ult = {}; D.uso.forEach(x => { if (!ult[x.local] || x.creado > ult[x.local]) ult[x.local] = x.creado; });
+  const L = Object.entries(D.emp).sort((a, b) => (b[1].alta || 0) - (a[1].alta || 0));
+  $("#clis").innerHTML = L.length ? `<div style="overflow-x:auto"><table><thead><tr><th>Empresa</th><th>Contacto</th><th>Alta</th><th>Última actividad</th><th>Consentimiento</th></tr></thead><tbody>${L.map(([l, e]) => { const c = D.cons.find(x => x.local === l); return `<tr><td><b>${esc(e.comercial || "")}</b><br><small style="opacity:.7">${esc(e.razon || "")} · ${esc(e.cif || "")}<br>${esc(e.tipo || "")} · ${esc(e.ciudad || "")}</small></td><td>${esc(e.email || "")}<br><small style="opacity:.7">${esc(e.telefono || "")}</small></td><td>${e.alta ? new Date(e.alta).toLocaleDateString("es-ES") : "—"}</td><td>${ult[l] ? new Date(ult[l]).toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : `<small style="opacity:.7">sin actividad en el periodo</small>`}</td><td>${c ? `<img class="firma" src="${c.firma}" alt="Firma"><br><small>${esc(c.firmante)} · ${esc(c.documento)}<br>${new Date(c.creado).toLocaleString("es-ES")} · v${esc(c.version)}${c.acepta && c.acepta.novedades ? " · acepta novedades" : ""}</small>` : `<small style="opacity:.7">Sin firma (alta anterior)</small>`}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="vacio">Aún no hay clientes.</p>`;
+}
+entrar();
+</script>
+</body>
+</html>

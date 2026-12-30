@@ -249,6 +249,21 @@ function documento(ruta) {
 }
 const db = { collection: c => consulta(c), doc: documento };
 
+/* ---- uso de la app: qué secciones se usan y qué errores salen (para el centro de control) ---- */
+const aparato = /iPhone|Android.*Mobile/.test(navigator.userAgent) ? "móvil" : /iPad|Android|Tablet/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "tablet" : "ordenador";
+const vistos = {}, secc = () => (location.hash.slice(1) || "recetas").split(/[?&]/)[0];
+async function apunta(tipo, detalle) {
+  try { await listo; if (!UID) return; const s = secc(), k = tipo + s + (detalle || "");
+    if (vistos[k] && Date.now() - vistos[k] < (tipo === "vista" ? 600e3 : 60e3)) return; vistos[k] = Date.now();
+    await sb.from("uso").insert({ tipo, seccion: s, detalle: detalle ? String(detalle).slice(0, 400) : null, aparato }); } catch (_) {}
+}
+addEventListener("hashchange", () => apunta("vista"));
+listo.then(() => apunta("vista"));
+addEventListener("error", ev => apunta("fallo", (ev.message || "") + (ev.filename ? " · " + ev.filename.split("/").pop() + ":" + ev.lineno : "")));
+addEventListener("unhandledrejection", ev => apunta("fallo", String(ev.reason && (ev.reason.message || ev.reason)).slice(0, 300)));
+new MutationObserver(ms => { for (const m of ms) { const el = m.target; if (el.nodeType === 1 && el.classList.contains("bad") && el.classList.contains("msg") && el.textContent.trim()) apunta("error", el.textContent.trim()); } })
+  .observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["class"] });
+
 /* ---- fotos privadas: los enlaces se firman al mostrarlos (caducan en 1 hora) ---- */
 const PRE = window.AJOZ_BLOB, firmas = new Map();
 async function firmar(nodos) {
