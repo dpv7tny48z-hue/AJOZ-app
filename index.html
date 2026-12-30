@@ -2264,8 +2264,9 @@ function pintaTodo(){pintaLista();pintaDetalle();pintaStock();pintaMovs();pintaA
 pintaTodo();pintaAlbs();
 
 /* conexión */
-(async()=>{const t=setTimeout(()=>{if(!db)setMsg($("#estado"),"Sin conexión: abre el recetario con tu cuenta de Claude para guardar y descontar.",true)},10000);
- try{db=await window.claude?.use("db")}catch(e){}
+const usa=(n,ms)=>Promise.race([Promise.resolve().then(()=>window.claude?.use(n)),new Promise(r=>setTimeout(()=>r(null),ms))]).catch(()=>null);
+(async()=>{const t=setTimeout(()=>{if(!db){setMsg($("#estado"),"Sin conexión: abre el recetario con tu cuenta de Claude para guardar y descontar.",true);setMsg($("#lMsg"),"No se ha podido conectar. Cierra y vuelve a abrir la app.",true)}},15000);
+ db=await usa("db",15000);
  if(db){const COL={recetas:"Receta",stock:"Producto",albaranes:"Albarán",mermas:"Merma",personal:"Persona",config:"Límites"};const OP={set:"creado o guardado",update:"modificado",delete:"borrado"};const raw=db.doc.bind(db);
   db.doc=path=>{const r=raw(path);const [col,id]=String(path).split("/");if(!COL[col])return r;
    const w=op=>async(...a)=>{const prev=col==="stock"?prod(id):col==="recetas"?recetas.find(x=>x.id===id):col==="personal"?personal.find(x=>x.id===id):null;const res=await r[op](...a);
@@ -2276,9 +2277,9 @@ pintaTodo();pintaAlbs();
     if(prev&&op!=="delete"&&col!=="personal"){const ch=Object.keys(d).filter(k=>!/^(actualizado|editada|creada|actualizadoPor|editadaPor)$/.test(k)&&JSON.stringify(d[k])!==JSON.stringify(prev[k]));if(ch.length)det+=" · cambia: "+ch.join(", ")}
     raw("registro/"+nid()).set({col,docId:id,accion:(COL[col])+" "+det,nombre:String(nombre),fecha:Date.now(),por:por()}).catch(()=>{});return res};
    return {...r,get:(...a)=>r.get(...a),onSnapshot:(...a)=>r.onSnapshot(...a),set:w("set"),update:w("update"),delete:w("delete")}}}
- try{assets=await window.claude?.use("assets")}catch(e){}
- try{sample=await window.claude?.use("sample")}catch(e){}
- try{mcp=await window.claude?.use("mcp")}catch(e){}
+ assets=await usa("assets",4000);
+ sample=await usa("sample",4000);
+ mcp=await usa("mcp",4000);
  if(!mcp){$("#syncDrive").disabled=true;setMsg($("#syncMsg"),"La conexión con el Drive no está disponible en este dispositivo.")}
  clearTimeout(t);
  if(!db){setMsg($("#estado"),"Sin conexión: abre el recetario con tu cuenta de Claude para guardar y descontar.",true);setMsg($("#lMsg"),"Sin conexión: abre el recetario con tu cuenta de Claude.",true);return}
