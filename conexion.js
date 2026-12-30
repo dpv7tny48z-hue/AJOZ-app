@@ -31,7 +31,7 @@ function animaPulpo(w) {
 function nuevaClave() {
   return new Promise(res => {
     const d = document.createElement("div");
-    d.style.cssText = "position:fixed;inset:0;z-index:9999;background:#e9e8e3;display:grid;place-items:center;font-family:system-ui;padding:20px";
+    d.style.cssText = "position:fixed;inset:0;z-index:9999;background-color:#ede6db!important;background-image:url('data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n);background-blend-mode:multiply!important;color:#1b1b1b;display:grid;place-items:center;font-family:Newsreader,Georgia,serif;padding:20px";
     const I = "padding:12px;font-size:16px;width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #0d0d0d;background:transparent";
     d.innerHTML = `<form style="max-width:380px;width:100%;text-align:center;display:grid;gap:12px"><img src="pulpo.png" alt="" style="width:130px;margin:auto"><h2 style="margin:0;color:#1621a8">Nueva contraseña</h2>
       <input type="password" class="a" required minlength="6" placeholder="Contraseña nueva (mín. 6)" autocomplete="new-password" style="${I}">
@@ -59,11 +59,11 @@ async function entrar() {
     d.style.cssText = "position:fixed;inset:0;z-index:9999;background:#e9e8e3;display:grid;place-items:center;font-family:system-ui;padding:20px;overflow:auto";
     const I = "padding:12px;font-size:16px;width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #0d0d0d;background:transparent";
     d.innerHTML = `<form id="ajozEntrar" style="max-width:420px;width:100%;text-align:center;display:grid;gap:12px;margin:auto">
-      <span class="pulpoVivo" style="position:relative;display:block;width:170px;margin:auto;line-height:0"><img src="pulpo.png" alt="" style="width:100%;display:block"></span><h2 style="margin:0;color:#1621a8;letter-spacing:.04em">AJOZ</h2>
+      <span class="pulpoVivo" style="position:relative;display:block;width:170px;margin:auto;line-height:0"><img src="pulpo.png" alt="" style="width:100%;display:block"></span><div style="margin:6px 0 0;line-height:1"><span class="marca" style="font-family:Rubik,sans-serif!important;font-weight:500!important;font-size:clamp(64px,20vw,110px)!important;letter-spacing:-.02em!important;color:#ede6db!important;-webkit-text-fill-color:#ede6db!important;text-shadow:rgba(255,255,255,.75) -1.5px -1.5px 0,rgba(0,0,0,.4) 2px 3px 3px,rgba(0,0,0,.25) 0 0 1px!important">AJOZ</span></div>
       <div class="lema" style="margin:4px 0 14px">
-        <p style="margin:0 0 6px;font-size:26px;line-height:1.15;font-weight:700;color:#0d0d0d">Por fin, cocinas como un pulpo.</p>
-        <p style="margin:0 0 10px;font-size:15px;line-height:1.5;color:#0d0d0dcc">Stock, recetas, escandallos, mermas y equipo.<br>Todo a la vez, desde el móvil.</p>
-        <p style="margin:0;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#1621a8;font-weight:300">«Ocho brazos y una sola cocina» · De una cocinera para cocineros</p>
+        <p style="margin:0 0 6px;font-family:'Barlow Condensed',sans-serif!important;font-size:38px!important;line-height:1!important;font-weight:800!important;letter-spacing:.02em!important;color:#1b1b1b">POR FIN, COCINAS COMO UN PULPO.</p>
+        <p style="margin:0 0 10px;font-size:17px;line-height:1.5;color:#1b1b1b">Stock, recetas, escandallos, mermas y equipo.<br>Todo a la vez, desde el móvil.</p>
+        <p style="margin:0;font-family:'Barlow Condensed',sans-serif!important;font-size:14px!important;letter-spacing:.12em!important;text-transform:uppercase;color:#1b1b1b;font-weight:400!important">«Ocho brazos y una sola cocina» · De una cocinera para cocineros</p>
       </div>
       <p class="t" style="margin:0">Entra en tu empresa</p>
       <div class="alta" style="display:none;gap:12px;text-align:left">
