@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AJOZ · Instalar la app</title>
+<meta name="description" content="AJOZ, el centro de control de tu cocina. Instálala en tu iPhone, iPad, Android u ordenador.">
+<meta property="og:title" content="AJOZ · El centro de control de tu cocina">
+<meta property="og:description" content="Recetas, stock, albaranes, mermas, producción, horarios y escandallos en una sola app.">
+<meta property="og:image" content="https://dpv7tny48z-hue.github.io/AJOZ-app/icono-512.png">
+<link rel="icon" href="../icono-192.png">
+<link rel="apple-touch-icon" href="../icono-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;700&family=Barlow:wght@800;900&family=Crimson+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3eee4;--ink:#2b2622}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");color:var(--ink);font-family:"Crimson Pro",Georgia,serif;font-size:18px;line-height:1.5;min-height:100vh}
+main{max-width:720px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 22px 60px;text-align:center}
+.marca{font-family:"Barlow",sans-serif;font-weight:900;font-size:clamp(78px,22vw,140px);letter-spacing:-.02em;line-height:.9;margin:10px 0 0;color:var(--bg);text-shadow:-2px -2px 0 rgba(255,255,255,.7),3px 4px 5px rgba(0,0,0,.35)}
+.lema{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.14em;font-weight:400;margin:10px 0 26px}
+h2{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;font-weight:700;letter-spacing:.02em;font-size:28px;margin:38px 0 10px}
+.btn{display:inline-block;border:0;cursor:pointer;background:transparent;color:var(--ink);font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:20px;padding:18px 40px;border-radius:999px;text-decoration:none;box-shadow:-1.5px -1.5px 0 rgba(255,255,255,.55),3px 4px 6px rgba(0,0,0,.3)}
+.btn:active{box-shadow:inset 2px 3px 5px rgba(0,0,0,.3),inset -1px -1px 0 rgba(255,255,255,.5)}
+.btn.sec{font-size:16px;padding:12px 26px;margin:6px}
+.card{border-radius:24px;padding:22px 20px;margin:16px 0;text-align:left;box-shadow:-1.5px -1.5px 0 rgba(255,255,255,.55),3px 4px 8px rgba(0,0,0,.18)}
+.card h3{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;font-weight:400;font-size:20px;margin:0 0 8px;text-align:center}
+ol{margin:0;padding-left:24px}li{margin:6px 0}
+.ico{display:inline-block;border:1.5px solid var(--ink);border-radius:6px;padding:0 6px;font-family:"Barlow Condensed",sans-serif;font-size:15px}
+.feat{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+.feat div{border-radius:18px;padding:12px 8px;font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.05em;font-size:15px;box-shadow:-1px -1px 0 rgba(255,255,255,.55),2px 3px 4px rgba(0,0,0,.2)}
+.qr{width:200px;height:200px;background:#fff;padding:12px;border-radius:18px;margin:10px auto;box-shadow:2px 3px 6px rgba(0,0,0,.25)}
+.qr img{width:100%;height:100%;display:block}
+.s{font-size:15px;opacity:.8}
+.hide{display:none}
+@media(min-width:700px){.feat{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<main>
+  <div class="marca">AJOZ</div>
+  <div class="lema">El centro de control de tu cocina</div>
+  <p>Recetas, stock, albaranes, mermas, pedidos, producción, horarios y escandallos. Todo conectado, en tu móvil, tablet y ordenador.</p>
+
+  <p style="margin-top:28px"><a class="btn" id="instalar" href="../">Instalar AJOZ</a></p>
+  <p class="s" id="detectado"></p>
+
+  <div class="card hide" id="pIos"><h3>En iPhone o iPad</h3><ol>
+    <li>En <b>Safari</b>, toca <b>Instalar AJOZ</b>: se abre la app.</li>
+    <li>Toca el botón <b>Compartir</b> <span class="ico">⬆︎</span> (abajo o arriba de la pantalla).</li>
+    <li>Elige <b>«Añadir a pantalla de inicio»</b> y toca <b>Añadir</b>.</li>
+    <li>Abre AJOZ desde el icono nuevo y entra con tu nombre y tu clave.</li></ol></div>
+
+  <div class="card hide" id="pAnd"><h3>En Android</h3><ol>
+    <li>Abre esta página en <b>Chrome</b>.</li>
+    <li>Toca <b>Instalar AJOZ</b>. Si no aparece, abre el menú <span class="ico">⋮</span> y elige <b>«Instalar aplicación»</b>.</li>
+    <li>Abre AJOZ desde el icono nuevo y entra con tu nombre y tu clave.</li></ol></div>
+
+  <div class="card hide" id="pPc"><h3>En el ordenador</h3><ol>
+    <li>Abre esta página en <b>Chrome</b> o <b>Edge</b>.</li>
+    <li>Toca <b>Instalar AJOZ</b>, o el icono de instalar <span class="ico">⊕</span> a la derecha de la barra de direcciones.</li>
+    <li>En Mac con Safari: menú <b>Archivo → Añadir al Dock</b>.</li></ol></div>
+
+  <p><button class="btn sec" data-ver="pIos">iPhone / iPad</button><button class="btn sec" data-ver="pAnd">Android</button><button class="btn sec" data-ver="pPc">Ordenador</button></p>
+
+  <h2>Desde otro dispositivo</h2>
+  <p>Escanea este código con la cámara del móvil.</p>
+  <div class="qr"><img src="qr.svg" alt="Código QR para instalar AJOZ"></div>
+  <p><a class="btn sec" href="qr.png" download="AJOZ-QR.png">Descargar el QR</a><button class="btn sec" id="compartir">Compartir enlace</button></p>
+
+  <h2>Qué incluye</h2>
+  <div class="feat"><div>Recetas y alérgenos</div><div>Stock e inventario</div><div>Albaranes con foto</div><div>Mermas</div><div>Pedidos</div><div>Producción</div><div>Horarios</div><div>Escandallos</div></div>
+
+  <p class="s" style="margin-top:40px">La app se actualiza sola. Si no ves algo nuevo, ciérrala del todo y vuelve a abrirla.</p>
+</main>
+<script>
+const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),and=/Android/.test(ua);
+const ver=id=>{["pIos","pAnd","pPc"].forEach(x=>document.getElementById(x).classList.toggle("hide",x!==id))};
+ver(ios?"pIos":and?"pAnd":"pPc");
+document.getElementById("detectado").textContent=ios?"Detectado: iPhone / iPad":and?"Detectado: Android":"Detectado: ordenador";
+document.querySelectorAll("[data-ver]").forEach(b=>b.onclick=()=>ver(b.dataset.ver));
+let ev=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e});
+const inst=document.getElementById("instalar");
+inst.onclick=e=>{if(ev){e.preventDefault();ev.prompt();ev=null;return}};
+navigator.serviceWorker&&navigator.serviceWorker.register("../sw.js",{scope:"../"}).catch(()=>{});
+document.getElementById("compartir").onclick=async()=>{const u=location.href.split("#")[0];if(navigator.share){try{await navigator.share({title:"AJOZ",text:"Instala AJOZ, el centro de control de la cocina:",url:u})}catch(e){}}else{await navigator.clipboard.writeText(u);alert("Enlace copiado.")}};
+</script>
+</body>
+</html>
