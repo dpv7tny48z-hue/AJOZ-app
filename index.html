@@ -2353,7 +2353,7 @@ function pintaTodo(){pintaLista();pintaDetalle();pintaStock();pintaMovs();pintaA
 pintaTodo();pintaAlbs();
 
 /* conexión */
-window.addEventListener("error",()=>{const m=document.getElementById("lMsg");if(m&&/Conectando/.test(m.textContent)){m.textContent="Algo ha fallado al abrir. Toca aquí para reintentar.";m.onclick=()=>location.reload()}});
+window.addEventListener("error",()=>{setTimeout(()=>{const m=document.getElementById("lMsg");if(m&&/Conectando/.test(m.textContent)){m.textContent="Algo ha fallado al abrir. Toca aquí para reintentar.";m.onclick=()=>location.reload()}},12000)});
 const usa=(n,ms)=>Promise.race([Promise.resolve().then(()=>window.claude?.use(n)),new Promise(r=>setTimeout(()=>r(null),ms))]).catch(()=>null);
 (async()=>{const t=setTimeout(()=>{if(!db){setMsg($("#estado"),"Sin conexión: abre el recetario con tu cuenta de Claude para guardar y descontar.",true);setMsg($("#lMsg"),"No se ha podido conectar. Cierra y vuelve a abrir la app.",true)}},15000);
  db=await usa("db",15000);

@@ -272,6 +272,8 @@ async function apunta(tipo, detalle) {
 }
 addEventListener("hashchange", () => apunta("vista"));
 listo.then(() => apunta("vista"));
+addEventListener("error", e => apunta("error", "JS: " + (e.message || "") + " @" + String(e.filename || "").split("/").pop() + ":" + (e.lineno || "")));
+addEventListener("unhandledrejection", e => apunta("error", "Promesa: " + String((e.reason && (e.reason.message || e.reason)) || "").slice(0, 200)));
 addEventListener("error", ev => apunta("fallo", (ev.message || "") + (ev.filename ? " · " + ev.filename.split("/").pop() + ":" + ev.lineno : "")));
 addEventListener("unhandledrejection", ev => apunta("fallo", String(ev.reason && (ev.reason.message || ev.reason)).slice(0, 300)));
 new MutationObserver(ms => { for (const m of ms) { const el = m.target; if (el.nodeType === 1 && el.classList.contains("bad") && el.classList.contains("msg") && el.textContent.trim()) apunta("error", el.textContent.trim()); } })
