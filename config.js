@@ -53,7 +53,7 @@ window.AJOZ_CONFIG = {
     var b = document.createElement("button");
     b.id = "ajozRefresh"; b.type = "button"; b.title = "Actualizar la app"; b.setAttribute("aria-label", "Actualizar la app");
     b.textContent = "↻";
-    b.style.cssText = "position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;z-index:100000;width:40px;height:40px;border-radius:50%;border:0;background:#ede6db;color:#2b2622;font-size:22px;line-height:40px;padding:0;cursor:pointer;box-shadow:-1.5px -1.5px 0 rgba(255,255,255,.6),2px 3px 4px rgba(0,0,0,.3)";
+    b.style.cssText = "position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;z-index:100000;width:40px;height:40px;border-radius:50%;border:0;background:#ede6db;color:#2b2622;font-size:22px;line-height:40px;padding:0;cursor:pointer;box-shadow:-1.5px -1.5px 0 rgba(255,255,255,.6),2px 3px 4px rgba(0,0,0,.3)";
     b.onclick = function () { b.textContent = "…"; limpiarYRecargar(); };
     document.body.appendChild(b);
   }
