@@ -1,7 +1,16 @@
 /* AJOZ · versión propia: sustituye a Claude por Supabase (datos, fotos e IA). */
 import { createClient } from "./lib/supabase.mjs";
 const C = window.AJOZ_CONFIG || {};
-const sb = createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, { auth: { lock: async (n, t, f) => f() } });
+// en el iPhone, a veces una petición se queda colgada para siempre (al volver a la app): se corta a los 12 s y se reintenta
+const fetchSeguro = (url, opt = {}) => {
+  if (/\/realtime\//.test(String(url))) return fetch(url, opt);
+  const intento = n => { const ac = new AbortController(), t = setTimeout(() => ac.abort(), 12000);
+    if (opt.signal) opt.signal.addEventListener("abort", () => ac.abort());
+    return fetch(url, { ...opt, signal: ac.signal }).finally(() => clearTimeout(t))
+      .catch(e => { if (n > 0 && !(opt.signal && opt.signal.aborted)) return new Promise(r => setTimeout(r, 800)).then(() => intento(n - 1)); throw e; }); };
+  return intento(2);
+};
+const sb = createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, { auth: { lock: async (n, t, f) => f(), detectSessionInUrl: true }, global: { fetch: fetchSeguro } });
 window.AJOZ_BLOB = C.SUPABASE_URL + "/storage/v1/object/public/fotos/";
 
 /* ---- acceso: cada restaurante crea su cuenta (correo + contraseña) y sus datos quedan separados ---- */
@@ -200,10 +209,10 @@ window.AJOZ_CUENTA = {
 };
 window.AJOZ_SALIR = async () => { await sb.auth.signOut(); location.reload(); };
 { const st = document.createElement("style"); st.id = "pulpo-off"; st.textContent = "html body #pulpoBtn,html body #pulpoChat{display:none!important}"; document.head.appendChild(st); }
-// el pulpo solo para la administradora de AJOZ (lo paga ella); los demás no lo ven
-listo.then(async () => { try { const { data } = await sb.rpc("es_admin"); if (data === true) document.getElementById("pulpo-off")?.remove(); } catch (_) {} });
 const listo = entrar();
 listo.then(() => { window.AJOZ_CONECTADO = true; window.AJOZ_PASO = "conectado"; }, e => { window.AJOZ_PASO = "fallo: " + (e && e.message || e); });
+// el pulpo solo para la administradora de AJOZ (lo paga ella); los demás no lo ven
+listo.then(async () => { try { const { data } = await sb.rpc("es_admin"); if (data === true) document.getElementById("pulpo-off")?.remove(); } catch (_) {} });
 
 /* ---- base de datos: tabla docs (col, id, data) con avisos en tiempo real ---- */
 const snapDoc = (id, d) => ({ id, exists: !!d, data: () => (d ? structuredClone(d) : undefined) });
