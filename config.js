@@ -24,3 +24,38 @@ window.AJOZ_CONFIG = {
     document.body.appendChild(d);
   }, 12000);
 })();
+
+/* ===== Actualización automática + botón de refrescar (no para /control) ===== */
+(function () {
+  if (/\/control/.test(location.pathname)) return;
+  function limpiarYRecargar() {
+    try { sessionStorage.removeItem("ajozReinicio"); } catch (e) {}
+    Promise.all([
+      navigator.serviceWorker ? navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister(); })); }) : 0,
+      window.caches ? caches.keys().then(function (k) { return Promise.all(k.map(function (x) { return caches.delete(x); })); }) : 0
+    ]).catch(function () {}).then(function () {
+      if (!window.AJOZ_CONECTADO) { try { Object.keys(localStorage).filter(function (k) { return /^sb-/.test(k); }).forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {} }
+      location.replace(location.pathname + "?v=" + Date.now());
+    });
+  }
+  window.AJOZ_REFRESCAR = limpiarYRecargar;
+  // 1. Cada vez que se abre o se vuelve a la app, busca la versión nueva y la pone sola
+  if (navigator.serviceWorker) {
+    var recargando = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () { if (recargando) return; recargando = true; location.reload(); });
+    var buscar = function () { navigator.serviceWorker.getRegistrations().then(function (r) { r.forEach(function (x) { x.update().catch(function () {}); }); }); };
+    addEventListener("load", buscar);
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") buscar(); });
+  }
+  // 2. Botón ↻ arriba a la izquierda
+  function boton() {
+    if (document.getElementById("ajozRefresh")) return;
+    var b = document.createElement("button");
+    b.id = "ajozRefresh"; b.type = "button"; b.title = "Actualizar la app"; b.setAttribute("aria-label", "Actualizar la app");
+    b.textContent = "↻";
+    b.style.cssText = "position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;z-index:100000;width:40px;height:40px;border-radius:50%;border:0;background:#ede6db;color:#2b2622;font-size:22px;line-height:40px;padding:0;cursor:pointer;box-shadow:-1.5px -1.5px 0 rgba(255,255,255,.6),2px 3px 4px rgba(0,0,0,.3)";
+    b.onclick = function () { b.textContent = "…"; limpiarYRecargar(); };
+    document.body.appendChild(b);
+  }
+  if (document.body) boton(); else addEventListener("DOMContentLoaded", boton);
+})();
