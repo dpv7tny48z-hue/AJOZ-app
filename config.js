@@ -59,3 +59,14 @@ window.AJOZ_CONFIG = {
   }
   if (document.body) boton(); else addEventListener("DOMContentLoaded", boton);
 })();
+
+/* tras 20 s sin conectar: el aviso dice en qué paso se quedó y el botón limpia de verdad */
+(function () {
+  if (/\/control/.test(location.pathname)) return;
+  setTimeout(function () {
+    if (window.AJOZ_CONECTADO || document.getElementById("ajozEntrar")) return;
+    var m = document.getElementById("lMsg"); if (!m) return;
+    m.textContent = "No se ha podido abrir (" + (window.AJOZ_PASO || "sin cargar") + "). Toca aquí para arreglarlo.";
+    m.onclick = function () { m.textContent = "Arreglando…"; (window.AJOZ_REFRESCAR || function () { location.reload(); })(); };
+  }, 20000);
+})();

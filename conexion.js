@@ -48,7 +48,9 @@ function nuevaClave() {
     };
   });
 }
+window.AJOZ_PASO = "cargado";
 async function entrar() {
+  window.AJOZ_PASO = "sesion";
   const recupera = /type=recovery/.test(location.hash + location.search);
   if (recupera) await new Promise(r => setTimeout(r, 600));
   const ses = await Promise.race([sb.auth.getSession(), new Promise(r => setTimeout(() => r(null), 8000))]).catch(() => null);
@@ -60,6 +62,7 @@ async function entrar() {
       location.reload(); await new Promise(() => {});
     }
   } else sessionStorage.removeItem("ajozReinicio");
+  window.AJOZ_PASO = ses ? "sesion-ok" : "sesion-atascada";
   const data = (ses && ses.data) || {};
   if (data.session && recupera) { await nuevaClave(); UID = data.session.user.id; return; }
   if (data.session) { UID = data.session.user.id; return; }
@@ -120,8 +123,8 @@ async function entrar() {
       <button type="button" class="olvido" style="background:none;border:0;text-decoration:underline;font-size:14px;cursor:pointer;opacity:.8">¿Olvidaste la contraseña?</button>
       <button type="button" class="cambia" style="background:none;border:0;text-decoration:underline;font-size:15px;cursor:pointer">¿Empresa nueva? Date de alta</button>
       <p class="e" style="color:#c00;margin:0"></p></form>`;
-    document.body.appendChild(d);
-    animaPulpo(d.querySelector(".pulpoVivo"));
+    document.body.appendChild(d); window.AJOZ_PASO = "pantalla-entrar";
+    try { animaPulpo(d.querySelector(".pulpoVivo")); } catch (_) {}
     const f = d.querySelector("form"), e = f.querySelector(".e"), A = f.querySelector(".alta"), q = n => f.querySelector(`[name=${n}]`);
     let alta = false, firmado = false;
     const cv = f.querySelector(".firma"), cx = cv.getContext("2d");
@@ -200,7 +203,7 @@ window.AJOZ_SALIR = async () => { await sb.auth.signOut(); location.reload(); };
 // el pulpo solo para la administradora de AJOZ (lo paga ella); los demás no lo ven
 listo.then(async () => { try { const { data } = await sb.rpc("es_admin"); if (data === true) document.getElementById("pulpo-off")?.remove(); } catch (_) {} });
 const listo = entrar();
-listo.then(() => { window.AJOZ_CONECTADO = true; });
+listo.then(() => { window.AJOZ_CONECTADO = true; window.AJOZ_PASO = "conectado"; }, e => { window.AJOZ_PASO = "fallo: " + (e && e.message || e); });
 
 /* ---- base de datos: tabla docs (col, id, data) con avisos en tiempo real ---- */
 const snapDoc = (id, d) => ({ id, exists: !!d, data: () => (d ? structuredClone(d) : undefined) });
