@@ -197,6 +197,8 @@ window.AJOZ_CUENTA = {
 };
 window.AJOZ_SALIR = async () => { await sb.auth.signOut(); location.reload(); };
 { const st = document.createElement("style"); st.id = "pulpo-off"; st.textContent = "html body #pulpoBtn,html body #pulpoChat{display:none!important}"; document.head.appendChild(st); }
+// el pulpo solo para la administradora de AJOZ (lo paga ella); los demás no lo ven
+listo.then(async () => { try { const { data } = await sb.rpc("es_admin"); if (data === true) document.getElementById("pulpo-off")?.remove(); } catch (_) {} });
 const listo = entrar();
 listo.then(() => { window.AJOZ_CONECTADO = true; });
 
