@@ -2353,6 +2353,7 @@ function pintaTodo(){pintaLista();pintaDetalle();pintaStock();pintaMovs();pintaA
 pintaTodo();pintaAlbs();
 
 /* conexión */
+window.addEventListener("error",()=>{const m=document.getElementById("lMsg");if(m&&/Conectando/.test(m.textContent)){m.textContent="Algo ha fallado al abrir. Toca aquí para reintentar.";m.onclick=()=>location.reload()}});
 const usa=(n,ms)=>Promise.race([Promise.resolve().then(()=>window.claude?.use(n)),new Promise(r=>setTimeout(()=>r(null),ms))]).catch(()=>null);
 (async()=>{const t=setTimeout(()=>{if(!db){setMsg($("#estado"),"Sin conexión: abre el recetario con tu cuenta de Claude para guardar y descontar.",true);setMsg($("#lMsg"),"No se ha podido conectar. Cierra y vuelve a abrir la app.",true)}},15000);
  db=await usa("db",15000);
@@ -2389,9 +2390,11 @@ db.collection("proveedores").onSnapshot(s=>{proveedores=s.docs.map(d=>({id:d.id,
  db.doc("config/limites").onSnapshot(s=>{limites=s.exists?s.data():{};$("#lMermaEur").value=limites.mermaEur||"";$("#lMermaPct").value=limites.mermaPct||"";$("#lStockEur").value=limites.stockEur||"";pintaStock();pintaMermas()},()=>{});
  db.collection("avisos").orderBy("fecha","desc").limit(50).onSnapshot(s=>{avisos=s.docs.map(d=>({id:d.id,...d.data()}));pintaAviso()},()=>{});
  db.collection("solicitudes").orderBy("fecha","desc").limit(100).onSnapshot(s=>{sols=s.docs.map(d=>({id:d.id,...d.data()}));pintaSols()},()=>{});
- db.collection("fichajes").orderBy("fecha","desc").limit(2000).onSnapshot(s=>{fichajes=s.docs.map(d=>d.data());try{pintaFich()}catch(e){}});
+ db.collection("fichajes").orderBy("fecha","desc").limit(2000).onSnapshot(s=>{fichajes=s.docs.map(d=>d.data());try{pintaFich()}catch(e){}},()=>{});
  db.collection("registro").orderBy("fecha","desc").limit(400).onSnapshot(s=>{registro=s.docs.map(d=>d.data());pintaReg()},()=>{});
- db.collection("personal").onSnapshot(s=>{personal=s.docs.map(d=>({id:d.id,...d.data()}));if(yo){const me=personal.find(p=>p.id===yo.id);if(!me||me.activo===false){abrirLogin();return}yo=me}pintaEquipo();if(!yo)pintaLogin()},()=>setMsg($("#lMsg"),"No se puede leer el equipo.",true));
+ let persOk=false;const persFallo=()=>{if(persOk)return;db.collection("personal").get().then(s=>{if(persOk)return;persOk=true;personal=s.docs.map(d=>({id:d.id,...d.data()}));pintaEquipo();if(!yo)pintaLogin()}).catch(()=>{setMsg($("#lMsg"),"No se ha podido conectar. Toca aquí para reintentar.",true);$("#lMsg").onclick=()=>location.reload()})};
+ setTimeout(persFallo,8000);setTimeout(()=>{if(!persOk){setMsg($("#lMsg"),"No se ha podido conectar. Toca aquí para reintentar.",true);$("#lMsg").onclick=()=>location.reload()}},20000);
+ db.collection("personal").onSnapshot(s=>{persOk=true;personal=s.docs.map(d=>({id:d.id,...d.data()}));if(yo){const me=personal.find(p=>p.id===yo.id);if(!me||me.activo===false){abrirLogin();return}yo=me}pintaEquipo();if(!yo)pintaLogin()},()=>setMsg($("#lMsg"),"No se puede leer el equipo.",true));
 })();
 }
 
