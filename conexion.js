@@ -51,7 +51,16 @@ function nuevaClave() {
 async function entrar() {
   const recupera = /type=recovery/.test(location.hash + location.search);
   if (recupera) await new Promise(r => setTimeout(r, 600));
-  const { data } = await sb.auth.getSession();
+  const ses = await Promise.race([sb.auth.getSession(), new Promise(r => setTimeout(() => r(null), 8000))]).catch(() => null);
+  if (!ses) {
+    // la sesión guardada se ha quedado atascada: se borra y se vuelve a entrar con correo y contraseña
+    if (!sessionStorage.getItem("ajozReinicio")) {
+      sessionStorage.setItem("ajozReinicio", "1");
+      Object.keys(localStorage).filter(k => /^sb-/.test(k)).forEach(k => localStorage.removeItem(k));
+      location.reload(); await new Promise(() => {});
+    }
+  } else sessionStorage.removeItem("ajozReinicio");
+  const data = (ses && ses.data) || {};
   if (data.session && recupera) { await nuevaClave(); UID = data.session.user.id; return; }
   if (data.session) { UID = data.session.user.id; return; }
   await new Promise(res => {
