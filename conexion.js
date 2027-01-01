@@ -77,7 +77,7 @@ async function entrar() {
   if (data.session) { UID = data.session.user.id; return; }
   await new Promise(res => {
     const d = document.createElement("div");
-    d.style.cssText = "position:fixed;inset:0;z-index:9999;background:#e9e8e3;display:grid;place-items:center;font-family:system-ui;padding:20px;overflow:auto";
+    d.style.cssText = "position:fixed;inset:0;z-index:9999;display:grid;place-items:center;font-family:system-ui;padding:20px;overflow:auto";
     const I = "padding:12px;font-size:16px;width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #0d0d0d;background:transparent";
     d.innerHTML = `<form id="ajozEntrar" style="max-width:420px;width:100%;text-align:center;display:grid;gap:12px;margin:auto">
       <span class="pulpoVivo" style="position:relative;display:block;width:170px;margin:auto;line-height:0"><img src="pulpo.png" alt="" style="width:100%;display:block"></span><div style="margin:6px 0 0;line-height:1"><span class="marca" style="font-family:Rubik,sans-serif!important;font-weight:500!important;font-size:clamp(64px,20vw,110px)!important;letter-spacing:-.02em!important;color:#ede6db!important;-webkit-text-fill-color:#ede6db!important;text-shadow:rgba(255,255,255,.75) -1.5px -1.5px 0,rgba(0,0,0,.4) 2px 3px 3px,rgba(0,0,0,.25) 0 0 1px!important">AJOZ</span></div>
@@ -132,7 +132,7 @@ async function entrar() {
       <button type="button" class="olvido" style="background:none;border:0;text-decoration:underline;font-size:14px;cursor:pointer;opacity:.8">¿Olvidaste la contraseña?</button>
       <button type="button" class="cambia" style="background:none;border:0;text-decoration:underline;font-size:15px;cursor:pointer">¿Empresa nueva? Date de alta</button>
       <p class="e" style="color:#c00;margin:0"></p></form>`;
-    document.body.appendChild(d); window.AJOZ_PASO = "pantalla-entrar";
+    { const s = document.createElement("style"); s.textContent = "html body > div:has(#ajozEntrar){background-color:rgb(237,230,219)!important;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)!important;background-blend-mode:multiply!important}"; d.appendChild(s); } document.body.appendChild(d); window.AJOZ_PASO = "pantalla-entrar";
     try { animaPulpo(d.querySelector(".pulpoVivo")); } catch (_) {}
     const f = d.querySelector("form"), e = f.querySelector(".e"), A = f.querySelector(".alta"), q = n => f.querySelector(`[name=${n}]`);
     let alta = false, firmado = false;
