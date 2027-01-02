@@ -543,6 +543,13 @@ html body .ahSB{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-betwee
 html body .ahSB button{font-size:13px;padding:6px 12px}
 html body .ahRD{display:grid;grid-template-columns:100px 1fr;gap:8px;padding:7px 0;border-bottom:1px solid #1b1b1b1a;font-size:15px}
 html body .ahRD b{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+/* APPCC */
+html body .apF{display:grid;grid-template-columns:1fr 90px auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #1b1b1b22}
+html body .apF small{display:block;font-size:13px;opacity:.75;margin-top:2px}
+html body .apF.apCol,html body form.apCol{display:grid;grid-template-columns:1fr;gap:10px}
+html body .apF:has([data-ape]){grid-template-columns:1fr 64px 64px auto}
+html body .apRD{display:grid;grid-template-columns:100px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid #1b1b1b1a;font-size:14px}
+html body .apRD b{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.05em}
 /* ===== estilo D · cartel minimalista ===== */
 :root{--fondo:#f3eee6!important;--tinta:#1b1b1b!important;--lima:#ecb68e!important;--azul:#1b1b1b!important;--em:#5f7f5c!important}
 html,body{background:#f3eee6!important;color:#1b1b1b!important}
@@ -618,6 +625,7 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
     <a href="#peticiones" data-d="Lo que falta">Pedidos</a>
     <a href="#produccion" data-d="Tareas por zona y por día">Calendario de producción</a>
     <a href="#horarios" data-d="Turnos de la semana" id="navHor">Horarios</a>
+<a href="#appcc" data-d="Temperaturas, limpieza y control">APPCC</a>
     <a href="#equipo" data-d="Personas y fichajes" id="navEquipo" class="hide">Equipo y control</a>
     <a href="#escandallos" data-d="Coste de cada plato" id="navEsc" class="hide">Escandallos</a>
     <a href="#calculos" data-d="Ventas y compras" id="navCalc" class="hide">Cálculos</a>
@@ -900,7 +908,16 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
 
   </section>
 
-  <section id="v-cambios" class="hide">
+  <section id="v-appcc" class="hide">
+ <div class="top"><div><h1>APPCC</h1><p>Autocontrol de seguridad alimentaria. Apunta cada día temperaturas, limpieza, aceite y recepción. Todo queda firmado, con fecha y hora, listo para la inspección.</p></div></div>
+ <div class="row" id="apTabs" style="flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 16px">
+  <button type="button" class="ghost" data-apt="temp">🌡 Temperaturas</button><button type="button" class="ghost" data-apt="limp">🧽 Limpieza</button><button type="button" class="ghost" data-apt="aceite">🍟 Aceite</button><button type="button" class="ghost" data-apt="recep">📦 Recepción</button><button type="button" class="ghost" data-apt="inc">⚠ Incidencias</button><button type="button" class="ghost" data-apt="hist">▦ Registro</button>
+ </div>
+ <div id="apHoy" class="s" style="text-align:center;margin-bottom:12px"></div>
+ <div id="apCuerpo"></div>
+ <p class="msg" id="apMsg" role="status"></p>
+</section>
+<section id="v-cambios" class="hide">
     <div class="top"><div><h1>Pedir un cambio</h1><p>Escribe lo que quieres mejorar de la app y, si quieres, adjunta una captura. Queda guardado aquí hasta que se haga.</p></div></div>
     <form id="fCambio"><label>¿Qué quieres cambiar?<textarea id="cTexto" required style="min-height:120px" placeholder="Ej.: en Stock, que los productos salgan por proveedor"></textarea></label>
     <div class="two"><label>Página<select id="cPag"><option>General</option><option>Portada</option><option>Recetas</option><option>Stock</option><option>Albaranes</option><option>Mermas</option><option>Pedidos</option><option>Producción</option><option>Equipo</option><option>Escandallos</option><option>Cálculos</option><option>Ajustes</option></select></label>
@@ -1073,8 +1090,8 @@ function setMsg(el,t,bad){if(bad&&/^No se ha(n)? podido (guardar|borrar|enviar|r
 
 /* rutas */
 const SECCOL={recetas:"#c8452d",stock:"#5e7d5b",albaranes:"#3d5a9e",mermas:"#7a5a44",peticiones:"#c97a1e",produccion:"#4f7f86",equipo:"#2f292a",escandallos:"#a8842c",calculos:"#9c4a62",ajustes:"#5b5a6e"};let secAct="";
-function ruta(){const h=location.hash.slice(1)||"recetas";const ok=["recetas","stock","albaranes","mermas","peticiones","produccion","horarios"].concat(yo&&esAdm()?["equipo","escandallos","calculos","ajustes","cambios"]:[]);const v=ok.includes(h)?h:"recetas";{const e=document.getElementById("apartado");if(e)e.textContent=v==="equipo"?"equipo y control":v==="calculos"?"cálculos":v==="peticiones"?"pedidos":v==="produccion"?"calendario de producción":v==="cambios"?"pedir un cambio":v==="horarios"?"horarios":v==="reservas"?"reservas":v;}if(v==="calculos")pintaCalculos();if(v==="produccion")pintaProd();if(v==="reservas")pintaRes();if(v==="escandallos")pintaEsc();if(v==="cambios")pintaCambios();if(v==="horarios")pintaHor();
- secAct=v;try{const C=["#c8b898","#c9a65b","#6f8b6f","#2f4d8f","#f0c3bb","#e05a2b","#2f2f2f","#efe4d0","#b9d8d3"],as=[...document.querySelectorAll("#menu>a")],k=as.findIndex(a=>a.getAttribute("href")==="#"+v);document.documentElement.style.setProperty("--hoja",k<0?"#f3eee6":C[(k+1)%9])}catch(e){};["recetas","stock","albaranes","mermas","peticiones","produccion","reservas","equipo","escandallos","calculos","ajustes","cambios","horarios"].forEach(x=>$("#v-"+x).classList.toggle("hide",x!==v));
+function ruta(){const h=location.hash.slice(1)||"recetas";const ok=["recetas","stock","albaranes","mermas","peticiones","produccion","horarios","appcc"].concat(yo&&esAdm()?["equipo","escandallos","calculos","ajustes","cambios"]:[]);const v=ok.includes(h)?h:"recetas";{const e=document.getElementById("apartado");if(e)e.textContent=v==="equipo"?"equipo y control":v==="calculos"?"cálculos":v==="peticiones"?"pedidos":v==="produccion"?"calendario de producción":v==="cambios"?"pedir un cambio":v==="appcc"?"APPCC":v==="horarios"?"horarios":v==="reservas"?"reservas":v;}if(v==="calculos")pintaCalculos();if(v==="produccion")pintaProd();if(v==="reservas")pintaRes();if(v==="escandallos")pintaEsc();if(v==="cambios")pintaCambios();if(v==="horarios")pintaHor();
+ secAct=v;try{const C=["#c8b898","#c9a65b","#6f8b6f","#2f4d8f","#f0c3bb","#e05a2b","#2f2f2f","#efe4d0","#b9d8d3"],as=[...document.querySelectorAll("#menu>a")],k=as.findIndex(a=>a.getAttribute("href")==="#"+v);document.documentElement.style.setProperty("--hoja",k<0?"#f3eee6":C[(k+1)%9])}catch(e){};["recetas","stock","albaranes","mermas","peticiones","produccion","reservas","equipo","escandallos","calculos","ajustes","cambios","horarios","appcc"].forEach(x=>{const s=$("#v-"+x);if(s)s.classList.toggle("hide",x!==v)});if(v==="appcc")try{appccPinta()}catch(e){}
  document.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"))}
 
 /* ---- Cálculos: stock + compras + mermas + producción ---- */
@@ -2100,6 +2117,45 @@ function hora24(i){if(i.dataset.h24)return;i.dataset.h24="1";i.type="text";i.inp
  i.addEventListener("blur",()=>{const m=i.value.match(/^(\d{1,2}):?(\d{0,2})$/);if(!m){if(i.value)i.value="";return}let H=Math.min(23,+m[1]),M=Math.min(59,+(m[2]||0));i.value=String(H).padStart(2,"0")+":"+String(M).padStart(2,"0");i.dispatchEvent(new Event("change",{bubbles:true}))})}
 document.querySelectorAll('input[type="time"]').forEach(hora24);
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;if(n.matches&&n.matches('input[type="time"]'))hora24(n);n.querySelectorAll&&n.querySelectorAll('input[type="time"]').forEach(hora24)}}).observe(document.body,{childList:true,subtree:true});
+/* ===== APPCC ===== */
+let apTab="temp",apReg=[],apCfg=null;
+const AP0={equipos:[{n:"Cámara 1",t:"refri",min:0,max:5},{n:"Congelador 1",t:"conge",min:-25,max:-18}],zonas:["Cocina: suelos","Cocina: superficies de trabajo","Cámaras","Campana y filtros","Baños","Sala"],freidoras:["Freidora 1"]};
+async function apCarga(){if(!db)return;try{const d=await db.doc("config/appcc").get();apCfg={...AP0,...(d.exists?d.data():{})}}catch(e){apCfg={...AP0}}
+ try{const s=await db.collection("appcc").get();apReg=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.fecha-a.fecha)}catch(e){apReg=[]}}
+const apHoyIni=()=>{const d=new Date();d.setHours(0,0,0,0);return+d};
+const apQ=r=>{const p=r&&r.por;return p&&typeof p==="object"?(p.nombre||p.n||""):String(p||"")};
+const apFH=t=>new Date(t).toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false});
+async function apGuarda(o){const r={...o,fecha:Date.now(),por:por()};await db.doc("appcc/"+nid()).set(r);apReg.unshift(r);setMsg($("#apMsg"),"Guardado ✓");appccPinta()}
+async function apGuardaCfg(){await db.doc("config/appcc").set(apCfg);appccPinta()}
+async function appccPinta(){if(!apCfg){$("#apCuerpo").innerHTML='<p class="s" style="text-align:center">Cargando…</p>';await apCarga()}
+ document.querySelectorAll("#apTabs [data-apt]").forEach(b=>{const on=b.dataset.apt===apTab;b.classList.toggle("pri",on);b.classList.toggle("ghost",!on)});
+ const hoy=apReg.filter(r=>r.fecha>=apHoyIni()),fuera=hoy.filter(r=>r.tipo==="temp"&&r.mal).length,faltan=apCfg.equipos.filter(e=>!hoy.some(r=>r.tipo==="temp"&&r.eq===e.n)).length;
+ $("#apHoy").innerHTML=`Hoy: <b>${hoy.length}</b> registros · ${faltan?`<b style="color:#c8452d">${faltan} temperatura(s) sin tomar</b>`:"temperaturas ✓"}${fuera?` · <b style="color:#c8452d">${fuera} fuera de rango</b>`:""}`;
+ const C=$("#apCuerpo"),adm=yo&&esAdm();let x="";
+ if(apTab==="temp"){x=apCfg.equipos.map((e,i)=>{const u=hoy.find(r=>r.tipo==="temp"&&r.eq===e.n);return `<div class="apF"><div><b>${esc(e.n)}</b><small>Debe estar entre ${e.min} y ${e.max} °C${u?` · hoy: <b style="color:${u.mal?"#c8452d":"inherit"}">${u.v} °C</b> (${apFH(u.fecha)})`:""}</small></div><input type="number" step="0.1" inputmode="decimal" placeholder="°C" data-apv="${i}"><button type="button" class="pri" data-aptemp="${i}">Apuntar</button></div>`}).join("");
+  if(adm)x+=`<details class="eqS"><summary>Cámaras y neveras (editar)</summary><div class="eqB">${apCfg.equipos.map((e,i)=>`<div class="apF"><input value="${esc(e.n)}" data-ape="${i}" data-k="n"><input type="number" value="${e.min}" data-ape="${i}" data-k="min" title="Mínimo"><input type="number" value="${e.max}" data-ape="${i}" data-k="max" title="Máximo"><button type="button" class="ghost" data-apdel="${i}">✕</button></div>`).join("")}<div class="row" style="gap:8px;justify-content:center"><button type="button" class="ghost" data-apadd="refri">+ Nevera/cámara (0 a 5 °C)</button><button type="button" class="ghost" data-apadd="conge">+ Congelador (−25 a −18 °C)</button><button type="button" class="pri" data-apsave>Guardar</button></div></div></details>`}
+ if(apTab==="limp"){x=apCfg.zonas.map((z,i)=>{const u=hoy.find(r=>r.tipo==="limp"&&r.zona===z);return `<div class="apF"><div><b>${esc(z)}</b><small>${u?`✓ Hecho por ${esc(apQ(u))} · ${apFH(u.fecha)}`:"Pendiente hoy"}</small></div><button type="button" class="${u?"ghost":"pri"}" data-aplimp="${i}">${u?"Otra vez":"Hecho ✓"}</button></div>`}).join("");
+  if(adm)x+=`<details class="eqS"><summary>Zonas de limpieza (editar)</summary><div class="eqB"><textarea id="apZonas" style="min-height:120px">${esc(apCfg.zonas.join("\n"))}</textarea><p class="s">Una zona por línea.</p><div class="row" style="justify-content:center"><button type="button" class="pri" data-apzsave>Guardar</button></div></div></details>`}
+ if(apTab==="aceite"){x=apCfg.freidoras.map((f,i)=>{const u=apReg.find(r=>r.tipo==="aceite"&&r.fr===f);return `<div class="apF apCol"><div><b>${esc(f)}</b><small>${u?`Último: ${u.accion} · ${apFH(u.fecha)}${u.polares?` · ${u.polares}% polares`:""}`:"Sin registros"}</small></div><div class="row" style="gap:8px;flex-wrap:wrap"><input type="number" step="0.5" inputmode="decimal" placeholder="% compuestos polares (opcional)" data-apol="${i}"><button type="button" class="ghost" data-apac="${i}" data-a="Revisado">Revisado</button><button type="button" class="ghost" data-apac="${i}" data-a="Filtrado">Filtrado</button><button type="button" class="pri" data-apac="${i}" data-a="Cambio de aceite">Cambio de aceite</button></div></div>`}).join("")+`<p class="s" style="text-align:center">Límite legal: 25 % de compuestos polares. Por encima, hay que cambiar el aceite.</p>`}
+ if(apTab==="recep"){x=`<form id="apRecF" class="apCol"><label>Proveedor<input id="apRP" required list="apProvs"><datalist id="apProvs">${(proveedores||[]).map(p=>`<option value="${esc(p.nombre||"")}">`).join("")}</datalist></label><label>Producto<input id="apRPr" required placeholder="Ej.: pollo, pescado, lácteos"></label><div class="two"><label>Temperatura al llegar (°C)<input id="apRT" type="number" step="0.1" inputmode="decimal"></label><label>Estado<select id="apRE"><option>Correcto</option><option>Envase dañado</option><option>Temperatura incorrecta</option><option>Caducidad corta</option><option>Rechazado</option></select></label></div><label>Lote / caducidad<input id="apRL" placeholder="Opcional"></label><div class="row" style="justify-content:center"><button class="pri">Guardar recepción</button></div></form>`}
+ if(apTab==="inc"){x=`<form id="apIncF" class="apCol"><label>¿Qué ha pasado?<textarea id="apIT" required style="min-height:90px" placeholder="Ej.: la cámara 1 marcaba 9 °C"></textarea></label><label>¿Qué se ha hecho? (medida correctora)<textarea id="apIM" required style="min-height:90px" placeholder="Ej.: se ha pasado el género a la cámara 2 y se ha llamado al técnico"></textarea></label><div class="row" style="justify-content:center"><button class="pri">Guardar incidencia</button></div></form>`}
+ if(apTab==="hist"){const T={temp:"Temperatura",limp:"Limpieza",aceite:"Aceite",recep:"Recepción",inc:"Incidencia"};x=`<div class="row" style="justify-content:center;margin-bottom:10px"><button type="button" class="ghost" data-apxls>⇩ Descargar registro en Excel</button></div>`+(apReg.slice(0,150).map(r=>`<div class="apRD"><b>${T[r.tipo]||r.tipo}</b><span>${apFH(r.fecha)} · ${esc(apQ(r))}<br>${esc(r.tipo==="temp"?`${r.eq}: ${r.v} °C${r.mal?" ⚠ fuera de rango":""}`:r.tipo==="limp"?r.zona:r.tipo==="aceite"?`${r.fr}: ${r.accion}${r.polares?` (${r.polares}%)`:""}`:r.tipo==="recep"?`${r.prov} · ${r.prod} · ${r.t??"–"} °C · ${r.estado}${r.lote?" · "+r.lote:""}`:`${r.que} → ${r.medida}`)}</span></div>`).join("")||'<p class="s" style="text-align:center">Todavía no hay registros.</p>')}
+ C.innerHTML=x}
+document.addEventListener("click",async e=>{const t=e.target.closest("#v-appcc [data-apt],#v-appcc button");if(!t)return;const d=t.dataset;
+ try{
+ if(d.apt){apTab=d.apt;setMsg($("#apMsg"),"");return appccPinta()}
+ if(d.aptemp!==undefined){const i=+d.aptemp,eq=apCfg.equipos[i],v=parseFloat(String($(`[data-apv="${i}"]`).value).replace(",","."));if(isNaN(v)){setMsg($("#apMsg"),"Escribe la temperatura.",true);return}const mal=v<eq.min||v>eq.max;await apGuarda({tipo:"temp",eq:eq.n,v,mal});if(mal)setMsg($("#apMsg"),`⚠ ${eq.n} está fuera de rango (${v} °C). Apunta en Incidencias qué se ha hecho.`,true);return}
+ if(d.aplimp!==undefined)return apGuarda({tipo:"limp",zona:apCfg.zonas[+d.aplimp]});
+ if(d.apac!==undefined){const i=+d.apac,pv=parseFloat(String($(`[data-apol="${i}"]`).value).replace(",","."));return apGuarda({tipo:"aceite",fr:apCfg.freidoras[i],accion:d.a,polares:isNaN(pv)?null:pv})}
+ if(d.apadd){apCfg.equipos.push(d.apadd==="conge"?{n:"Congelador "+(apCfg.equipos.length+1),t:"conge",min:-25,max:-18}:{n:"Cámara "+(apCfg.equipos.length+1),t:"refri",min:0,max:5});return appccPinta()}
+ if(d.apdel!==undefined){apCfg.equipos.splice(+d.apdel,1);return appccPinta()}
+ if(d.apsave!==undefined){document.querySelectorAll("[data-ape]").forEach(i=>{const e=apCfg.equipos[+i.dataset.ape];e[i.dataset.k]=i.dataset.k==="n"?i.value.trim():+i.value});await apGuardaCfg();setMsg($("#apMsg"),"Guardado ✓");return}
+ if(d.apzsave!==undefined){apCfg.zonas=$("#apZonas").value.split("\n").map(s=>s.trim()).filter(Boolean);await apGuardaCfg();setMsg($("#apMsg"),"Guardado ✓");return}
+ if(d.apxls!==undefined)return dlExcel(["appcc"],"appcc");
+ }catch(err){setMsg($("#apMsg"),"No se ha podido guardar.",true)}});
+document.addEventListener("submit",async e=>{if(e.target.id==="apRecF"){e.preventDefault();const tv=parseFloat(String($("#apRT").value).replace(",","."));await apGuarda({tipo:"recep",prov:$("#apRP").value.trim(),prod:$("#apRPr").value.trim(),t:isNaN(tv)?null:tv,estado:$("#apRE").value,lote:$("#apRL").value.trim()})}
+ if(e.target.id==="apIncF"){e.preventDefault();await apGuarda({tipo:"inc",que:$("#apIT").value.trim(),medida:$("#apIM").value.trim()})}});
+DL_HOJAS.appcc="APPCC";
 function pintaAjustes(){pintaLogo();if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#v-ajustes"))return;
  $("#ajNombre").value=ajustes.nombre||AJ0.nombre;$("#ajPartidas").value=partidas().join("\n");$("#ajHoraLim").value=ajustes.horaLimite||"";$("#ajHoja").value=ajustes.hoja||"";$("#ajFrases").value=FRASES_LOGIN.map(f=>f[1]?f[0]+" — "+f[1]:f[0]).join("\n");$("#ajLocales").value=[...$("#pLocal").options].map(o=>o.value).join("\n");
  $("#ajTurnos").value=turnos().join("\n");$("#ajAforo").value=ajustes.aforo||"";$("#ajMailRes").value=ajustes.mailReservas||"";{const w=ajustes.resWeb||{};$("#ajROn").checked=!!w.on;$("#ajRMin").value=w.min||"";$("#ajRMax").value=w.max||"";$("#ajRAnt").value=w.ant??"";$("#ajRDias").value=w.dias||"";$("#ajRInt").value=String(w.int||30);$("#ajRCup").value=w.cupo||"";document.querySelectorAll("[data-cerr]").forEach(c=>c.checked=(w.cerrado||[]).includes(+c.dataset.cerr));$("#ajRFest").value=(w.fest||[]).join("\n");$("#ajRNota").value=w.nota||"";pintaResLink()}pintaAjFichas();{const H=horCfg();{const R=ajustes.horarios||{};$("#ahJor").value=R.jornada??"";$("#ahLib").value=R.libres??"";$("#ahSem").value=R.semana??"";$("#ahDesc").value=R.descanso??"";}$("#ahSeg").checked=H.seguidos;ahPinta()}$("#ajMotivos").value=motivos().join("\n");$("#ajSubPct").value=ajustes.subidaPct||"";$("#ajPersObj").value=ajustes.persObj||"";$("#ajIva").value=ajustes.iva??"";$("#ajFcObj").value=ajustes.fcObj||"";pintaMotivos();$("#ajZonas").value=[...$("#pArea").options].map(o=>o.value).join("\n");$("#ajSecs").value=SECS.join("\n");$("#ajColor").value=getComputedStyle(document.documentElement).getPropertyValue("--azul").trim()||AJ0.color;
